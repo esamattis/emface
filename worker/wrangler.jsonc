@@ -4,6 +4,7 @@
     "main": "./src/index.ts",
     "assets": { "directory": "./public" },
     "compatibility_date": "2026-12-20",
+    "routes": [{ "pattern": "emface.esamatti.fi", "custom_domain": true }],
     "workers_dev": true,
     // Invocation logs would store the location in the request URLs.
     "observability": {

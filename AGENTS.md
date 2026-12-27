@@ -5,7 +5,7 @@ Garmin vívoactive 5 watch face in Monkey C: 390x390 round AMOLED, 128 kB memory
 ## Keep the front page up to date
 
 **Whenever the watch face changes, update the front page of the Worker in the same change.** It
-explains how to read the face at https://emface.esamatti.workers.dev/. This covers the look, the
+explains how to read the face at https://emface.esamatti.fi/. This covers the look, the
 colors and the behavior, such as when data is fetched or hidden.
 
 1. Run `scripts/update-page-screenshot.sh`.
@@ -78,7 +78,7 @@ a different app id in its manifest.
   so `FetchService` includes the start time and what it asked for. Use those, not the current time.
 
 `worker/` is the Cloudflare Worker that shrinks the data for the watch, at
-https://emface.esamatti.workers.dev:
+https://emface.esamatti.fi:
 
 - `/`: a page that explains how to read the face, with a numbered screenshot. See "Keep the front
   page up to date".

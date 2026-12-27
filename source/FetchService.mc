@@ -39,7 +39,7 @@ class FetchService extends System.ServiceDelegate {
             return;
         }
         Communications.makeWebRequest(
-            "https://emface.esamatti.workers.dev/watch",
+            "https://emface.esamatti.fi/watch",
             params,
             {
                 :method => Communications.HTTP_REQUEST_METHOD_GET,

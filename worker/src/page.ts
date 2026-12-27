@@ -1,4 +1,4 @@
-import { faceSvg } from "./face.ts";
+import { faceSvg, numberedFaceSvg } from "./face.ts";
 
 // Same as in source/PriceRing.mc.
 const PRICE_BANDS = [
@@ -32,19 +32,43 @@ const STYLE = `
 * { box-sizing: border-box; }
 body {
     margin: 0;
-    padding: 32px 16px 64px;
+    padding: 24px 20px 64px;
     background: var(--background);
     color: var(--text);
     font: 16px/1.55 system-ui, sans-serif;
 }
-main { max-width: 680px; margin: 0 auto; }
-h1 { margin: 0; font-size: 1.75rem; line-height: 1.2; }
-h2 { margin: 40px 0 12px; font-size: 1.2rem; }
+main { max-width: 1040px; margin: 0 auto; }
+h1 { margin: 0; font-size: clamp(2.1rem, 4.2vw, 2.9rem); line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+h2 { margin: 0 0 12px; font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
+h3 { margin: 0 0 8px; font-size: 1.125rem; line-height: 1.3; }
+section { margin-top: 72px; }
 p { margin: 8px 0; }
 a { color: #7cc4ff; }
-.intro, .caption { color: var(--muted); }
-.caption { margin: -8px 0 24px; font-size: 0.875rem; text-align: center; }
-svg { display: block; width: 100%; max-width: 560px; margin: 24px auto; }
+.name { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.hero { display: grid; gap: 24px; margin-top: 24px; }
+.intro { max-width: 34em; margin: 0 0 20px; color: var(--muted); font-size: 1.125rem; }
+.button {
+    display: inline-block;
+    margin: 8px 0 12px;
+    padding: 12px 20px;
+    border-radius: 6px;
+    background: #7cc4ff;
+    color: #0d1014;
+    font-weight: 600;
+    text-decoration: none;
+}
+.button:hover { background: #a5d6ff; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.small, .caption { color: var(--muted); font-size: 0.875rem; }
+.caption { margin: 12px 0 0; text-align: center; }
+.columns { display: grid; gap: 24px 48px; margin-top: 24px; }
+.columns p { color: var(--muted); }
+.details { display: grid; gap: 40px 64px; margin-top: 24px; }
+.details > * { min-width: 0; }
+.reading { display: grid; gap: 24px 48px; margin-top: 24px; }
+figure { margin: 0; }
+svg { display: block; width: 100%; max-width: 560px; margin: 0 auto; }
+.hero svg { max-width: 290px; }
 svg.icon { display: inline-block; width: 20px; height: 20px; margin: 0; vertical-align: -4px; fill: var(--text); }
 svg .line { stroke: #7cc4ff; stroke-width: 1.5; opacity: 0.75; }
 svg .badge { fill: #7cc4ff; }
@@ -87,6 +111,19 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
 thead th { border: 0; color: var(--muted); font-weight: 500; }
 tbody th { font-weight: 600; white-space: nowrap; }
+@media (min-width: 800px) {
+    body { padding: 32px 40px 80px; }
+    section { margin-top: 96px; }
+    .hero { grid-template: "title face" auto "about face" auto / 1.15fr 1fr; gap: 20px 56px; margin-top: 48px; }
+    .hero h1 { grid-area: title; align-self: end; }
+    .hero figure { grid-area: face; align-self: center; }
+    .hero .about { grid-area: about; }
+    .hero svg { max-width: 420px; }
+    .columns { grid-template-columns: repeat(3, 1fr); }
+    .details { grid-template-columns: 1fr 1fr; }
+    .reading { grid-template-columns: 1fr 1fr; }
+    .reading figure { position: sticky; top: 24px; align-self: start; }
+}
 `;
 
 const swatch = (color: string) =>
@@ -114,21 +151,65 @@ const bands = PRICE_BANDS.map(
     ({ color, label }) => `<li>${swatch(color)}${label}</li>`,
 ).join("");
 
+const DESCRIPTION =
+    "A Garmin watch face for Finland with the electricity prices of the next 12 hours and the weather at the nearest station.";
+
 const PAGE = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How to read emface</title>
-<meta name="description" content="A watch face with electricity prices and the weather of the nearest station in Finland.">
+<title>emface – electricity prices on your watch</title>
+<meta name="description" content="${DESCRIPTION}">
+<meta property="og:title" content="emface – electricity prices on your watch">
+<meta property="og:description" content="${DESCRIPTION}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://emface.esamatti.fi/">
+<meta property="og:image" content="https://emface.esamatti.fi/face.png">
 <style>${STYLE}</style>
 </head>
 <body>
 <main>
-<h1>How to read emface</h1>
-<p class="intro">A Garmin watch face that shows the electricity prices of the next 12 hours and the weather at the nearest station in Finland.</p>
+<header>
+<p class="name">emface</p>
+<div class="hero">
+<h1>The next 12 hours of electricity prices, around your watch</h1>
+<figure>
 ${faceSvg()}
-<p class="caption">Screenshot with made-up data that shows every price color.</p>
+<figcaption class="caption">Made-up data that shows every price color.</figcaption>
+</figure>
+<div class="about">
+<p class="intro">emface is a Garmin watch face for Finland. It draws the spot price of electricity as a ring around the time, and shows the temperature and wind gusts measured at the weather station nearest to you.</p>
+<a class="button" href="#read">How to read it</a>
+<p class="small">Made for the Garmin vívoactive 5. A personal project, not made by Garmin.</p>
+</div>
+</div>
+</header>
+
+<section>
+<h2>What it’s for</h2>
+<div class="columns">
+<div>
+<h3>Finding the cheap hours</h3>
+<p>The ring works like the hours on an analog clock. If it is green near 6, electricity is cheap around six o’clock, so that is a good time to start the dishwasher or charge the car.</p>
+</div>
+<div>
+<h3>Knowing the weather outside</h3>
+<p>The temperature and gust are real measurements, not a forecast. They come from the nearest of about 700 weather and road weather stations, and the station changes as you move.</p>
+</div>
+<div>
+<h3>Trusting what it shows</h3>
+<p>Colored dots tell if the prices and the weather are up to date, and the weather has its age next to it. A reading over two hours old is hidden.</p>
+</div>
+</div>
+</section>
+
+<section id="read">
+<h2>How to read it</h2>
+<div class="reading">
+<figure>
+${numberedFaceSvg()}
+</figure>
 <ol class="parts">
 <li><strong>Price ring.</strong> Electricity prices of the next 12 hours, placed like the hours on an analog clock: 3 o’clock is on the right and 6 at the bottom. Each segment is 15 minutes, colored by its price.</li>
 <li><strong>White arrow.</strong> The current 15 minutes. The ring starts here and continues clockwise, up to almost 12 hours from now just before the arrow. Dimmed segments are past prices.</li>
@@ -141,13 +222,20 @@ ${faceSvg()}
 <li><strong>Latest gust</strong> at the station in m/s, rounded to a whole number. It is left out if the station does not measure wind.</li>
 <li><strong>Age of the reading:</strong> the time since the station measured it, with its own <a href="#status">status dot</a>. Readings over two hours old are hidden.</li>
 </ol>
+</div>
+</section>
 
-<h2>Price colors</h2>
+<section>
+<h2>What the colors mean</h2>
+<div class="details">
+<div>
+<h3>Prices</h3>
 <p>Cents per kWh, including VAT.</p>
 <ul class="bands">${bands}<li>${swatch(PAST_PRICE_COLOR)}dimmed: past price</li><li>${swatch(NO_PRICE_COLOR)}not known</li></ul>
 <p>The prices of the next day are published at around 14:00. Before that, the end of the ring may not have future prices yet. It then shows the prices of the past hours in dimmer colors.</p>
-
-<h2 id="status">Status dots</h2>
+</div>
+<div id="status">
+<h3>Status dots</h3>
 <table>
 <thead><tr><th scope="col">Dot</th><th scope="col">Price</th><th scope="col">Station</th></tr></thead>
 <tbody>
@@ -157,12 +245,20 @@ ${statusRow(STATUS_COLORS.missing, "Red", "No current price", "No recent reading
 ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, or your location is not known")}
 </tbody>
 </table>
+</div>
+</div>
+</section>
 
-<h2>Updates</h2>
+<section>
+<h2>How it works</h2>
+<div class="details">
+<div>
+<h3>Updates</h3>
 <p>The watch gets its data through your phone, so the phone must be nearby with Garmin Connect running. Prices are fetched once a day at 14:15, and the weather at most every 15 minutes. If a price update fails, the watch tries again after 5 minutes, and then less and less often, down to once an hour.</p>
 <p>In always-on mode the watch shows only the time, dimmed.</p>
-
-<h2 id="location">Your location</h2>
+</div>
+<div id="location">
+<h3>Your location</h3>
 <p>A watch face can’t turn on the GPS, so it uses a location that the watch already has. It takes the first of these that is available:</p>
 <ol class="steps">
 <li>The latest GPS position, for example from an activity, if it is less than an hour old.</li>
@@ -170,8 +266,9 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <li>An older GPS position.</li>
 </ol>
 <p>If none of them is available, it uses the last location it had. The location is rounded to two decimals, about a kilometer, before it leaves the watch.</p>
-
-<h2>From location to station</h2>
+</div>
+<div>
+<h3>From location to station</h3>
 <ol class="steps">
 <li>When the weather is due, the watch sends the rounded location to this service.</li>
 <li>The service has a list of about 180 weather stations of the Finnish Meteorological Institute and 530 road weather stations of Fintraffic. It picks the four that are nearest to you in a straight line, at most 100 km away.</li>
@@ -179,9 +276,13 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <li>The watch gets the reading of the nearest station that has a temperature from the past hour. The temperature, gust and age are all from that one station.</li>
 </ol>
 <p>That is why the station can change as you move, and why it is sometimes not the very nearest one. This service does not store your location.</p>
-
-<h2>Sources</h2>
+</div>
+<div>
+<h3>Sources</h3>
 <p>Prices: <a href="https://porssisahko.net/">porssisahko.net</a>. Weather: <a href="https://en.ilmatieteenlaitos.fi/open-data">Finnish Meteorological Institute</a> and <a href="https://www.digitraffic.fi/en/">Fintraffic / digitraffic.fi</a>, both licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+</div>
+</div>
+</section>
 </main>
 </body>
 </html>

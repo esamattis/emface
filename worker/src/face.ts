@@ -1,10 +1,10 @@
-// The numbered screenshot on the front page. public/face.png is made with
+// The screenshots on the front page. public/face.png is made with
 // scripts/update-page-screenshot.sh, and its coordinates are those of the
 // 390x390 screen in source/EmfaceView.mc.
 const CENTER = 195;
 
 /** The arrow moves a step every 15 minutes. It is always 13 in the screenshot. */
-const SCREENSHOT_MINUTE = 23;
+const SCREENSHOT_MINUTE = 32;
 
 function currentArrow() {
     const slot = 4 + Math.floor(SCREENSHOT_MINUTE / 15);
@@ -33,8 +33,8 @@ const CALLOUTS: Callout[] = [
     { side: "left", x: 125, y: 68, labelY: 48 },
     { side: "left", x: 107, y: 100, labelY: 118 },
     { side: "right", x: 282, y: 100, labelY: 104 },
-    { side: "left", x: 62, y: 229, labelY: 218 },
-    { side: "right", x: 332, y: 229, labelY: 218 },
+    { side: "left", x: 58, y: 229, labelY: 218 },
+    { side: "right", x: 334, y: 229, labelY: 218 },
     { side: "left", x: 102, y: 271, labelY: 288 },
     { side: "right", x: 291, y: 271, labelY: 274 },
     { side: "right", x: 252, y: 311, labelY: 330 },
@@ -49,11 +49,22 @@ function callouts(): string {
     }).join("\n");
 }
 
-export function faceSvg(): string {
-    return `<svg viewBox="-60 -12 510 414" role="img" aria-label="Screenshot of the watch face with numbered parts">
-<clipPath id="screen"><circle cx="${CENTER}" cy="${CENTER}" r="194"/></clipPath>
+/** The round screen in its case. Both pictures are on the same page, so the clip path needs an id. */
+function watch(clipId: string): string {
+    return `<clipPath id="${clipId}"><circle cx="${CENTER}" cy="${CENTER}" r="194"/></clipPath>
 <circle cx="${CENTER}" cy="${CENTER}" r="203" fill="#000" stroke="#3f4650" stroke-width="4"/>
-<image href="/face.png" width="390" height="390" clip-path="url(#screen)"/>
+<image href="/face.png" width="390" height="390" clip-path="url(#${clipId})"/>`;
+}
+
+export function faceSvg(): string {
+    return `<svg viewBox="-12 -12 414 414" role="img" aria-label="The watch face: a ring of colored price segments around the time, date, electricity price and weather">
+${watch("screen")}
+</svg>`;
+}
+
+export function numberedFaceSvg(): string {
+    return `<svg viewBox="-60 -12 510 414" role="img" aria-label="Screenshot of the watch face with numbered parts">
+${watch("numbered-screen")}
 ${callouts()}
 </svg>`;
 }

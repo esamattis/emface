@@ -39,7 +39,7 @@ class TemperatureStore {
             "temperature" => -12.3,
             "time" => Time.now().value() - 55 * 60,
             "gust" => 12.4,
-            "station" => "Savonlinna Punkaharju Laukansaari",
+            "station" => "Helsinki Kaisaniemi",
             "source" => "fmi"
         });
     }

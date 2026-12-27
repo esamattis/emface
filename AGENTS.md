@@ -87,7 +87,7 @@ watch faces the time of the alarm. The `--demo` build always shows the bell.
 `worker/` is the Cloudflare Worker that shrinks the data for the watch, at
 https://emface.esamatti.fi:
 
-- `/`: a page that explains how to read the face, with a numbered screenshot. See "Keep the front
+- `/`: a landing page that tells what the face is for and how to read it, with a numbered screenshot. See "Keep the front
   page up to date".
 - `/watch?location=60.90,26.92&prices=1`: used by the watch face. Both parameters are optional.
   Data that was not asked for or that failed is null.

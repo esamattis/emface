@@ -47,22 +47,9 @@ a { color: #7cc4ff; }
 .name { margin: 0; font-size: 1.125rem; font-weight: 700; }
 .hero { display: grid; gap: 24px; margin-top: 24px; }
 .intro { max-width: 34em; margin: 0 0 20px; color: var(--muted); font-size: 1.125rem; }
-.button {
-    display: inline-block;
-    margin: 8px 0 12px;
-    padding: 12px 20px;
-    border-radius: 6px;
-    background: #7cc4ff;
-    color: #0d1014;
-    font-weight: 600;
-    text-decoration: none;
-}
-.button:hover { background: #a5d6ff; }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .small, .caption { color: var(--muted); font-size: 0.875rem; }
 .caption { margin: 12px 0 0; text-align: center; }
-.columns { display: grid; gap: 24px 48px; margin-top: 24px; }
-.columns p { color: var(--muted); }
 .details { display: grid; gap: 40px 64px; margin-top: 24px; }
 .details > * { min-width: 0; }
 .reading { display: grid; gap: 24px 48px; margin-top: 24px; }
@@ -94,8 +81,6 @@ svg .number { dominant-baseline: central; text-anchor: middle; font-size: 21px; 
     line-height: 26px;
     text-align: center;
 }
-.steps { margin: 8px 0; padding-left: 24px; }
-.steps li { margin: 6px 0; }
 .bands { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
 .bands li {
     display: flex;
@@ -111,15 +96,15 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
 thead th { border: 0; color: var(--muted); font-weight: 500; }
 tbody th { font-weight: 600; white-space: nowrap; }
+footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
 @media (min-width: 800px) {
     body { padding: 32px 40px 80px; }
-    section { margin-top: 96px; }
+    section, footer { margin-top: 96px; }
     .hero { grid-template: "title face" auto "about face" auto / 1.15fr 1fr; gap: 20px 56px; margin-top: 48px; }
     .hero h1 { grid-area: title; align-self: end; }
     .hero figure { grid-area: face; align-self: center; }
     .hero .about { grid-area: about; }
     .hero svg { max-width: 420px; }
-    .columns { grid-template-columns: repeat(3, 1fr); }
     .details { grid-template-columns: 1fr 1fr; }
     .reading { grid-template-columns: 1fr 1fr; }
     .reading figure { position: sticky; top: 24px; align-self: start; }
@@ -151,17 +136,18 @@ const bands = PRICE_BANDS.map(
     ({ color, label }) => `<li>${swatch(color)}${label}</li>`,
 ).join("");
 
+const TITLE = "emface – Garmin watch face for Finland";
 const DESCRIPTION =
-    "A Garmin watch face for Finland with the electricity prices of the next 12 hours and the weather at the nearest station.";
+    "Garmin vívoactive 5 watch face for Finland. Shows the next 12 hours of electricity spot prices and weather from the nearest station.";
 
 const PAGE = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>emface – electricity prices on your watch</title>
+<title>${TITLE}</title>
 <meta name="description" content="${DESCRIPTION}">
-<meta property="og:title" content="emface – electricity prices on your watch">
+<meta property="og:title" content="${TITLE}">
 <meta property="og:description" content="${DESCRIPTION}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://emface.esamatti.fi/">
@@ -173,36 +159,17 @@ const PAGE = `<!doctype html>
 <header>
 <p class="name">emface</p>
 <div class="hero">
-<h1>The next 12 hours of electricity prices, around your watch</h1>
+<h1>Garmin vívoactive&nbsp;5 watch face for Finland</h1>
 <figure>
 ${faceSvg()}
-<figcaption class="caption">Made-up data that shows every price color.</figcaption>
+<figcaption class="caption">Made-up data showing all price colors.</figcaption>
 </figure>
 <div class="about">
-<p class="intro">emface is a Garmin watch face for Finland. It draws the spot price of electricity as a ring around the time, and shows the temperature and wind gusts measured at the weather station nearest to you.</p>
-<a class="button" href="#read">How to read it</a>
-<p class="small">Made for the Garmin vívoactive 5. A personal project, not made by Garmin.</p>
+<p class="intro">Shows the next 12 hours of electricity spot prices as a ring, and temperature and wind gusts from the nearest weather station.</p>
+<p class="small">Personal project, not made by Garmin.</p>
 </div>
 </div>
 </header>
-
-<section>
-<h2>What it’s for</h2>
-<div class="columns">
-<div>
-<h3>Finding the cheap hours</h3>
-<p>The ring works like the hours on an analog clock. If it is green near 6, electricity is cheap around six o’clock, so that is a good time to start the dishwasher or charge the car.</p>
-</div>
-<div>
-<h3>Knowing the weather outside</h3>
-<p>The temperature and gust are real measurements, not a forecast. They come from the nearest of about 700 weather and road weather stations, and the station changes as you move.</p>
-</div>
-<div>
-<h3>Trusting what it shows</h3>
-<p>Colored dots tell if the prices and the weather are up to date, and the weather has its age next to it. A reading over two hours old is hidden.</p>
-</div>
-</div>
-</section>
 
 <section id="read">
 <h2>How to read it</h2>
@@ -211,28 +178,28 @@ ${faceSvg()}
 ${numberedFaceSvg()}
 </figure>
 <ol class="parts">
-<li><strong>Price ring.</strong> Electricity prices of the next 12 hours, placed like the hours on an analog clock: 3 o’clock is on the right and 6 at the bottom. Each segment is 15 minutes, colored by its price.</li>
-<li><strong>White arrow.</strong> The current 15 minutes. The ring starts here and continues clockwise, up to almost 12 hours from now just before the arrow. Dimmed segments are past prices.</li>
-<li><strong>Current price</strong> in c/kWh with VAT, rounded to a whole number. Negative prices keep one decimal. The color is that of its segment, from the exact price. The small dot before it is a <a href="#status">status dot</a>.</li>
+<li><strong>Price ring.</strong> Next 12 hours in 15-minute segments, placed like an analog clock.</li>
+<li><strong>White arrow.</strong> Current 15 minutes. Future prices go clockwise from here.</li>
+<li><strong>Current price.</strong> Rounded to a whole number in c/kWh (one decimal if negative), with a <a href="#status">status dot</a>.</li>
 <li><strong>Date.</strong></li>
-<li><strong>Bell:</strong> the watch has an alarm. Garmin does not tell watch faces when it will ring.</li>
-<li><strong>Source of the weather:</strong> ${CLOUD} is a station of the Finnish Meteorological Institute and ${ROAD} a road weather station of Fintraffic / Digitraffic.</li>
-<li><strong>Weather station</strong> nearest to you, based on <a href="#location">your location</a>. Long names are cut.</li>
-<li><strong>Temperature</strong> at the station, in °C, rounded to a whole number.</li>
-<li><strong>Latest gust</strong> at the station in m/s, rounded to a whole number. It is left out if the station does not measure wind.</li>
-<li><strong>Age of the reading:</strong> the time since the station measured it, with its own <a href="#status">status dot</a>. Readings over two hours old are hidden.</li>
+<li><strong>Bell.</strong> Shown when an alarm is set. Garmin does not tell watch faces the alarm time.</li>
+<li><strong>Weather source.</strong> ${CLOUD} Finnish Meteorological Institute (FMI), ${ROAD} Fintraffic / Digitraffic road weather.</li>
+<li><strong>Weather station.</strong> Nearest station to <a href="#location">your location</a>. Long names are cut.</li>
+<li><strong>Temperature.</strong> Latest measurement in °C, rounded to a whole number.</li>
+<li><strong>Wind gust.</strong> Latest gust in m/s, rounded to a whole number. Left out if the station does not measure wind.</li>
+<li><strong>Reading age.</strong> Minutes since the measurement, with a <a href="#status">status dot</a>. Weather is hidden after two hours.</li>
 </ol>
 </div>
 </section>
 
 <section>
-<h2>What the colors mean</h2>
+<h2>Colors</h2>
 <div class="details">
 <div>
 <h3>Prices</h3>
 <p>Cents per kWh, including VAT.</p>
 <ul class="bands">${bands}<li>${swatch(PAST_PRICE_COLOR)}dimmed: past price</li><li>${swatch(NO_PRICE_COLOR)}not known</li></ul>
-<p>The prices of the next day are published at around 14:00. Before that, the end of the ring may not have future prices yet. It then shows the prices of the past hours in dimmer colors.</p>
+<p>Next-day prices are published around 14:00. When a future segment is not known yet, it shows the price from 12 hours earlier, dimmed.</p>
 </div>
 <div id="status">
 <h3>Status dots</h3>
@@ -240,9 +207,9 @@ ${numberedFaceSvg()}
 <thead><tr><th scope="col">Dot</th><th scope="col">Price</th><th scope="col">Station</th></tr></thead>
 <tbody>
 ${statusRow(STATUS_COLORS.current, "Green", "Up to date", "Up to date")}
-${statusRow(STATUS_COLORS.stale, "Yellow", "Tomorrow’s prices are still missing after 14:15", "The latest update failed, or the reading is over 40 minutes old")}
+${statusRow(STATUS_COLORS.stale, "Yellow", "Tomorrow’s prices missing after 14:15", "Last update failed, or reading over 40 min old")}
 ${statusRow(STATUS_COLORS.missing, "Red", "No current price", "No recent reading, or no station within 100 km")}
-${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, or your location is not known")}
+${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, or location unknown")}
 </tbody>
 </table>
 </div>
@@ -254,35 +221,20 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <div class="details">
 <div>
 <h3>Updates</h3>
-<p>The watch gets its data through your phone, so the phone must be nearby with Garmin Connect running. Prices are fetched once a day at 14:15, and the weather at most every 15 minutes. If a price update fails, the watch tries again after 5 minutes, and then less and less often, down to once an hour.</p>
-<p>In always-on mode the watch shows only the time, dimmed.</p>
+<p>The watch fetches data through Garmin Connect on your phone. Prices update daily at 14:15, and retry until tomorrow’s prices are ready (after 5 minutes at first, later once an hour). Weather updates at most every 15 minutes.</p>
+<p>In always-on mode, only the dimmed time is shown.</p>
 </div>
 <div id="location">
-<h3>Your location</h3>
-<p>A watch face can’t turn on the GPS, so it uses a location that the watch already has. It takes the first of these that is available:</p>
-<ol class="steps">
-<li>The latest GPS position, for example from an activity, if it is less than an hour old.</li>
-<li>The location of Garmin’s own weather data, which the watch gets from your phone.</li>
-<li>An older GPS position.</li>
-</ol>
-<p>If none of them is available, it uses the last location it had. The location is rounded to two decimals, about a kilometer, before it leaves the watch.</p>
-</div>
-<div>
-<h3>From location to station</h3>
-<ol class="steps">
-<li>When the weather is due, the watch sends the rounded location to this service.</li>
-<li>The service has a list of about 180 weather stations of the Finnish Meteorological Institute and 530 road weather stations of Fintraffic. It picks the four that are nearest to you in a straight line, at most 100 km away.</li>
-<li>It asks for the latest readings of all four. The institute and Fintraffic see only which stations are asked for, not your location.</li>
-<li>The watch gets the reading of the nearest station that has a temperature from the past hour. The temperature, gust and age are all from that one station.</li>
-</ol>
-<p>That is why the station can change as you move, and why it is sometimes not the very nearest one. This service does not store your location.</p>
-</div>
-<div>
-<h3>Sources</h3>
-<p>Prices: <a href="https://porssisahko.net/">porssisahko.net</a>. Weather: <a href="https://en.ilmatieteenlaitos.fi/open-data">Finnish Meteorological Institute</a> and <a href="https://www.digitraffic.fi/en/">Fintraffic / digitraffic.fi</a>, both licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<h3>Location</h3>
+<p>Watch faces cannot turn on GPS, so emface uses the last GPS fix or Garmin’s weather location. Coordinates are rounded to about 1 km before leaving the watch.</p>
+<p>This service checks the four nearest FMI and Fintraffic stations within 100 km and returns the closest reading from the past hour. Your location is not stored, and the weather providers do not receive it.</p>
 </div>
 </div>
 </section>
+
+<footer>
+<p>Prices from <a href="https://porssisahko.net/">porssisahko.net</a>. Weather from <a href="https://en.ilmatieteenlaitos.fi/open-data">Finnish Meteorological Institute</a> and <a href="https://www.digitraffic.fi/en/">Fintraffic / digitraffic.fi</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+</footer>
 </main>
 </body>
 </html>

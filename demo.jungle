@@ -1,0 +1,3 @@
+# Made-up prices that show every color. Build with scripts/build.sh --demo.
+project.manifest = manifest.xml
+base.excludeAnnotations = live

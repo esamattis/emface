@@ -1,21 +1,46 @@
 #!/usr/bin/env bash
-# Runs bin/emface.prg in the simulator on a virtual display and saves bin/simulator.png.
+# Runs a build from scripts/build.sh in the simulator on a virtual display.
+#   (none)  runs bin/emface.prg, saves bin/simulator.png
+#   --demo  runs bin/emface-demo.prg, saves bin/simulator-demo.png
+#   --test  runs the unit tests in bin/emface-test.prg, fails if any of them fails
+# Only one can run at a time, because the simulator uses a fixed port.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+PRG=bin/emface.prg PNG=bin/simulator.png LOG=bin/simulator.log ARGS=()
+case "${1:-}" in
+    --demo) PRG=bin/emface-demo.prg PNG=bin/simulator-demo.png LOG=bin/simulator-demo.log ;;
+    --test) PRG=bin/emface-test.prg PNG= LOG=bin/simulator-test.log ARGS=(-t) ;;
+    '') ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
+esac
 SDK_BIN="$(connect-iq-sdk-manager sdk current-path --bin)"
-LOG=bin/simulator.log
-exec 3< <(exec Xvfb -displayfd 1 -screen 0 1000x1000x24 -nolisten tcp 2>/dev/null)
+exec 9>bin/simulator.lock
+flock -w 60 9 || { echo "Another simulator run is in progress" >&2; exit 1; }
+exec 3< <(exec Xvfb -displayfd 1 -screen 0 1000x1000x24 -nolisten tcp 2>/dev/null 9>&-)
 XVFB=$!
 SIM= RUN=
-trap 'kill $RUN $SIM $XVFB 2>/dev/null || true' EXIT
+trap 'pkill -P "${RUN:-0}" 2>/dev/null; kill $RUN $SIM $XVFB 2>/dev/null || true' EXIT
 read -r -t 10 N <&3
-export DISPLAY=":$N"
-"$SDK_BIN/simulator" >"$LOG" 2>&1 &
+export DISPLAY=":$N" TZ="${TZ:-Europe/Helsinki}"
+"$SDK_BIN/simulator" >"$LOG" 2>&1 9>&- &
 SIM=$!
 for _ in $(seq 60); do xdotool search --name 'CIQ|Connect IQ' >/dev/null 2>&1 && break; sleep 0.25; done
 # monkeydo stays attached to the app, so run it in the background; retry until the simulator listens.
-(for _ in $(seq 10); do "$SDK_BIN/monkeydo" bin/emface.prg vivoactive5 && break; sleep 1; done) >>"$LOG" 2>&1 &
+(for _ in $(seq 10); do "$SDK_BIN/monkeydo" "$PRG" vivoactive5 "${ARGS[@]}" && break; sleep 1; done) >>"$LOG" 2>&1 9>&- &
 RUN=$!
-sleep "${SIM_WAIT:-10}"
-import -window root -crop 588x944+0+0 +repage bin/simulator.png
-echo "Saved $PWD/bin/simulator.png"
+if [ -z "$PNG" ]; then
+    for _ in $(seq 120); do grep -qE '^(PASSED|FAILED) \(' "$LOG" && break; sleep 0.25; done
+    cat "$LOG"
+    grep -qE '^PASSED \(' "$LOG"
+    exit
+fi
+# The window grows from its empty size when the watch is loaded.
+for _ in $(seq 120); do
+    size=$(import -window root -trim +repage -format '%h' info:- 2>/dev/null || echo 0)
+    [ "$size" -gt 900 ] && break
+    sleep 0.25
+done
+[ "$size" -gt 900 ] || { echo "The app did not load, see $LOG" >&2; exit 1; }
+sleep "${SIM_WAIT:-3}"
+import -window root -crop 588x944+0+0 +repage "$PNG"
+echo "Saved $PWD/$PNG"

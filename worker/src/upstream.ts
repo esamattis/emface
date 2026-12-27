@@ -1,0 +1,21 @@
+/** Fetches from a public API, keeping the response in Cloudflare's cache. */
+export async function fetchUpstream(
+    url: string | URL,
+    cacheSeconds: number,
+    headers: Record<string, string> = {},
+): Promise<Response> {
+    const response = await fetch(url, {
+        headers,
+        signal: AbortSignal.timeout(10_000),
+        cf: {
+            cacheEverything: true,
+            cacheTtlByStatus: { "200-299": cacheSeconds, "300-599": 0 },
+        },
+    });
+
+    if (!response.ok) {
+        throw new Error(`${url} responded with ${response.status}`);
+    }
+
+    return response;
+}

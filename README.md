@@ -1,10 +1,12 @@
 # emface
 
-Garmin vívoactive 5 watch face in Monkey C.
+Garmin vívoactive 5 watch face in Monkey C, with a ring of electricity prices for the next 12 hours.
+The prices come from [porssisahko.net](https://porssisahko.net/api) through the Cloudflare Worker in `worker/`.
 
 ```bash
 scripts/build.sh     # build bin/emface.prg
 scripts/simulate.sh  # run it in the simulator, save bin/simulator.png
+scripts/build.sh --test && scripts/simulate.sh --test  # run the unit tests
 scripts/deploy.sh    # copy it to the USB-connected watch, then unplug the watch
 ```
 

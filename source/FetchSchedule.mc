@@ -1,0 +1,44 @@
+import Toybox.Lang;
+
+// Decides when to fetch. All times are Unix seconds; offset is the local UTC offset in seconds.
+module FetchSchedule {
+    const DAY = 86400;
+    // Tomorrow's prices are published at around 14:00.
+    const FETCH_TIME = 14 * 3600 + 15 * 60;
+    // Minutes to wait after each failed attempt. The last one repeats until a fetch succeeds.
+    const RETRY_MINUTES = [5, 5, 10, 15, 30, 60];
+
+    // The latest 14:15 that is not in the future.
+    function lastFetchTime(now as Number, offset as Number) as Number {
+        var local = now + offset;
+        var due = local - local % DAY + FETCH_TIME;
+        if (due > local) {
+            due -= DAY;
+        }
+        return due - offset;
+    }
+
+    // True if the prices reach the end of the day after the latest 14:15. The slack covers time
+    // zones and daylight saving changes, because price days follow Central European time.
+    function isFresh(now as Number, offset as Number, pricesEnd as Number) as Boolean {
+        var due = lastFetchTime(now, offset);
+        return pricesEnd >= due - FETCH_TIME + 2 * DAY - 3 * 3600;
+    }
+
+    // failures counts failed attempts in a row and lastAttempt is the time of the last one.
+    function nextFetch(now as Number, offset as Number, pricesEnd as Number,
+            failures as Number, lastAttempt as Number) as Number {
+        if (isFresh(now, offset, pricesEnd)) {
+            return lastFetchTime(now, offset) + DAY;
+        }
+        if (failures <= 0) {
+            return now;
+        }
+        var index = failures - 1;
+        if (index >= RETRY_MINUTES.size()) {
+            index = RETRY_MINUTES.size() - 1;
+        }
+        var next = lastAttempt + RETRY_MINUTES[index] * 60;
+        return next > now ? next : now;
+    }
+}

@@ -5,14 +5,16 @@ import Toybox.WatchUi;
 
 class EmfaceView extends WatchUi.WatchFace {
     private var _lowPower as Boolean = false;
-    private var _hello as String = "";
+    private var _prices as PriceStore;
+    private var _ring as PriceRing?;
 
-    function initialize() {
+    function initialize(prices as PriceStore) {
         WatchFace.initialize();
+        _prices = prices;
     }
 
     function onLayout(dc as Dc) as Void {
-        _hello = WatchUi.loadResource(Rez.Strings.Hello) as String;
+        _ring = new PriceRing(dc);
     }
 
     // Called every second while the watch is active, once a minute in low power mode.
@@ -22,6 +24,8 @@ class EmfaceView extends WatchUi.WatchFace {
         var x = dc.getWidth() / 2;
         var y = dc.getHeight() / 2;
         var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+
+        _prices.ensureScheduled();
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
@@ -33,10 +37,12 @@ class EmfaceView extends WatchUi.WatchFace {
             return;
         }
 
+        dc.setAntiAlias(true);
+        if (_ring != null) {
+            _ring.draw(dc, _prices);
+        }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y, Graphics.FONT_NUMBER_HOT, time, center);
-        dc.setColor(Graphics.COLOR_BLUE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, dc.getHeight() * 3 / 4, Graphics.FONT_SMALL, _hello, center);
     }
 
     function onEnterSleep() as Void {

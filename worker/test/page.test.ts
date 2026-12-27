@@ -11,7 +11,7 @@ test("serves the front page as HTML", async () => {
     assert.ok(existsSync(`${import.meta.dirname}/../public/face.png`));
     assert.match(html, /href="\/face\.png"/);
     // Every number on the face has an explanation.
-    const [, list = ""] = /<ol>(.*?)<\/ol>/s.exec(html) ?? [];
+    const [, list = ""] = /<ol class="parts">(.*?)<\/ol>/s.exec(html) ?? [];
     assert.equal(
         html.match(/class="number"/g)?.length,
         list.match(/<li>/g)?.length,

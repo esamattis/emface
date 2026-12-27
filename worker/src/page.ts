@@ -48,14 +48,14 @@ svg { display: block; width: 100%; max-width: 560px; margin: 24px auto; }
 svg .line { stroke: #7cc4ff; stroke-width: 1.5; opacity: 0.75; }
 svg .badge { fill: #7cc4ff; }
 svg .number { dominant-baseline: central; text-anchor: middle; font-size: 21px; font-weight: 700; fill: #0d1014; }
-ol { margin: 0; padding: 0; list-style: none; counter-reset: part; }
-ol li {
+.parts { margin: 0; padding: 0; list-style: none; counter-reset: part; }
+.parts li {
     position: relative;
     padding: 10px 0 10px 44px;
     border-top: 1px solid var(--line);
     counter-increment: part;
 }
-ol li::before {
+.parts li::before {
     content: counter(part);
     position: absolute;
     left: 0;
@@ -69,6 +69,8 @@ ol li::before {
     line-height: 26px;
     text-align: center;
 }
+.steps { margin: 8px 0; padding-left: 24px; }
+.steps li { margin: 6px 0; }
 .bands { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
 .bands li {
     display: flex;
@@ -116,12 +118,12 @@ const PAGE = `<!doctype html>
 <p class="intro">A Garmin watch face that shows the electricity prices of the next 12 hours and the weather at the nearest station in Finland.</p>
 ${faceSvg()}
 <p class="caption">Screenshot with made-up data that shows every price color.</p>
-<ol>
+<ol class="parts">
 <li><strong>Price ring.</strong> Electricity prices of the next 12 hours, placed like the hours on an analog clock: 3 o’clock is on the right and 6 at the bottom. Each segment is 15 minutes, colored by its price.</li>
 <li><strong>White dot.</strong> The current 15 minutes. The ring starts here and continues clockwise, up to almost 12 hours from now just before the dot. Dimmed segments are past prices.</li>
 <li><strong>Current price</strong> in c/kWh with VAT, in the color of its segment. The small dot before it is a <a href="#status">status dot</a>.</li>
 <li><strong>Date.</strong></li>
-<li><strong>Weather station</strong> nearest to you. Long names are cut.</li>
+<li><strong>Weather station</strong> nearest to you, based on <a href="#location">your location</a>. Long names are cut.</li>
 <li><strong>Temperature</strong> at the station, in °C.</li>
 <li><strong>Latest gust</strong> at the station. It is left out if the station does not measure wind.</li>
 <li><strong>Age of the reading:</strong> the time since the station measured it, with its own <a href="#status">status dot</a>. Readings over two hours old are hidden.</li>
@@ -147,8 +149,23 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <p>The watch gets its data through your phone, so the phone must be nearby with Garmin Connect running. Prices are fetched once a day at 14:15, and the weather at most every 15 minutes. If a price update fails, the watch tries again after 5 minutes, and then less and less often, down to once an hour.</p>
 <p>In always-on mode the watch shows only the time, dimmed.</p>
 
-<h2>Location</h2>
-<p>The watch can’t turn on the GPS for a watch face. It uses the latest GPS position if that is less than an hour old, and otherwise the location of Garmin’s own weather data. The location is rounded to about a kilometer before it is sent here for finding the nearest station, and this service does not store it.</p>
+<h2 id="location">Your location</h2>
+<p>A watch face can’t turn on the GPS, so it uses a location that the watch already has. It takes the first of these that is available:</p>
+<ol class="steps">
+<li>The latest GPS position, for example from an activity, if it is less than an hour old.</li>
+<li>The location of Garmin’s own weather data, which the watch gets from your phone.</li>
+<li>An older GPS position.</li>
+</ol>
+<p>If none of them is available, it uses the last location it had. The location is rounded to two decimals, about a kilometer, before it leaves the watch.</p>
+
+<h2>From location to station</h2>
+<ol class="steps">
+<li>When the weather is due, the watch sends the rounded location to this service.</li>
+<li>The service has a list of about 180 weather stations of the Finnish Meteorological Institute and 530 road weather stations of Fintraffic. It picks the four that are nearest to you in a straight line, at most 100 km away.</li>
+<li>It asks for the latest readings of all four. The institute and Fintraffic see only which stations are asked for, not your location.</li>
+<li>The watch gets the reading of the nearest station that has a temperature from the past hour. The temperature, gust and age are all from that one station.</li>
+</ol>
+<p>That is why the station can change as you move, and why it is sometimes not the very nearest one. This service does not store your location.</p>
 
 <h2>Sources</h2>
 <p>Prices: <a href="https://porssisahko.net/">porssisahko.net</a>. Weather: <a href="https://en.ilmatieteenlaitos.fi/open-data">Finnish Meteorological Institute</a> and <a href="https://www.digitraffic.fi/en/">Fintraffic / digitraffic.fi</a>, both licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>

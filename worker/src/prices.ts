@@ -4,6 +4,9 @@ import { fetchUpstream } from "./upstream.ts";
 const PRICES_URL = "https://api.porssisahko.net/v2/latest-prices.json";
 export const SLOT_MS = 15 * 60 * 1000;
 
+// The watch shows the prices of the past 12 hours where it has no future ones.
+export const PAST_SLOTS = 48;
+
 const latestPricesSchema = z.object({
     prices: z.array(
         z.object({ price: z.number(), startDate: z.iso.datetime() }),
@@ -17,10 +20,10 @@ export interface CompactPrices {
     prices: (number | null)[];
 }
 
-/** Drops past prices and the repeated dates, which are too much for the watch. */
+/** Drops old prices and the repeated dates, which are too much for the watch. */
 export function compactPrices(data: unknown, now: Date): CompactPrices {
     const { prices } = latestPricesSchema.parse(data);
-    const start = Math.floor(now.getTime() / SLOT_MS);
+    const current = Math.floor(now.getTime() / SLOT_MS);
     const bySlot = new Map(
         prices.map(({ price, startDate }) => [
             Math.floor(Date.parse(startDate) / SLOT_MS),
@@ -28,8 +31,9 @@ export function compactPrices(data: unknown, now: Date): CompactPrices {
         ]),
     );
     const last = Math.max(...bySlot.keys());
+    const start = Math.max(Math.min(...bySlot.keys()), current - PAST_SLOTS);
 
-    if (last < start) {
+    if (last < current) {
         throw new Error("The price response has no current prices");
     }
 

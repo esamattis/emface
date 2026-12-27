@@ -5,6 +5,7 @@ import Toybox.System;
 import Toybox.Time;
 
 // Prices of the next 12 hours around the edge of the screen, placed like on an analog clock.
+// Where a future price is not known, the price 12 hours earlier has the same place and is dimmed.
 class PriceRing {
     private const SEGMENTS = 48;
     private const WIDTH = 20;
@@ -53,6 +54,21 @@ class PriceRing {
         return 0xFB2C36; // red-500
     }
 
+    static function segmentColor(future as Numeric?, past as Numeric?) as Number {
+        if (future == null && past != null) {
+            return dim(color(past));
+        }
+        return color(future);
+    }
+
+    // A third of the brightness.
+    static function dim(color as Number) as Number {
+        var red = (color >> 16 & 0xFF) / 3;
+        var green = (color >> 8 & 0xFF) / 3;
+        var blue = (color & 0xFF) / 3;
+        return red << 16 | green << 8 | blue;
+    }
+
     // Position on the dial: 0 starts at 12 o'clock, 12 at 3 o'clock.
     static function position(slot as Number, offset as Number) as Number {
         return (slot + offset / PriceData.SLOT_SECONDS) % 48;
@@ -62,7 +78,8 @@ class PriceRing {
         var offset = System.getClockTime().timeZoneOffset;
         var current = Time.now().value() / PriceData.SLOT_SECONDS;
         for (var i = 0; i < SEGMENTS; i++) {
-            dc.setColor(color(prices.get(current + i)), Graphics.COLOR_TRANSPARENT);
+            var slot = current + i;
+            dc.setColor(segmentColor(prices.get(slot), prices.get(slot - SEGMENTS)), Graphics.COLOR_TRANSPARENT);
             dc.fillPolygon(_segments[position(current + i, offset)]);
         }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);

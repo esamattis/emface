@@ -12,6 +12,8 @@ export interface Station {
 export interface Observation {
     /** °C */
     temperature: number;
+    /** m/s, null if the station does not measure wind */
+    gust: number | null;
     /** Unix seconds */
     time: number;
 }
@@ -37,52 +39,90 @@ export function parseStations(value: string | null): Station[] | undefined {
     return valid;
 }
 
-/** Latest temperature in a "timevaluepair" response of FMI. */
-export function parseFmiTemperature(xml: string): Observation | undefined {
-    const points = xml.matchAll(
+interface Reading {
+    value: number;
+    /** Unix seconds */
+    time: number;
+}
+
+// A gust older than this compared to the temperature is not worth showing.
+const MAX_GUST_LAG_SECONDS = 1800;
+
+function toObservation(
+    temperature: Reading | undefined,
+    gust: Reading | undefined,
+): Observation | undefined {
+    if (!temperature) {
+        return;
+    }
+
+    const isGustRecent =
+        gust && gust.time >= temperature.time - MAX_GUST_LAG_SECONDS;
+    return {
+        temperature: temperature.value,
+        gust: isGustRecent ? gust.value : null,
+        time: temperature.time,
+    };
+}
+
+/** Latest value of a parameter in a "timevaluepair" response of FMI. */
+function latestFmiReading(xml: string, parameter: string): Reading | undefined {
+    const [, series = ""] = xml.split(
+        `MeasurementTimeseries gml:id="obs-obs-1-1-${parameter}"`,
+    );
+    const [points = ""] = series.split("</wml2:MeasurementTimeseries>");
+    const matches = points.matchAll(
         /<wml2:time>([^<]+)<\/wml2:time>\s*<wml2:value>([^<]+)<\/wml2:value>/g,
     );
-    let latest: Observation | undefined;
+    let latest: Reading | undefined;
 
-    for (const [, time = "", value = ""] of points) {
-        const observation = {
-            temperature: Number(value),
+    for (const [, time = "", value = ""] of matches) {
+        const reading = {
+            value: Number(value),
             time: Date.parse(time) / 1000,
         };
         // Missing measurements are "NaN".
         const valid =
-            Number.isFinite(observation.temperature) &&
-            Number.isFinite(observation.time);
+            Number.isFinite(reading.value) && Number.isFinite(reading.time);
 
-        if (valid && observation.time > (latest?.time ?? 0)) {
-            latest = observation;
+        if (valid && reading.time > (latest?.time ?? 0)) {
+            latest = reading;
         }
     }
 
     return latest;
 }
 
+export function parseFmiObservation(xml: string): Observation | undefined {
+    return toObservation(
+        latestFmiReading(xml, "t2m"),
+        latestFmiReading(xml, "windgust"),
+    );
+}
+
 const roadStationSchema = z.object({ sensorValues: z.array(z.unknown()) });
 
-// ILMA is the air temperature.
-const airTemperatureSchema = z.object({
-    name: z.literal("ILMA"),
+const roadSensorSchema = z.object({
+    name: z.string(),
     measuredTime: z.iso.datetime(),
     value: z.number(),
 });
 
-export function parseRoadTemperature(data: unknown): Observation | undefined {
+export function parseRoadObservation(data: unknown): Observation | undefined {
+    const readings = new Map<string, Reading>();
+
     for (const sensor of roadStationSchema.parse(data).sensorValues) {
-        const result = airTemperatureSchema.safeParse(sensor);
+        // Sensors without a value are left out.
+        const result = roadSensorSchema.safeParse(sensor);
         if (result.success) {
-            return {
-                temperature: result.data.value,
-                time: Math.floor(Date.parse(result.data.measuredTime) / 1000),
-            };
+            const { name, measuredTime, value } = result.data;
+            const time = Math.floor(Date.parse(measuredTime) / 1000);
+            readings.set(name, { value, time });
         }
     }
 
-    return;
+    // Air temperature and maximum wind.
+    return toObservation(readings.get("ILMA"), readings.get("MAKSIMITUULI"));
 }
 
 async function fetchFmi(id: string, now: Date) {
@@ -96,11 +136,11 @@ async function fetchFmi(id: string, now: Date) {
         "fmi::observations::weather::timevaluepair",
     );
     url.searchParams.set("fmisid", id);
-    url.searchParams.set("parameters", "t2m");
+    url.searchParams.set("parameters", "t2m,windgust");
     url.searchParams.set("starttime", new Date(start).toISOString());
 
     const response = await fetchUpstream(url, CACHE_SECONDS);
-    return parseFmiTemperature(await response.text());
+    return parseFmiObservation(await response.text());
 }
 
 async function fetchRoad(id: string) {
@@ -109,7 +149,7 @@ async function fetchRoad(id: string) {
         CACHE_SECONDS,
         { "Digitraffic-User": "weather-relay" },
     );
-    return parseRoadTemperature(await response.json());
+    return parseRoadObservation(await response.json());
 }
 
 /** Results are in the order of the stations. Null if a station has no data. */

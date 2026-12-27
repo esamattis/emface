@@ -1,5 +1,6 @@
 import Toybox.Application.Storage;
 import Toybox.Lang;
+import Toybox.System;
 import Toybox.Time;
 
 // Cached prices and the state of fetching them. Used only by the foreground process.
@@ -24,16 +25,17 @@ class PriceStore {
         use(Storage.getValue("prices"));
     }
 
-    // Goes through all color bands, a negative price and missing prices.
+    // Goes through all color bands. The last three hours are not known, so
+    // the past ones are shown there.
     (:demo)
     private function load() as Void {
-        var demo = [-1.0, 2.0, 4.9, 5.0, 8.0, 12.0, 19.9, 20.0, 28.0, 34.9, 35.0, 60.0,
-            42.0, 30.0, 22.0, 16.0, 11.0, 9.0, 6.0, 3.0];
-        var prices = new [44];
+        var demo = [12.4, 16.0, 19.9, 20.0, 28.0, 34.9, 35.0, 60.0, 42.0, 30.0,
+            22.0, 16.0, 11.0, 9.0, 6.0, 3.0, 2.0, 4.9, 5.0, 8.0];
+        var prices = new [48];
         for (var i = 0; i < prices.size(); i++) {
-            prices[i] = demo[i % demo.size()];
+            prices[i] = demo[(i + 8) % demo.size()];
         }
-        _start = Time.now().value() / PriceData.SLOT_SECONDS;
+        _start = Time.now().value() / PriceData.SLOT_SECONDS - 12;
         _prices = prices;
     }
 
@@ -55,6 +57,12 @@ class PriceStore {
     // Price of the current 15 minutes.
     function current() as Numeric? {
         return get(Time.now().value() / PriceData.SLOT_SECONDS);
+    }
+
+    // Current means that the prices that should be published by now are cached.
+    function status() as FetchStatus.Status {
+        var isFresh = FetchSchedule.isFresh(Time.now().value(), System.getClockTime().timeZoneOffset, end());
+        return FetchStatus.resolve(current() != null, isFresh, lastAttempt > 0);
     }
 
     // Unix time at which the cached prices run out.

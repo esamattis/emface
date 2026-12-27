@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <wfs:FeatureCollection
-    timeStamp="2026-12-27T10:11:18Z"
-    numberMatched="1"
-    numberReturned="1"
+    timeStamp="2026-12-27T11:24:37Z"
+    numberMatched="2"
+    numberReturned="2"
            xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:om="http://www.opengis.net/om/2.0"
         xmlns:ompr="http://inspire.ec.europa.eu/schemas/ompr/3.0"
@@ -25,17 +25,17 @@
         http://xml.fmi.fi/namespace/om/atmosphericfeatures/1.1 https://xml.fmi.fi/schema/om/atmosphericfeatures/1.1/atmosphericfeatures.xsd">
    
 	    <wfs:member>
-                <omso:PointTimeSeriesObservation gml:id="WFS-RRgbJi09GaNnkO4SkSsV0t1CgjWJTowqYWbbpdOt.Lnl5dsPTTv3c3Trvlw9NGXk6ddNO3L2w7OuXhh08oWliy59O6pp25bVX8Kx27UwQmNj5c61ItCnHdOmjJq4Z2XdkqaduW1V_CsdunMcJnZtunnpyc6zGLBixcsXRry.e._lkv7.2Xl35aemHFsyxMzZh6ZefSJmbN.PDsy1qZtN.NJXdemZw1tuHxE08.mHdjy0rV0IDS24fEXhvx6Oc4Mcze25emXfQw8sO3L0y8udY3Rlta23Tz56d2epl8dKxp2Gc2t3XbPzU.mHpp37uc4TW49cOzT08yd2bfE1ufTD00791Tzwy1ob.GXdkw9MLc59N_LLk49cvLzf05K0ws23S6db8XPLy7Yemnfu5unXfLh6aMvJ066aduXth2dcvDDp5NDpp25afTLwmaHTTty2t.7LWNVqQwA-">
+                <omso:PointTimeSeriesObservation gml:id="WFS-ThHkhjAcfwF5_.un6tvuiahJaO2JTowqYWbbpdOt.Lnl5dsPTTv3c3Trvlw9NGXk6ddNO3L2w7OuXhh08oWliy59O6pp25bVX8Kx2y5yQmNj5c61ItCnHdOmjJq4Z2XdkqaduW1V_CsduEVEJnZtunnpyc6zGLBixcsXRry.e._lkv7.2Xl35aemHFsyxMzZh6ZefSJmbN.PDsy1qZtN.NJXdemZw1tuHxE08.mHdjy0rV0IDS24fEXhvx6Oc4Mcze25emXfQw8sO3L0y8udY3Rlta23Tz56d2epl8dKxp2Gc2t3XbPzU.mHpp37uc4TW49cOzT08yd2bfE1ufTD00791Tzwy1ob.GXdkw9MLc59N_LLk49cvLzf05K0ws23S6db8XPLy7Yemnfu5unXfLh6aMvJ066aduXth2dcvDDp5NDpp25afTLwmaHTTty2t.7LWNVqQwA-">
 
 		            <om:phenomenonTime>
         <gml:TimePeriod  gml:id="time1-1-1">
-          <gml:beginPosition>2026-12-27T09:11:18Z</gml:beginPosition>
-          <gml:endPosition>2026-12-27T10:11:00Z</gml:endPosition>
+          <gml:beginPosition>2026-12-27T10:24:37Z</gml:beginPosition>
+          <gml:endPosition>2026-12-27T11:24:00Z</gml:endPosition>
         </gml:TimePeriod>
       </om:phenomenonTime>
       <om:resultTime>
         <gml:TimeInstant gml:id="time2-1-1">
-          <gml:timePosition>2026-12-27T10:11:00Z</gml:timePosition>
+          <gml:timePosition>2026-12-27T11:24:00Z</gml:timePosition>
         </gml:TimeInstant>
       </om:resultTime>      
 
@@ -83,38 +83,128 @@
                     <wml2:MeasurementTimeseries gml:id="obs-obs-1-1-t2m">                         
                         <wml2:point>
                             <wml2:MeasurementTVP> 
-                                      <wml2:time>2026-12-27T09:20:00Z</wml2:time>
-				      <wml2:value>4.0</wml2:value>
+                                      <wml2:time>2026-12-27T10:30:00Z</wml2:time>
+				      <wml2:value>3.9</wml2:value>
                             </wml2:MeasurementTVP>
                         </wml2:point>                          
                         <wml2:point>
                             <wml2:MeasurementTVP> 
-                                      <wml2:time>2026-12-27T09:30:00Z</wml2:time>
-				      <wml2:value>4.0</wml2:value>
+                                      <wml2:time>2026-12-27T10:40:00Z</wml2:time>
+				      <wml2:value>3.9</wml2:value>
                             </wml2:MeasurementTVP>
                         </wml2:point>                          
                         <wml2:point>
                             <wml2:MeasurementTVP> 
-                                      <wml2:time>2026-12-27T09:40:00Z</wml2:time>
-				      <wml2:value>4.0</wml2:value>
+                                      <wml2:time>2026-12-27T10:50:00Z</wml2:time>
+				      <wml2:value>3.8</wml2:value>
                             </wml2:MeasurementTVP>
                         </wml2:point>                          
                         <wml2:point>
                             <wml2:MeasurementTVP> 
-                                      <wml2:time>2026-12-27T09:50:00Z</wml2:time>
-				      <wml2:value>4.1</wml2:value>
+                                      <wml2:time>2026-12-27T11:00:00Z</wml2:time>
+				      <wml2:value>3.7</wml2:value>
                             </wml2:MeasurementTVP>
                         </wml2:point>                          
                         <wml2:point>
                             <wml2:MeasurementTVP> 
-                                      <wml2:time>2026-12-27T10:00:00Z</wml2:time>
-				      <wml2:value>4.0</wml2:value>
+                                      <wml2:time>2026-12-27T11:10:00Z</wml2:time>
+				      <wml2:value>3.6</wml2:value>
                             </wml2:MeasurementTVP>
                         </wml2:point>                          
                         <wml2:point>
                             <wml2:MeasurementTVP> 
-                                      <wml2:time>2026-12-27T10:10:00Z</wml2:time>
-				      <wml2:value>4.1</wml2:value>
+                                      <wml2:time>2026-12-27T11:20:00Z</wml2:time>
+				      <wml2:value>3.6</wml2:value>
+                            </wml2:MeasurementTVP>
+                        </wml2:point>                         
+                    </wml2:MeasurementTimeseries>
+                </om:result>
+
+        </omso:PointTimeSeriesObservation>
+    </wfs:member>
+	    <wfs:member>
+                <omso:PointTimeSeriesObservation gml:id="WFS-JNIucDkeHRG5lM7jdxyhGL1gTX6JTowqYWbbpdOt.Lnl5dsPTTv3c3Trvlw9NGXk6ddNO3L2w7OuXhh08oWliy59O6pp25bVX8Kx2y5yQmNj5c61ItCnHdOmjJq4Z2XdkqaduW1V_CsduEVEJnZtunnpyc6zGLBixcsXRry.e._lkv7.2Xl35aemHFsyxMzZh6ZefSJmbN.PDsy1qZtN.NJXdemZw1tuHxE08.mHdjy0rV0IDS24fEXhvx6Oc4Mcze25emXfQw8sO3L0y8udaHfTuyZ.vPo1tunnz07s9TL46VjTsM5tbuu2fmp9MPTTv3c5wmtx64dmnp5k7s2.Jrc.mHpp37qnnhlrQ38Mu7Jh6YW5z6b.WXJx65eXm_pyVphZtul0634ueXl2w9NO_dzdOu.XD00ZeTp1007cvbDs65eGHTyaHTTty0.mXhM0Omnbltb92WsarUhg">
+
+		      
+      <om:phenomenonTime xlink:href="#time1-1-1"/>
+      <om:resultTime xlink:href="#time2-1-1"/>      
+
+		<om:procedure xlink:href="http://xml.fmi.fi/inspire/process/opendata"/>
+   		            <om:parameter>
+                <om:NamedValue>
+                    <om:name xlink:href="https://inspire.ec.europa.eu/codeList/ProcessParameterValue/value/groundObservation/observationIntent"/>
+                    <om:value>
+			atmosphere
+                    </om:value>
+                </om:NamedValue>
+            </om:parameter>
+
+                <om:observedProperty  xlink:href="https://opendata.fmi.fi/meta?observableProperty=observation&amp;param=windgust&amp;language=eng"/>
+				<om:featureOfInterest>
+                    <sams:SF_SpatialSamplingFeature gml:id="fi-1-1-windgust">
+          <sam:sampledFeature>
+		<target:LocationCollection gml:id="sampled-target-1-1-windgust">
+		    <target:member>
+		    <target:Location gml:id="obsloc-fmisid-101191-pos-windgust">
+		        <gml:identifier codeSpace="http://xml.fmi.fi/namespace/stationcode/fmisid">101191</gml:identifier>
+			<gml:name codeSpace="http://xml.fmi.fi/namespace/locationcode/name">Utti lentoasema</gml:name>
+			<gml:name codeSpace="http://xml.fmi.fi/namespace/locationcode/geoid">-16000073</gml:name>
+			<gml:name codeSpace="http://xml.fmi.fi/namespace/locationcode/wmo">2966</gml:name>
+			<target:representativePoint xlink:href="#point-fmisid-101191-1-1-windgust"/>
+			
+			
+			<target:region codeSpace="http://xml.fmi.fi/namespace/location/region">Kouvola</target:region>
+			
+		    </target:Location></target:member>
+		</target:LocationCollection>
+ 	   </sam:sampledFeature>
+                        <sams:shape>
+                            
+			    <gml:Point gml:id="point-fmisid-101191-1-1-windgust" srsName="http://www.opengis.net/def/crs/EPSG/0/4258" srsDimension="2">
+                                <gml:name>Utti lentoasema</gml:name>
+                                <gml:pos>60.89839 26.94882 </gml:pos>
+                            </gml:Point>
+                            
+                        </sams:shape>
+                    </sams:SF_SpatialSamplingFeature>
+                </om:featureOfInterest>
+
+		  <om:result>
+                    <wml2:MeasurementTimeseries gml:id="obs-obs-1-1-windgust">                         
+                        <wml2:point>
+                            <wml2:MeasurementTVP> 
+                                      <wml2:time>2026-12-27T10:30:00Z</wml2:time>
+				      <wml2:value>11.4</wml2:value>
+                            </wml2:MeasurementTVP>
+                        </wml2:point>                          
+                        <wml2:point>
+                            <wml2:MeasurementTVP> 
+                                      <wml2:time>2026-12-27T10:40:00Z</wml2:time>
+				      <wml2:value>10.8</wml2:value>
+                            </wml2:MeasurementTVP>
+                        </wml2:point>                          
+                        <wml2:point>
+                            <wml2:MeasurementTVP> 
+                                      <wml2:time>2026-12-27T10:50:00Z</wml2:time>
+				      <wml2:value>10.6</wml2:value>
+                            </wml2:MeasurementTVP>
+                        </wml2:point>                          
+                        <wml2:point>
+                            <wml2:MeasurementTVP> 
+                                      <wml2:time>2026-12-27T11:00:00Z</wml2:time>
+				      <wml2:value>13.6</wml2:value>
+                            </wml2:MeasurementTVP>
+                        </wml2:point>                          
+                        <wml2:point>
+                            <wml2:MeasurementTVP> 
+                                      <wml2:time>2026-12-27T11:10:00Z</wml2:time>
+				      <wml2:value>11.7</wml2:value>
+                            </wml2:MeasurementTVP>
+                        </wml2:point>                          
+                        <wml2:point>
+                            <wml2:MeasurementTVP> 
+                                      <wml2:time>2026-12-27T11:20:00Z</wml2:time>
+				      <wml2:value>11.1</wml2:value>
                             </wml2:MeasurementTVP>
                         </wml2:point>                         
                     </wml2:MeasurementTimeseries>

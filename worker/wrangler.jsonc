@@ -2,6 +2,7 @@
     "$schema": "node_modules/wrangler/config-schema.json",
     "name": "emface",
     "main": "./src/index.ts",
+    "assets": { "directory": "./public" },
     "compatibility_date": "2026-12-20",
     "workers_dev": true,
     // Invocation logs would store the location in the request URLs.

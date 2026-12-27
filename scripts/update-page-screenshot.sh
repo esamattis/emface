@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Updates the screenshot on the front page of the Worker from the --demo build.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+scripts/build.sh --demo
+# Choose a time zone where it is now 13, so that the dot of the current 15 minutes is always in
+# the same area. The sign is reversed in Etc/GMT names.
+hours=$((13 - 10#$(date -u +%H)))
+export TZ="Etc/GMT$(printf '%+d' $((-hours)))"
+scripts/simulate.sh --demo
+mkdir -p worker/public
+# The 390x390 screen, without the picture of the watch around it.
+convert bin/simulator-demo.png -crop 390x390+98+263 +repage -strip worker/public/face.png
+sed -i "s/SCREENSHOT_MINUTE = [0-9]*/SCREENSHOT_MINUTE = $(date +%-M)/" worker/src/face.ts
+echo "Saved worker/public/face.png"

@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compactPrices, SLOT_MS } from "../src/prices.ts";
+import { compactPrices, PAST_SLOTS, SLOT_MS } from "../src/prices.ts";
 
 const now = new Date("2026-12-27T22:07:00Z");
-const start = Date.parse("2026-12-27T22:00:00Z") / SLOT_MS;
+const current = Date.parse("2026-12-27T22:00:00Z") / SLOT_MS;
 
-test("drops past prices, sorts the rest and marks gaps", () => {
+test("sorts the prices and marks gaps", () => {
     const data = {
         prices: [
             { price: 0.319, startDate: "2026-12-27T22:45:00.000Z" },
@@ -16,9 +16,21 @@ test("drops past prices, sorts the rest and marks gaps", () => {
     };
 
     assert.deepEqual(compactPrices(data, now), {
-        start,
-        prices: [0, -0.5, null, 0.319],
+        start: current - 1,
+        prices: [9, 0, -0.5, null, 0.319],
     });
+});
+
+test("keeps the prices of the past 12 hours", () => {
+    const prices = Array.from({ length: 100 }, (_, index) => ({
+        price: index,
+        startDate: new Date((current - 90 + index) * SLOT_MS).toISOString(),
+    }));
+    const result = compactPrices({ prices }, now);
+
+    assert.equal(result.start, current - PAST_SLOTS);
+    assert.equal(result.prices[PAST_SLOTS], 90);
+    assert.equal(result.prices.length, PAST_SLOTS + 10);
 });
 
 test("rejects bad and outdated responses", () => {

@@ -1,4 +1,5 @@
 import { getNearestTemperature, parseLocation } from "./nearest.ts";
+import { frontPage } from "./page.ts";
 import { getPrices } from "./prices.ts";
 import { getTemperatures, parseStations } from "./temperatures.ts";
 
@@ -36,6 +37,10 @@ async function handle(request: Request): Promise<Response> {
 
     if (request.method !== "GET") {
         return Response.json({ error: "Method not allowed" }, { status: 405 });
+    }
+
+    if (url.pathname === "/") {
+        return frontPage();
     }
 
     if (url.pathname === "/watch") {

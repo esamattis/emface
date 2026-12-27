@@ -60,6 +60,10 @@ function testRing(logger as Test.Logger) as Boolean {
     Test.assertEqual(PriceRing.color(10.0), 0xFDC700);
     Test.assertEqual(PriceRing.color(20.0), 0xFF6900);
     Test.assertEqual(PriceRing.color(35.0), 0xFB2C36);
+    // Future prices win, and past ones are dimmed.
+    Test.assertEqual(PriceRing.segmentColor(12.0, 40.0), 0xFDC700);
+    Test.assertEqual(PriceRing.segmentColor(null, 12.0), 0x544200);
+    Test.assertEqual(PriceRing.segmentColor(null, null), 0x333333);
     return true;
 }
 
@@ -101,4 +105,13 @@ function testLocation(logger as Test.Logger) as Boolean {
 (:debug)
 function degrees(lat as Float, lon as Float) as Position.Location {
     return new Position.Location({ :latitude => lat, :longitude => lon, :format => :degrees });
+}
+
+(:test)
+function testFetchStatus(logger as Test.Logger) as Boolean {
+    Test.assertEqual(FetchStatus.resolve(true, true, true), FetchStatus.CURRENT);
+    Test.assertEqual(FetchStatus.resolve(true, false, true), FetchStatus.STALE);
+    Test.assertEqual(FetchStatus.resolve(false, true, true), FetchStatus.MISSING);
+    Test.assertEqual(FetchStatus.resolve(false, false, false), FetchStatus.WAITING);
+    return true;
 }

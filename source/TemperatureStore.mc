@@ -2,14 +2,19 @@ import Toybox.Application.Storage;
 import Toybox.Lang;
 import Toybox.Time;
 
-// The latest temperature of the nearest weather station. Used only by the foreground process.
+// The latest temperature and gust of the nearest weather station. Used only by the foreground process.
 class TemperatureStore {
     // Do not show older observations than this.
     private const MAX_AGE = 2 * 3600;
+    // Stations report every 10 minutes and the watch fetches every 15 minutes, so an older
+    // observation means that something is late.
+    private const LATE_MINUTES = 40;
 
     private var _value as Numeric?;
     private var _time as Number = 0;
     private var _station as String = "";
+    private var _gust as Numeric?;
+    private var _hasFailed as Boolean = false;
     var lastAttempt as Number = 0;
 
     function initialize() {
@@ -18,6 +23,8 @@ class TemperatureStore {
         if (attempt instanceof Number) {
             lastAttempt = attempt;
         }
+        var hasFailed = Storage.getValue("temperatureFailed");
+        _hasFailed = hasFailed instanceof Boolean && hasFailed;
     }
 
     (:live)
@@ -29,7 +36,8 @@ class TemperatureStore {
     private function load() as Void {
         use({
             "temperature" => -12.3,
-            "time" => Time.now().value() - 7 * 60,
+            "time" => Time.now().value() - 55 * 60,
+            "gust" => 12.4,
             "station" => "Savonlinna Punkaharju Laukansaari"
         });
     }
@@ -42,6 +50,9 @@ class TemperatureStore {
         _time = (data as Dictionary)["time"] as Number;
         var station = (data as Dictionary)["station"] as Object?;
         _station = station instanceof String ? station : "";
+        // Not all stations measure wind.
+        var gust = (data as Dictionary)["gust"] as Object?;
+        _gust = isNumeric(gust) ? gust as Numeric : null;
         return true;
     }
 
@@ -52,12 +63,25 @@ class TemperatureStore {
         var value = data["temperature"] as Object?;
         var time = data["time"] as Object?;
         return time instanceof Number
-            && (value instanceof Number || value instanceof Float || value instanceof Double);
+            && isNumeric(value);
+    }
+
+    private static function isNumeric(value as Object?) as Boolean {
+        return value instanceof Number || value instanceof Float || value instanceof Double;
+    }
+
+    // m/s, or null if the station does not measure it.
+    function gust() as Numeric? {
+        return _gust;
     }
 
     // Null if not known or too old.
     function get() as Numeric? {
         return Time.now().value() - _time <= MAX_AGE ? _value : null;
+    }
+
+    function status() as FetchStatus.Status {
+        return FetchStatus.resolve(get() != null, !_hasFailed && age() <= LATE_MINUTES, lastAttempt > 0);
     }
 
     function station() as String {
@@ -75,7 +99,9 @@ class TemperatureStore {
     function onFetched(data as Object?, now as Number) as Void {
         lastAttempt = now;
         Storage.setValue("temperatureAttempt", now);
-        if (use(data)) {
+        _hasFailed = !use(data);
+        Storage.setValue("temperatureFailed", _hasFailed);
+        if (!_hasFailed) {
             Storage.setValue("temperature", data as Dictionary<Storage.KeyType, Storage.ValueType>);
         }
     }

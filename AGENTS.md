@@ -2,6 +2,17 @@
 
 Garmin vívoactive 5 watch face in Monkey C: 390x390 round AMOLED, 128 kB memory limit.
 
+## Keep the front page up to date
+
+**Whenever the watch face changes, update the front page of the Worker in the same change.** It
+explains how to read the face at https://emface.esamatti.workers.dev/. This covers the look, the
+colors and the behavior, such as when data is fetched or hidden.
+
+1. Run `scripts/update-page-screenshot.sh`.
+2. Check that the lines in `worker/src/face.ts` still point at the right parts.
+3. Update the text in `worker/src/page.ts`.
+4. Look at the page at phone and desktop widths, and deploy the Worker.
+
 ## Simulator
 
 After every change that can affect how the face looks, build it and run it in the simulator:
@@ -38,14 +49,15 @@ own name in `bin/` first.
 
 ## Electricity prices
 
-The ring shows the next 12 hours in 15 minute segments, placed like on an analog clock. The colors
+The ring shows the next 12 hours in 15 minute segments, placed like on an analog clock. Segments
+without a future price show the price 12 hours earlier, dimmed. The colors
 are the same as `PRICE_BANDS` in emdash (`price-bar-chart.tsx`). The current price is above the date in
 the color of its segment.
 
 ## Temperature
 
-Below the time are the name of the nearest FMI or Digitraffic station, its latest temperature and
-the age of that observation. Long names are cut. They are hidden when the observation is over two hours old, and outside Finland.
+Below the time are the name of the nearest FMI or Digitraffic station, its latest temperature
+and gust, and the age of that observation. The gust is left out if the station does not measure it. Long names are cut. They are hidden when the observation is over two hours old, and outside Finland.
 
 `Location` picks the location that is sent to the Worker, rounded to about a kilometer. A watch
 face can't turn the GPS on, so it is the last GPS fix if that is under an hour old, and otherwise
@@ -66,10 +78,12 @@ a different app id in its manifest.
 `worker/` is the Cloudflare Worker that shrinks the data for the watch, at
 https://emface.esamatti.workers.dev:
 
+- `/`: a page that explains how to read the face, with a numbered screenshot. See "Keep the front
+  page up to date".
 - `/watch?location=60.90,26.92&prices=1`: used by the watch face. Both parameters are optional.
   Data that was not asked for or that failed is null.
-- `/prices`: 15 minute prices from porssisahko.net, from the current one onwards.
-- `/temperatures?stations=fmi:101191,road:5004`: latest temperatures from FMI and Digitraffic
+- `/prices`: 15 minute prices from porssisahko.net, from 12 hours ago onwards.
+- `/temperatures?stations=fmi:101191,road:5004`: latest temperatures and gusts from FMI and Digitraffic
   stations.
 
 The station list is bundled in `src/stations.generated.ts`. Refresh it with
@@ -79,6 +93,17 @@ are off.
 In `worker/`, run `pnpm test` after changes. Deploy with
 `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- pnpm run deploy`. Watches in use depend on the
 response format, so keep it compatible.
+
+## Status dots
+
+The dots next to the price and the age of the observation tell the state of that data
+(`FetchStatus`):
+
+- green: up to date
+- yellow: still shown, but the latest fetch failed or the data is late. For prices, tomorrow's are
+  missing after 14:15. For the station, the observation is over 40 minutes old.
+- red: fetched, but there is nothing to show
+- gray: not fetched yet, or the location is not known
 
 ## Always-on mode
 

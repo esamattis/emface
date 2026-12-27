@@ -56,11 +56,23 @@ class EmfaceView extends WatchUi.WatchFace {
     // Current price in c/kWh, in the same color as on the ring.
     private function drawPrice(dc as Dc, x as Number, y as Number) as Void {
         var price = _fetcher.prices.current();
-        if (price != null) {
-            dc.setColor(PriceRing.color(price), Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x, y - 128, Graphics.FONT_XTINY, price.format("%.1f") + " c",
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        }
+        var text = price != null ? price.format("%.1f") + " c/kWh" : "";
+        drawWithStatus(dc, x, y - 128, text, PriceRing.color(price), _fetcher.prices.status());
+    }
+
+    // Text with a dot that tells the state of the data, centered together.
+    private function drawWithStatus(dc as Dc, x as Number, y as Number, text as String, color as Number,
+            status as FetchStatus.Status) as Void {
+        var radius = 5;
+        var gap = text.length() > 0 ? 9 : 0;
+        var width = 2 * radius + gap + dc.getTextWidthInPixels(text, Graphics.FONT_XTINY);
+        var start = x - width / 2;
+
+        dc.setColor(FetchStatus.color(status), Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(start + radius, y + 1, radius);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(start + 2 * radius + gap, y, Graphics.FONT_XTINY, text,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // "Sun 27 Dec", in the language of the watch.
@@ -71,10 +83,12 @@ class EmfaceView extends WatchUi.WatchFace {
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    // Station name, temperature and the age of the observation below each other.
+    // Station name, temperature with the gust, and the age of the observation below each other.
     private function drawTemperature(dc as Dc, x as Number, y as Number) as Void {
         var store = _fetcher.temperature;
         var temperature = store.get();
+        var ageText = temperature != null ? store.age() + " min" : "";
+        drawWithStatus(dc, x, y + 114, ageText, Graphics.COLOR_LT_GRAY, store.status());
         if (temperature == null) {
             return;
         }
@@ -83,9 +97,21 @@ class EmfaceView extends WatchUi.WatchFace {
 
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y + 33, Graphics.FONT_XTINY, station, center);
-        dc.drawText(x, y + 114, Graphics.FONT_XTINY, store.age() + " min", center);
+        drawReadings(dc, x, y + 74, temperature.format("%.1f") + "°", store.gust());
+    }
+
+    // The temperature and the gust side by side, centered together.
+    private function drawReadings(dc as Dc, x as Number, y as Number, temperature as String, gust as Numeric?) as Void {
+        var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
+        var gustText = gust != null ? gust.format("%.1f") + " m/s" : "";
+        var gap = gust != null ? 14 : 0;
+        var temperatureWidth = dc.getTextWidthInPixels(temperature, Graphics.FONT_MEDIUM);
+        var gustWidth = dc.getTextWidthInPixels(gustText, Graphics.FONT_XTINY);
+        var start = x - (temperatureWidth + gap + gustWidth) / 2;
+
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + 74, Graphics.FONT_MEDIUM, temperature.format("%.1f") + "°", center);
+        dc.drawText(start, y, Graphics.FONT_MEDIUM, temperature, left);
+        dc.drawText(start + temperatureWidth + gap, y, Graphics.FONT_XTINY, gustText, left);
     }
 
     // Drops characters from the end until the text fits.

@@ -45,6 +45,7 @@ a { color: #7cc4ff; }
 .intro, .caption { color: var(--muted); }
 .caption { margin: -8px 0 24px; font-size: 0.875rem; text-align: center; }
 svg { display: block; width: 100%; max-width: 560px; margin: 24px auto; }
+svg.icon { display: inline-block; width: 20px; height: 20px; margin: 0; vertical-align: -4px; fill: var(--text); }
 svg .line { stroke: #7cc4ff; stroke-width: 1.5; opacity: 0.75; }
 svg .badge { fill: #7cc4ff; }
 svg .number { dominant-baseline: central; text-anchor: middle; font-size: 21px; font-weight: 700; fill: #0d1014; }
@@ -99,6 +100,16 @@ const statusRow = (
 ) =>
     `<tr><th scope="row"><span class="dot" style="background:${color}"></span>${name}</th><td>${price}</td><td>${station}</td></tr>`;
 
+// Same shapes as in source/Icons.mc.
+const icon = (shapes: string) =>
+    `<svg class="icon" viewBox="-10 -10 20 20" aria-hidden="true">${shapes}</svg>`;
+const CLOUD = icon(
+    '<circle cx="-5" cy="2" r="5"/><circle cy="-2" r="6"/><circle cx="6" cy="3" r="4"/><path d="M-5 1H7V8H-5z"/>',
+);
+const ROAD = icon(
+    '<path fill-rule="evenodd" d="M-4-9H4L10 9H-10zM-1-7V-3H1V-7zM-1-1V3H1V-1zM-1 5V9H1V5z"/>',
+);
+
 const bands = PRICE_BANDS.map(
     ({ color, label }) => `<li>${swatch(color)}${label}</li>`,
 ).join("");
@@ -121,11 +132,13 @@ ${faceSvg()}
 <ol class="parts">
 <li><strong>Price ring.</strong> Electricity prices of the next 12 hours, placed like the hours on an analog clock: 3 o’clock is on the right and 6 at the bottom. Each segment is 15 minutes, colored by its price.</li>
 <li><strong>White dot.</strong> The current 15 minutes. The ring starts here and continues clockwise, up to almost 12 hours from now just before the dot. Dimmed segments are past prices.</li>
-<li><strong>Current price</strong> in c/kWh with VAT, in the color of its segment. The small dot before it is a <a href="#status">status dot</a>.</li>
+<li><strong>Current price</strong> in c/kWh with VAT, rounded to a whole number. Negative prices keep one decimal. The color is that of its segment, from the exact price. The small dot before it is a <a href="#status">status dot</a>.</li>
 <li><strong>Date.</strong></li>
+<li><strong>Bell:</strong> the watch has an alarm. Garmin does not tell watch faces when it will ring.</li>
+<li><strong>Source of the weather:</strong> ${CLOUD} is a station of the Finnish Meteorological Institute and ${ROAD} a road weather station of Fintraffic / Digitraffic.</li>
 <li><strong>Weather station</strong> nearest to you, based on <a href="#location">your location</a>. Long names are cut.</li>
-<li><strong>Temperature</strong> at the station, in °C.</li>
-<li><strong>Latest gust</strong> at the station. It is left out if the station does not measure wind.</li>
+<li><strong>Temperature</strong> at the station, in °C, rounded to a whole number.</li>
+<li><strong>Latest gust</strong> at the station in m/s, rounded to a whole number. It is left out if the station does not measure wind.</li>
 <li><strong>Age of the reading:</strong> the time since the station measured it, with its own <a href="#status">status dot</a>. Readings over two hours old are hidden.</li>
 </ol>
 

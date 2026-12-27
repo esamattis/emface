@@ -4,7 +4,7 @@
 const CENTER = 195;
 
 /** The dot moves a step every 15 minutes. It is always 13 in the screenshot. */
-const SCREENSHOT_MINUTE = 34;
+const SCREENSHOT_MINUTE = 14;
 
 function currentDot() {
     const slot = 4 + Math.floor(SCREENSHOT_MINUTE / 15);
@@ -28,14 +28,16 @@ const dot = currentDot();
 
 // In the order of the explanations on the page.
 const CALLOUTS: Callout[] = [
-    { side: "right", x: 378, y: 130, labelY: 118 },
+    { side: "right", x: 376, y: 165, labelY: 160 },
     { side: "right", x: dot.x + 8, y: dot.y - 2, labelY: 48 },
-    { side: "left", x: 114, y: 68, labelY: 48 },
-    { side: "left", x: 121, y: 100, labelY: 118 },
-    { side: "left", x: 60, y: 229, labelY: 218 },
-    { side: "left", x: 72, y: 271, labelY: 288 },
-    { side: "right", x: 320, y: 271, labelY: 258 },
-    { side: "right", x: 252, y: 311, labelY: 328 },
+    { side: "left", x: 125, y: 68, labelY: 48 },
+    { side: "left", x: 107, y: 100, labelY: 118 },
+    { side: "right", x: 282, y: 100, labelY: 104 },
+    { side: "left", x: 62, y: 229, labelY: 218 },
+    { side: "right", x: 332, y: 229, labelY: 218 },
+    { side: "left", x: 102, y: 271, labelY: 288 },
+    { side: "right", x: 291, y: 271, labelY: 274 },
+    { side: "right", x: 252, y: 311, labelY: 330 },
 ];
 
 function callouts(): string {

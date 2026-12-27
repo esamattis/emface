@@ -18,6 +18,7 @@ export interface Location {
 
 export interface NearestTemperature extends Observation {
     station: string;
+    source: Station["source"];
 }
 
 // The nearest station may be broken, so ask a few at the same time.
@@ -70,7 +71,11 @@ export function pickRecent(
     for (const [index, station] of stations.entries()) {
         const observation = observations[index];
         if (observation && observation.time >= oldest) {
-            return { ...observation, station: station.name };
+            return {
+                ...observation,
+                station: station.name,
+                source: station.source,
+            };
         }
     }
 

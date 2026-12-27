@@ -53,18 +53,24 @@ own name in `bin/` first.
 The ring shows the next 12 hours in 15 minute segments, placed like on an analog clock. Segments
 without a future price show the price 12 hours earlier, dimmed. The colors
 are the same as `PRICE_BANDS` in emdash (`price-bar-chart.tsx`). The current price is above the date in
-the color of its segment.
+the color of its segment, rounded to a whole number. Negative prices keep a decimal.
 
 ## Temperature
 
-Below the time are the name of the nearest FMI or Digitraffic station, its latest temperature
-and gust, and the age of that observation. The gust is left out if the station does not measure it. Long names are cut. They are hidden when the observation is over two hours old, and outside Finland.
+Below the time are the source (a cloud for FMI, a road for Digitraffic) and name of the nearest FMI or Digitraffic station, its latest temperature
+and gust, and the age of that observation. The gust is left out if the station does not measure it. Temperature and gust are
+rounded to whole numbers on the watch. Long names are cut. They are hidden when the observation is over two hours old, and outside Finland.
 
 `Location` picks the location that is sent to the Worker, rounded to about a kilometer. A watch
 face can't turn the GPS on, so it is the last GPS fix if that is under an hour old, and otherwise
 the location of Garmin's weather data. The simulator is in Kansas, so it shows no temperature. To
 test with a real one, return a fixed location from `Location.current()` in a scratch copy that has
 a different app id in its manifest.
+
+## Alarms
+
+A bell after the date tells that the watch has alarms (`alarmCount`). Connect IQ does not give
+watch faces the time of the alarm. The `--demo` build always shows the bell.
 
 ## Fetching
 

@@ -39,7 +39,7 @@ test("returns the temperature and prices", async () => {
     const data = await response.json();
 
     assert.partialDeepStrictEqual(data, {
-        temperature: { temperature: 3.6, gust: 11.1 },
+        temperature: { temperature: 3.6, gust: 11.1, source: "fmi" },
         prices: { prices: [7.5] },
     });
 });

@@ -97,6 +97,27 @@ function testTemperatureData(logger as Test.Logger) as Boolean {
 }
 
 (:test)
+function testWhole(logger as Test.Logger) as Boolean {
+    Test.assertEqual(EmfaceView.whole(3.6), "4");
+    Test.assertEqual(EmfaceView.whole(-12.3), "-12");
+    Test.assertEqual(EmfaceView.whole(-0.4), "0");
+    Test.assertEqual(EmfaceView.whole(8), "8");
+    Test.assertEqual(EmfaceView.whole(11.6d), "12");
+    return true;
+}
+
+(:test)
+function testPriceText(logger as Test.Logger) as Boolean {
+    Test.assertEqual(EmfaceView.priceText(12.4), "12");
+    Test.assertEqual(EmfaceView.priceText(4.6), "5");
+    Test.assertEqual(EmfaceView.priceText(0.2), "0");
+    Test.assertEqual(EmfaceView.priceText(0), "0");
+    Test.assertEqual(EmfaceView.priceText(-0.3), "-0.3");
+    Test.assertEqual(EmfaceView.priceText(-1.26d), "-1.3");
+    return true;
+}
+
+(:test)
 function testLocation(logger as Test.Logger) as Boolean {
     Test.assertEqual(Location.format(degrees(60.8976, 26.9235)), "60.90,26.92");
     Test.assertEqual(Location.format(degrees(-5.0, -120.5)), "-5.00,-120.50");
@@ -151,10 +172,11 @@ function testLateResult(logger as Test.Logger) as Boolean {
     fetcher.store({
         "time" => fetched,
         "code" => 200,
-        "temperature" => { "temperature" => 3.5, "time" => fetched - 300, "station" => "Utti" }
+        "temperature" => { "temperature" => 3.5, "time" => fetched - 300, "station" => "Utti", "source" => "fmi" }
     });
     Test.assertEqual(fetcher.temperature.lastAttempt, fetched);
     Test.assertEqual(fetcher.temperature.get() as Float, 3.5);
+    Test.assertEqual(fetcher.temperature.source() as String, "fmi");
     // A new fetch is due at once.
     Test.assertEqual(FetchSchedule.nextTemperature(now, fetcher.temperature.lastAttempt, now + 36000), now);
     // Prices were not asked for, so that is not a failure.

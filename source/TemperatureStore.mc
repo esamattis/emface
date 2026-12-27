@@ -14,6 +14,7 @@ class TemperatureStore {
     private var _time as Number = 0;
     private var _station as String = "";
     private var _gust as Numeric?;
+    private var _source as String?;
     private var _hasFailed as Boolean = false;
     var lastAttempt as Number = 0;
 
@@ -38,7 +39,8 @@ class TemperatureStore {
             "temperature" => -12.3,
             "time" => Time.now().value() - 55 * 60,
             "gust" => 12.4,
-            "station" => "Savonlinna Punkaharju Laukansaari"
+            "station" => "Savonlinna Punkaharju Laukansaari",
+            "source" => "fmi"
         });
     }
 
@@ -53,6 +55,9 @@ class TemperatureStore {
         // Not all stations measure wind.
         var gust = (data as Dictionary)["gust"] as Object?;
         _gust = isNumeric(gust) ? gust as Numeric : null;
+        // Missing from data that was cached by an older version.
+        var source = (data as Dictionary)["source"] as Object?;
+        _source = source instanceof String ? source : null;
         return true;
     }
 
@@ -73,6 +78,11 @@ class TemperatureStore {
     // m/s, or null if the station does not measure it.
     function gust() as Numeric? {
         return _gust;
+    }
+
+    // "fmi", "road" (Digitraffic), or null if not known.
+    function source() as String? {
+        return _source;
     }
 
     // Null if not known or too old.

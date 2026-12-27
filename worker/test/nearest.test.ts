@@ -41,6 +41,7 @@ test("skips stations without a recent observation", () => {
     assert.deepEqual(pickRecent(stations, [null, old, recent], now), {
         ...recent,
         station: stations[2]?.name,
+        source: stations[2]?.source,
     });
     assert.equal(pickRecent(stations, [null, old], now), null);
 });

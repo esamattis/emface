@@ -1,13 +1,15 @@
 import Toybox.Graphics;
 import Toybox.Lang;
+import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 
 class EmfaceView extends WatchUi.WatchFace {
-    // Fits between the price ring and its marker at the height of the station name.
+    // Fits between the price ring and its marker at the height of the station name, with the icon.
     private const STATION_WIDTH = 270;
+    private const ICON_GAP = 8;
 
     private var _lowPower as Boolean = false;
     private var _fetcher as Fetcher;
@@ -56,8 +58,13 @@ class EmfaceView extends WatchUi.WatchFace {
     // Current price in c/kWh, in the same color as on the ring.
     private function drawPrice(dc as Dc, x as Number, y as Number) as Void {
         var price = _fetcher.prices.current();
-        var text = price != null ? price.format("%.1f") + " c/kWh" : "";
+        var text = price != null ? priceText(price) + " c/kWh" : "";
         drawWithStatus(dc, x, y - 128, text, PriceRing.color(price), _fetcher.prices.status());
+    }
+
+    // Rounded to the nearest integer, but negative prices keep a decimal.
+    static function priceText(price as Numeric) as String {
+        return price < 0 ? price.format("%.1f") : whole(price);
     }
 
     // Text with a dot that tells the state of the data, centered together.
@@ -75,15 +82,32 @@ class EmfaceView extends WatchUi.WatchFace {
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
-    // "Sun 27 Dec", in the language of the watch.
+    // "Sun 27 Dec", in the language of the watch, and a bell if there are alarms. Watch faces can't
+    // get the time of the alarm.
     private function drawDate(dc as Dc, x as Number, y as Number) as Void {
         var date = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y - 96, Graphics.FONT_XTINY, Lang.format("$1$ $2$ $3$", [date.day_of_week, date.day, date.month]),
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        var text = Lang.format("$1$ $2$ $3$", [date.day_of_week, date.day, date.month]);
+        var width = dc.getTextWidthInPixels(text, Graphics.FONT_XTINY);
+        var hasAlarm = alarmCount() > 0;
+        var start = x - (width + (hasAlarm ? ICON_GAP + Icons.SIZE : 0)) / 2;
+        dc.drawText(start, y - 96, Graphics.FONT_XTINY, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (hasAlarm) {
+            Icons.drawBell(dc, start + width + ICON_GAP + Icons.SIZE / 2, y - 95);
+        }
     }
 
-    // Station name, temperature with the gust, and the age of the observation below each other.
+    (:live)
+    private function alarmCount() as Number {
+        return System.getDeviceSettings().alarmCount;
+    }
+
+    (:demo)
+    private function alarmCount() as Number {
+        return 1;
+    }
+
+    // Source and station name, temperature with the gust, and the age of the observation below each other.
     private function drawTemperature(dc as Dc, x as Number, y as Number) as Void {
         var store = _fetcher.temperature;
         var temperature = store.get();
@@ -92,18 +116,33 @@ class EmfaceView extends WatchUi.WatchFace {
         if (temperature == null) {
             return;
         }
-        var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
-        var station = cut(dc, store.station(), Graphics.FONT_XTINY, STATION_WIDTH);
+        drawStation(dc, x, y + 33, store.station(), store.source());
+        drawReadings(dc, x, y + 74, whole(temperature) + "°", store.gust());
+    }
+
+    // The icon of the source and the station name, centered together.
+    private function drawStation(dc as Dc, x as Number, y as Number, name as String, source as String?) as Void {
+        var iconWidth = source != null ? Icons.SIZE + ICON_GAP : 0;
+        var station = cut(dc, name, Graphics.FONT_XTINY, STATION_WIDTH - iconWidth);
+        var start = x - (iconWidth + dc.getTextWidthInPixels(station, Graphics.FONT_XTINY)) / 2;
 
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + 33, Graphics.FONT_XTINY, station, center);
-        drawReadings(dc, x, y + 74, temperature.format("%.1f") + "°", store.gust());
+        dc.drawText(start + iconWidth, y, Graphics.FONT_XTINY, station,
+            Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        if (source != null) {
+            Icons.drawSource(dc, start + Icons.SIZE / 2, y + 1, source);
+        }
+    }
+
+    // Rounded to the nearest integer. Never "-0".
+    static function whole(value as Numeric) as String {
+        return Math.round(value).toNumber().toString();
     }
 
     // The temperature and the gust side by side, centered together.
     private function drawReadings(dc as Dc, x as Number, y as Number, temperature as String, gust as Numeric?) as Void {
         var left = Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER;
-        var gustText = gust != null ? gust.format("%.1f") + " m/s" : "";
+        var gustText = gust != null ? whole(gust) + " m/s" : "";
         var gap = gust != null ? 14 : 0;
         var temperatureWidth = dc.getTextWidthInPixels(temperature, Graphics.FONT_MEDIUM);
         var gustWidth = dc.getTextWidthInPixels(gustText, Graphics.FONT_XTINY);

@@ -3,10 +3,10 @@
 // 390x390 screen in source/EmfaceView.mc.
 const CENTER = 195;
 
-/** The dot moves a step every 15 minutes. It is always 13 in the screenshot. */
-const SCREENSHOT_MINUTE = 14;
+/** The arrow moves a step every 15 minutes. It is always 13 in the screenshot. */
+const SCREENSHOT_MINUTE = 23;
 
-function currentDot() {
+function currentArrow() {
     const slot = 4 + Math.floor(SCREENSHOT_MINUTE / 15);
     const angle = ((slot + 0.5) * 7.5 * Math.PI) / 180;
     return {
@@ -24,12 +24,12 @@ interface Callout {
     labelY: number;
 }
 
-const dot = currentDot();
+const arrow = currentArrow();
 
 // In the order of the explanations on the page.
 const CALLOUTS: Callout[] = [
     { side: "right", x: 376, y: 165, labelY: 160 },
-    { side: "right", x: dot.x + 8, y: dot.y - 2, labelY: 48 },
+    { side: "right", x: arrow.x + 8, y: arrow.y - 2, labelY: 48 },
     { side: "left", x: 125, y: 68, labelY: 48 },
     { side: "left", x: 107, y: 100, labelY: 118 },
     { side: "right", x: 282, y: 100, labelY: 104 },

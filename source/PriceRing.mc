@@ -13,7 +13,8 @@ class PriceRing {
     static const NO_PRICE = 0x333333;
 
     private var _segments as Array<Array<Graphics.Point2D> > = [];
-    private var _markers as Array<Graphics.Point2D> = [];
+    // Arrowheads inside the ring that point at the segments.
+    private var _markers as Array<Array<Graphics.Point2D> > = [];
 
     function initialize(dc as Dc) {
         var center = dc.getWidth() / 2.0;
@@ -28,7 +29,10 @@ class PriceRing {
                 point(center, outer, from), point(center, outer, middle), point(center, outer, to),
                 point(center, inner, to), point(center, inner, from)
             ]);
-            _markers.add(point(center, inner - 12, middle));
+            _markers.add([
+                point(center, inner - 3, middle), point(center, inner - 21, middle + 3.4),
+                point(center, inner - 16, middle), point(center, inner - 21, middle - 3.4)
+            ]);
         }
     }
 
@@ -83,7 +87,6 @@ class PriceRing {
             dc.fillPolygon(_segments[position(current + i, offset)]);
         }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        var marker = _markers[position(current, offset)];
-        dc.fillCircle(marker[0], marker[1], 5);
+        dc.fillPolygon(_markers[position(current, offset)]);
     }
 }

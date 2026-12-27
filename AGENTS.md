@@ -51,7 +51,8 @@ own name in `bin/` first.
 ## Electricity prices
 
 The ring shows the next 12 hours in 15 minute segments, placed like on an analog clock. Segments
-without a future price show the price 12 hours earlier, dimmed. The colors
+without a future price show the price 12 hours earlier, dimmed. A white arrow points at the current
+segment. The colors
 are the same as `PRICE_BANDS` in emdash (`price-bar-chart.tsx`). The current price is above the date in
 the color of its segment, rounded to a whole number. Negative prices keep a decimal.
 

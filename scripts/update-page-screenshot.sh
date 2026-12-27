@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 scripts/build.sh --demo
-# Choose a time zone where it is now 13, so that the dot of the current 15 minutes is always in
+# Choose a time zone where it is now 13, so that the arrow of the current 15 minutes is always in
 # the same area. The sign is reversed in Etc/GMT names.
 hours=$((13 - 10#$(date -u +%H)))
 export TZ="Etc/GMT$(printf '%+d' $((-hours)))"

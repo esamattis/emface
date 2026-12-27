@@ -131,7 +131,7 @@ ${faceSvg()}
 <p class="caption">Screenshot with made-up data that shows every price color.</p>
 <ol class="parts">
 <li><strong>Price ring.</strong> Electricity prices of the next 12 hours, placed like the hours on an analog clock: 3 o’clock is on the right and 6 at the bottom. Each segment is 15 minutes, colored by its price.</li>
-<li><strong>White dot.</strong> The current 15 minutes. The ring starts here and continues clockwise, up to almost 12 hours from now just before the dot. Dimmed segments are past prices.</li>
+<li><strong>White arrow.</strong> The current 15 minutes. The ring starts here and continues clockwise, up to almost 12 hours from now just before the arrow. Dimmed segments are past prices.</li>
 <li><strong>Current price</strong> in c/kWh with VAT, rounded to a whole number. Negative prices keep one decimal. The color is that of its segment, from the exact price. The small dot before it is a <a href="#status">status dot</a>.</li>
 <li><strong>Date.</strong></li>
 <li><strong>Bell:</strong> the watch has an alarm. Garmin does not tell watch faces when it will ring.</li>

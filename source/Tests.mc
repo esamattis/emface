@@ -1,4 +1,5 @@
 import Toybox.Lang;
+import Toybox.Position;
 import Toybox.Test;
 
 // 2026-12-27 00:00 in Helsinki (UTC+2).
@@ -25,13 +26,13 @@ function testSchedule(logger as Test.Logger) as Boolean {
     var due = MIDNIGHT + 14 * hour + 900;
 
     // Today's prices are enough until 14:15.
-    Test.assertEqual(FetchSchedule.nextFetch(MIDNIGHT + 9 * hour, HELSINKI, today, 0, 0), due);
-    Test.assertEqual(FetchSchedule.nextFetch(due - 1, HELSINKI, today, 0, 0), due);
+    Test.assertEqual(FetchSchedule.nextPrices(MIDNIGHT + 9 * hour, HELSINKI, today, 0, 0), due);
+    Test.assertEqual(FetchSchedule.nextPrices(due - 1, HELSINKI, today, 0, 0), due);
     // Then fetch at once, and with tomorrow's prices wait for the next day.
-    Test.assertEqual(FetchSchedule.nextFetch(due, HELSINKI, today, 0, 0), due);
-    Test.assertEqual(FetchSchedule.nextFetch(due + 60, HELSINKI, tomorrow, 0, due), due + 24 * hour);
+    Test.assertEqual(FetchSchedule.nextPrices(due, HELSINKI, today, 0, 0), due);
+    Test.assertEqual(FetchSchedule.nextPrices(due + 60, HELSINKI, tomorrow, 0, due), due + 24 * hour);
     // Empty cache.
-    Test.assertEqual(FetchSchedule.nextFetch(MIDNIGHT, HELSINKI, 0, 0, 0), MIDNIGHT);
+    Test.assertEqual(FetchSchedule.nextPrices(MIDNIGHT, HELSINKI, 0, 0, 0), MIDNIGHT);
     return true;
 }
 
@@ -40,10 +41,10 @@ function testRetries(logger as Test.Logger) as Boolean {
     var now = MIDNIGHT + 15 * 3600;
     var minutes = [5, 5, 10, 15, 30, 60, 60, 60];
     for (var i = 0; i < minutes.size(); i++) {
-        Test.assertEqual(FetchSchedule.nextFetch(now, HELSINKI, 0, i + 1, now), now + minutes[i] * 60);
+        Test.assertEqual(FetchSchedule.nextPrices(now, HELSINKI, 0, i + 1, now), now + minutes[i] * 60);
     }
     // The retry time has already passed.
-    Test.assertEqual(FetchSchedule.nextFetch(now, HELSINKI, 0, 1, now - 3600), now);
+    Test.assertEqual(FetchSchedule.nextPrices(now, HELSINKI, 0, 1, now - 3600), now);
     return true;
 }
 
@@ -60,4 +61,44 @@ function testRing(logger as Test.Logger) as Boolean {
     Test.assertEqual(PriceRing.color(20.0), 0xFF6900);
     Test.assertEqual(PriceRing.color(35.0), 0xFB2C36);
     return true;
+}
+
+(:test)
+function testTemperatureSchedule(logger as Test.Logger) as Boolean {
+    var now = MIDNIGHT;
+    var later = now + 36000;
+    // At most every 15 minutes.
+    Test.assertEqual(FetchSchedule.nextTemperature(now, 0, later), now);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now, later), now + 900);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now - 600, later), now + 300);
+    // Together with the prices if they are due less than 5 minutes later.
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 1000), now + 1000);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 1200), now + 900);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 300), now + 900);
+    return true;
+}
+
+(:test)
+function testTemperatureData(logger as Test.Logger) as Boolean {
+    Test.assert(TemperatureStore.isValid({ "temperature" => -3.5, "time" => 1798366800, "station" => "Utti" }));
+    Test.assert(TemperatureStore.isValid({ "temperature" => 4, "time" => 1798366800 }));
+    Test.assert(!TemperatureStore.isValid({ "temperature" => null, "time" => 1798366800 }));
+    Test.assert(!TemperatureStore.isValid({ "temperature" => 4 }));
+    Test.assert(!TemperatureStore.isValid(null));
+    return true;
+}
+
+(:test)
+function testLocation(logger as Test.Logger) as Boolean {
+    Test.assertEqual(Location.format(degrees(60.8976, 26.9235)), "60.90,26.92");
+    Test.assertEqual(Location.format(degrees(-5.0, -120.5)), "-5.00,-120.50");
+    Test.assert(Location.format(degrees(0.0, 0.0)) == null);
+    Test.assert(Location.format(degrees(180.0, 180.0)) == null);
+    Test.assert(Location.format(null) == null);
+    return true;
+}
+
+(:debug)
+function degrees(lat as Float, lon as Float) as Position.Location {
+    return new Position.Location({ :latitude => lat, :longitude => lon, :format => :degrees });
 }

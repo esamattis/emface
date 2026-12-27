@@ -17,14 +17,14 @@ The log with the `System.println` output is in `bin/simulator.log`.
 
 Pass the same option to both scripts for the other builds:
 
-- `--demo`: made-up prices that show every color, saved to `bin/simulator-demo.png`. Real prices
+- `--demo`: made-up prices that show every color and a made-up temperature, saved to `bin/simulator-demo.png`. Real prices
   are often all in one band, so show this too when the ring changes.
 - `--test`: the unit tests in `source/Tests.mc`. Run them after changing any logic.
 
 Builds can run in parallel, but simulator runs can't. The simulator makes real web requests, and
 keeps the cached prices and retry state between runs, so a run may not fetch anything.
 
-The script succeeds even if the app crashes, so always look at the screenshot yourself.
+The script fails if the app crashes, but always look at the screenshot yourself too.
 
 **Always show the user the simulator screenshot**, without being asked, and before deploying to
 the watch. Embed it in the reply with its absolute path:
@@ -39,19 +39,42 @@ own name in `bin/` first.
 ## Electricity prices
 
 The ring shows the next 12 hours in 15 minute segments, placed like on an analog clock. The colors
-are the same as `PRICE_BANDS` in emdash (`price-bar-chart.tsx`).
+are the same as `PRICE_BANDS` in emdash (`price-bar-chart.tsx`). The current price is above the date in
+the color of its segment.
 
-- `PriceService` fetches in the background process, which is the only place where a watch face can
-  make web requests. It has 64 kB of memory, so responses must be small.
-- `FetchSchedule` decides when: daily at 14:15, with retries until tomorrow's prices are cached.
-- `PriceStore` keeps the cache and the retry state in `Storage`.
+## Temperature
+
+Below the time are the name of the nearest FMI or Digitraffic station, its latest temperature and
+the age of that observation. Long names are cut. They are hidden when the observation is over two hours old, and outside Finland.
+
+`Location` picks the location that is sent to the Worker, rounded to about a kilometer. A watch
+face can't turn the GPS on, so it is the last GPS fix if that is under an hour old, and otherwise
+the location of Garmin's weather data. The simulator is in Kansas, so it shows no temperature. To
+test with a real one, return a fixed location from `Location.current()` in a scratch copy that has
+a different app id in its manifest.
+
+## Fetching
+
+- `FetchService` fetches in the background process, which is the only place where a watch face can
+  make web requests. It has 64 kB of memory, so responses must be small. It asks for everything
+  that is due with one request, to save battery.
+- `FetchSchedule` decides when. Prices: daily at 14:15, with retries until tomorrow's prices are
+  cached. Temperature: at most every 15 minutes. Background events must be 5 minutes apart.
+- `Fetcher` runs the schedule and passes the results to `PriceStore` and `TemperatureStore`, which
+  keep them in `Storage`.
 
 `worker/` is the Cloudflare Worker that shrinks the data for the watch, at
 https://emface.esamatti.workers.dev:
 
+- `/watch?location=60.90,26.92&prices=1`: used by the watch face. Both parameters are optional.
+  Data that was not asked for or that failed is null.
 - `/prices`: 15 minute prices from porssisahko.net, from the current one onwards.
 - `/temperatures?stations=fmi:101191,road:5004`: latest temperatures from FMI and Digitraffic
-  stations. The watch face does not use it yet.
+  stations.
+
+The station list is bundled in `src/stations.generated.ts`. Refresh it with
+`pnpm run update-stations`. The location of the user must not end up in logs, so invocation logs
+are off.
 
 In `worker/`, run `pnpm test` after changes. Deploy with
 `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- pnpm run deploy`. Watches in use depend on the

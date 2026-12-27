@@ -1,16 +1,21 @@
 import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.System;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
 import Toybox.WatchUi;
 
 class EmfaceView extends WatchUi.WatchFace {
+    // Fits between the price ring and its marker at the height of the station name.
+    private const STATION_WIDTH = 270;
+
     private var _lowPower as Boolean = false;
-    private var _prices as PriceStore;
+    private var _fetcher as Fetcher;
     private var _ring as PriceRing?;
 
-    function initialize(prices as PriceStore) {
+    function initialize(fetcher as Fetcher) {
         WatchFace.initialize();
-        _prices = prices;
+        _fetcher = fetcher;
     }
 
     function onLayout(dc as Dc) as Void {
@@ -25,7 +30,7 @@ class EmfaceView extends WatchUi.WatchFace {
         var y = dc.getHeight() / 2;
         var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
 
-        _prices.ensureScheduled();
+        _fetcher.update();
 
         dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
         dc.clear();
@@ -39,10 +44,56 @@ class EmfaceView extends WatchUi.WatchFace {
 
         dc.setAntiAlias(true);
         if (_ring != null) {
-            _ring.draw(dc, _prices);
+            _ring.draw(dc, _fetcher.prices);
         }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y, Graphics.FONT_NUMBER_HOT, time, center);
+        dc.drawText(x, y - 35, Graphics.FONT_NUMBER_HOT, time, center);
+        drawPrice(dc, x, y);
+        drawDate(dc, x, y);
+        drawTemperature(dc, x, y);
+    }
+
+    // Current price in c/kWh, in the same color as on the ring.
+    private function drawPrice(dc as Dc, x as Number, y as Number) as Void {
+        var price = _fetcher.prices.current();
+        if (price != null) {
+            dc.setColor(PriceRing.color(price), Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x, y - 128, Graphics.FONT_XTINY, price.format("%.1f") + " c",
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+        }
+    }
+
+    // "Sun 27 Dec", in the language of the watch.
+    private function drawDate(dc as Dc, x as Number, y as Number) as Void {
+        var date = Gregorian.info(Time.now(), Time.FORMAT_MEDIUM);
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y - 96, Graphics.FONT_XTINY, Lang.format("$1$ $2$ $3$", [date.day_of_week, date.day, date.month]),
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // Station name, temperature and the age of the observation below each other.
+    private function drawTemperature(dc as Dc, x as Number, y as Number) as Void {
+        var store = _fetcher.temperature;
+        var temperature = store.get();
+        if (temperature == null) {
+            return;
+        }
+        var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        var station = cut(dc, store.station(), Graphics.FONT_XTINY, STATION_WIDTH);
+
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y + 33, Graphics.FONT_XTINY, station, center);
+        dc.drawText(x, y + 114, Graphics.FONT_XTINY, store.age() + " min", center);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y + 74, Graphics.FONT_MEDIUM, temperature.format("%.1f") + "°", center);
+    }
+
+    // Drops characters from the end until the text fits.
+    static function cut(dc as Dc, text as String, font as Graphics.FontType, width as Number) as String {
+        while (text.length() > 1 && dc.getTextWidthInPixels(text, font) > width) {
+            text = text.substring(0, text.length() - 1) as String;
+        }
+        return text;
     }
 
     function onEnterSleep() as Void {

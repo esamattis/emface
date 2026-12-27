@@ -3,6 +3,7 @@ import Toybox.Lang;
 // Decides when to fetch. All times are Unix seconds; offset is the local UTC offset in seconds.
 module FetchSchedule {
     const DAY = 86400;
+    const TEMPERATURE_INTERVAL = 15 * 60;
     // Tomorrow's prices are published at around 14:00.
     const FETCH_TIME = 14 * 3600 + 15 * 60;
     // Minutes to wait after each failed attempt. The last one repeats until a fetch succeeds.
@@ -26,7 +27,7 @@ module FetchSchedule {
     }
 
     // failures counts failed attempts in a row and lastAttempt is the time of the last one.
-    function nextFetch(now as Number, offset as Number, pricesEnd as Number,
+    function nextPrices(now as Number, offset as Number, pricesEnd as Number,
             failures as Number, lastAttempt as Number) as Number {
         if (isFresh(now, offset, pricesEnd)) {
             return lastFetchTime(now, offset) + DAY;
@@ -40,5 +41,16 @@ module FetchSchedule {
         }
         var next = lastAttempt + RETRY_MINUTES[index] * 60;
         return next > now ? next : now;
+    }
+
+    // At most every 15 minutes, also after failures.
+    function nextTemperature(now as Number, lastAttempt as Number, pricesDue as Number) as Number {
+        var next = lastAttempt + TEMPERATURE_INTERVAL;
+        // Wait for the prices if they are due soon. Fetches must be at least 5 minutes apart, so
+        // the prices would be late otherwise.
+        if (next < now) {
+            next = now;
+        }
+        return next < pricesDue && pricesDue - next < 300 ? pricesDue : next;
     }
 }

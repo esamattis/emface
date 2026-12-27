@@ -19,7 +19,13 @@ flock -w 60 9 || { echo "Another simulator run is in progress" >&2; exit 1; }
 exec 3< <(exec Xvfb -displayfd 1 -screen 0 1000x1000x24 -nolisten tcp 2>/dev/null 9>&-)
 XVFB=$!
 SIM= RUN=
-trap 'pkill -P "${RUN:-0}" 2>/dev/null; kill $RUN $SIM $XVFB 2>/dev/null || true' EXIT
+cleanup() {
+    # Nothing here may stop the cleanup: a simulator left running blocks the port.
+    set +e
+    [ -z "$RUN" ] || pkill -P "$RUN"
+    kill $RUN $SIM $XVFB 2>/dev/null
+}
+trap cleanup EXIT
 read -r -t 10 N <&3
 export DISPLAY=":$N" TZ="${TZ:-Europe/Helsinki}"
 "$SDK_BIN/simulator" >"$LOG" 2>&1 9>&- &
@@ -44,3 +50,7 @@ done
 sleep "${SIM_WAIT:-3}"
 import -window root -crop 588x944+0+0 +repage "$PNG"
 echo "Saved $PWD/$PNG"
+if grep -A2 '^Error:' "$LOG"; then
+    echo "The app crashed, see $LOG" >&2
+    exit 1
+fi

@@ -6,7 +6,7 @@ import Toybox.WatchUi;
 // Loaded in the background process too, so keep the foreground parts out of initialize().
 (:background)
 class EmfaceApp extends Application.AppBase {
-    private var _prices as PriceStore?;
+    private var _fetcher as Fetcher?;
 
     function initialize() {
         AppBase.initialize();
@@ -14,27 +14,27 @@ class EmfaceApp extends Application.AppBase {
 
     (:typecheck(disableBackgroundCheck))
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        return [new EmfaceView(prices())];
+        return [new EmfaceView(fetcher())];
     }
 
     function getServiceDelegate() as [ServiceDelegate] {
-        return [new PriceService()];
+        return [new FetchService()];
     }
 
     // Runs in the foreground, also at the next start if the fetch ended when the face was closed.
     (:typecheck(disableBackgroundCheck))
     function onBackgroundData(data as PersistableType) as Void {
-        prices().onFetched(data);
+        fetcher().onFetched(data);
         WatchUi.requestUpdate();
     }
 
     (:typecheck(disableBackgroundCheck))
-    private function prices() as PriceStore {
-        var prices = _prices;
-        if (prices == null) {
-            prices = new PriceStore();
-            _prices = prices;
+    private function fetcher() as Fetcher {
+        var fetcher = _fetcher;
+        if (fetcher == null) {
+            fetcher = new Fetcher();
+            _fetcher = fetcher;
         }
-        return prices;
+        return fetcher;
     }
 }

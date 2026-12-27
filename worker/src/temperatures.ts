@@ -2,7 +2,6 @@ import { z } from "zod/mini";
 import { fetchUpstream } from "./upstream.ts";
 
 const CACHE_SECONDS = 120;
-const MAX_STATIONS = 5;
 
 export interface Station {
     source: "fmi" | "road";
@@ -16,27 +15,6 @@ export interface Observation {
     gust: number | null;
     /** Unix seconds */
     time: number;
-}
-
-/** Parses "fmi:101191,road:5004". Returns undefined if it is not valid. */
-export function parseStations(value: string | null): Station[] | undefined {
-    const stations = (value ?? "").split(",").map((part) => {
-        const match = /^(fmi|road):(\d{1,8})$/.exec(part);
-        const id = match?.[2];
-        if (!match || !id) {
-            return;
-        }
-
-        const source = match[1] === "fmi" ? "fmi" : "road";
-        return { source, id } satisfies Station;
-    });
-    const valid = stations.filter((station) => station !== undefined);
-
-    if (valid.length !== stations.length || valid.length > MAX_STATIONS) {
-        return;
-    }
-
-    return valid;
 }
 
 interface Reading {
@@ -147,7 +125,7 @@ async function fetchRoad(id: string) {
     const response = await fetchUpstream(
         `https://tie.digitraffic.fi/api/weather/v1/stations/${id}/data`,
         CACHE_SECONDS,
-        { "Digitraffic-User": "weather-relay" },
+        { "Digitraffic-User": "emface" },
     );
     return parseRoadObservation(await response.json());
 }

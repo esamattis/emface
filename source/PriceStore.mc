@@ -70,15 +70,15 @@ class PriceStore {
         return (_start + _prices.size()) * PriceData.SLOT_SECONDS;
     }
 
-    // data is null if the fetch failed. The old prices stay in use then.
-    function onFetched(data as Object?, now as Number, offset as Number) as Void {
+    // data is null if the fetch failed. The old prices stay in use then. time is when it started.
+    function onFetched(data as Object?, time as Number, offset as Number) as Void {
         if (use(data)) {
             Storage.setValue("prices", data as Dictionary<Storage.KeyType, Storage.ValueType>);
         }
         // A response without tomorrow's prices is a failure too: they may be published late.
-        failures = FetchSchedule.isFresh(now, offset, end()) ? 0 : failures + 1;
-        lastAttempt = now;
+        failures = FetchSchedule.isFresh(time, offset, end()) ? 0 : failures + 1;
+        lastAttempt = time;
         Storage.setValue("failures", failures);
-        Storage.setValue("lastAttempt", now);
+        Storage.setValue("lastAttempt", time);
     }
 }

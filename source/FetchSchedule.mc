@@ -43,13 +43,13 @@ module FetchSchedule {
         return next > now ? next : now;
     }
 
-    // At most every 15 minutes, also after failures.
-    function nextTemperature(now as Number, lastAttempt as Number, pricesDue as Number) as Number {
+    // At most every 15 minutes, also after failures. earliest is when the next fetch is possible.
+    function nextTemperature(earliest as Number, lastAttempt as Number, pricesDue as Number) as Number {
         var next = lastAttempt + TEMPERATURE_INTERVAL;
         // Wait for the prices if they are due soon. Fetches must be at least 5 minutes apart, so
         // the prices would be late otherwise.
-        if (next < now) {
-            next = now;
+        if (next < earliest) {
+            next = earliest;
         }
         return next < pricesDue && pricesDue - next < 300 ? pricesDue : next;
     }

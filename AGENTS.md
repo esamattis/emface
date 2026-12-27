@@ -30,7 +30,8 @@ Pass the same option to both scripts for the other builds:
 
 - `--demo`: made-up prices that show every color and a made-up temperature, saved to `bin/simulator-demo.png`. Real prices
   are often all in one band, so show this too when the ring changes.
-- `--test`: the unit tests in `source/Tests.mc`. Run them after changing any logic.
+- `--test`: the unit tests in `source/Tests.mc`. Run them after changing any logic. They clear the
+  cached data of the simulator.
 
 Builds can run in parallel, but simulator runs can't. The simulator makes real web requests, and
 keeps the cached prices and retry state between runs, so a run may not fetch anything.
@@ -73,7 +74,8 @@ a different app id in its manifest.
 - `FetchSchedule` decides when. Prices: daily at 14:15, with retries until tomorrow's prices are
   cached. Temperature: at most every 15 minutes. Background events must be 5 minutes apart.
 - `Fetcher` runs the schedule and passes the results to `PriceStore` and `TemperatureStore`, which
-  keep them in `Storage`.
+  keep them in `Storage`. The face may be closed when a fetch ends and get the result hours later,
+  so `FetchService` includes the start time and what it asked for. Use those, not the current time.
 
 `worker/` is the Cloudflare Worker that shrinks the data for the watch, at
 https://emface.esamatti.workers.dev:
@@ -82,9 +84,7 @@ https://emface.esamatti.workers.dev:
   page up to date".
 - `/watch?location=60.90,26.92&prices=1`: used by the watch face. Both parameters are optional.
   Data that was not asked for or that failed is null.
-- `/prices`: 15 minute prices from porssisahko.net, from 12 hours ago onwards.
-- `/temperatures?stations=fmi:101191,road:5004`: latest temperatures and gusts from FMI and Digitraffic
-  stations.
+  Prices start 12 hours ago.
 
 The station list is bundled in `src/stations.generated.ts`. Refresh it with
 `pnpm run update-stations`. The location of the user must not end up in logs, so invocation logs

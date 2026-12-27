@@ -1,6 +1,8 @@
+import Toybox.Application.Storage;
 import Toybox.Lang;
 import Toybox.Position;
 import Toybox.Test;
+import Toybox.Time;
 
 // 2026-12-27 00:00 in Helsinki (UTC+2).
 (:test) const MIDNIGHT = 1798322400;
@@ -79,6 +81,8 @@ function testTemperatureSchedule(logger as Test.Logger) as Boolean {
     Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 1000), now + 1000);
     Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 1200), now + 900);
     Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 300), now + 900);
+    // Also when the previous fetch was so recently that the next one has to wait.
+    Test.assertEqual(FetchSchedule.nextTemperature(now + 240, 0, now + 360), now + 360);
     return true;
 }
 
@@ -113,5 +117,68 @@ function testFetchStatus(logger as Test.Logger) as Boolean {
     Test.assertEqual(FetchStatus.resolve(true, false, true), FetchStatus.STALE);
     Test.assertEqual(FetchStatus.resolve(false, true, true), FetchStatus.MISSING);
     Test.assertEqual(FetchStatus.resolve(false, false, false), FetchStatus.WAITING);
+    return true;
+}
+
+// The price day ends at midnight in Central Europe, and both change to and from summer time.
+(:test)
+function testDaylightSaving(logger as Test.Logger) as Boolean {
+    // [15:00 in Helsinki, UTC offset, end of the prices of that day, end of the next day]
+    var days = [
+        [1806152400, 7200, 1806188400, 1806271200], // 2027-03-27
+        [1806235200, 10800, 1806271200, 1806357600], // 2027-03-28
+        [1824897600, 10800, 1824933600, 1825023600], // 2027-10-30
+        [1824987600, 7200, 1825023600, 1825110000] // 2027-10-31
+    ];
+    for (var i = 0; i < days.size(); i++) {
+        var now = days[i][0];
+        var offset = days[i][1];
+        Test.assert(!FetchSchedule.isFresh(now, offset, days[i][2]));
+        Test.assert(FetchSchedule.isFresh(now, offset, days[i][3]));
+        Test.assertEqual(FetchSchedule.lastFetchTime(now, offset), now - 45 * 60);
+    }
+    return true;
+}
+
+// A fetch that ended when the face was closed is reported when it opens again.
+(:test)
+function testLateResult(logger as Test.Logger) as Boolean {
+    Storage.clearValues();
+    var fetcher = new Fetcher();
+    var now = Time.now().value();
+    var fetched = now - 75 * 60;
+
+    fetcher.store({
+        "time" => fetched,
+        "code" => 200,
+        "temperature" => { "temperature" => 3.5, "time" => fetched - 300, "station" => "Utti" }
+    });
+    Test.assertEqual(fetcher.temperature.lastAttempt, fetched);
+    Test.assertEqual(fetcher.temperature.get() as Float, 3.5);
+    // A new fetch is due at once.
+    Test.assertEqual(FetchSchedule.nextTemperature(now, fetcher.temperature.lastAttempt, now + 36000), now);
+    // Prices were not asked for, so that is not a failure.
+    Test.assertEqual(fetcher.prices.lastAttempt, 0);
+    Test.assertEqual(fetcher.prices.failures, 0);
+
+    // Failures keep the old temperature, and are remembered after a restart.
+    fetcher.store({ "time" => fetched + 900, "code" => -104, "temperature" => null, "prices" => null });
+    fetcher = new Fetcher();
+    Test.assertEqual(fetcher.temperature.lastAttempt, fetched + 900);
+    Test.assertEqual(fetcher.temperature.get() as Float, 3.5);
+    Test.assertEqual(fetcher.temperature.status(), FetchStatus.STALE);
+    Test.assertEqual(fetcher.prices.lastAttempt, fetched + 900);
+    Test.assertEqual(fetcher.prices.failures, 1);
+    Test.assertEqual(fetcher.prices.status(), FetchStatus.MISSING);
+
+    // Prices far enough into the future end the retries.
+    var slots = new [200];
+    for (var i = 0; i < slots.size(); i++) {
+        slots[i] = 1.5;
+    }
+    fetcher.store({ "time" => now, "code" => 200, "prices" => { "start" => now / 900, "prices" => slots } });
+    Test.assertEqual(fetcher.prices.failures, 0);
+    Test.assertEqual(fetcher.prices.status(), FetchStatus.CURRENT);
+    Storage.clearValues();
     return true;
 }

@@ -4,7 +4,6 @@ import { test } from "node:test";
 import {
     parseFmiObservation,
     parseRoadObservation,
-    parseStations,
 } from "../src/temperatures.ts";
 
 const fixture = (name: string) =>
@@ -60,16 +59,4 @@ test("reads the observation of a road station", () => {
     };
     assert.equal(parseRoadObservation(withoutWind)?.gust, null);
     assert.equal(parseRoadObservation({ sensorValues: [] }), undefined);
-});
-
-test("validates stations", () => {
-    assert.deepEqual(parseStations("fmi:101191,road:5004"), [
-        { source: "fmi", id: "101191" },
-        { source: "road", id: "5004" },
-    ]);
-
-    const invalid = [null, "", "fmi:", "fmi:1,", "x:1", "road:1/../2"];
-    for (const value of [...invalid, Array(6).fill("fmi:1").join()]) {
-        assert.equal(parseStations(value), undefined);
-    }
 });

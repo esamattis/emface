@@ -95,10 +95,11 @@ class TemperatureStore {
         return age > 0 ? age : 0;
     }
 
-    // data is null if the fetch failed. The old temperature stays in use then.
-    function onFetched(data as Object?, now as Number) as Void {
-        lastAttempt = now;
-        Storage.setValue("temperatureAttempt", now);
+    // data is null if the fetch failed. The old temperature stays in use then. time is when it
+    // started.
+    function onFetched(data as Object?, time as Number) as Void {
+        lastAttempt = time;
+        Storage.setValue("temperatureAttempt", time);
         _hasFailed = !use(data);
         Storage.setValue("temperatureFailed", _hasFailed);
         if (!_hasFailed) {

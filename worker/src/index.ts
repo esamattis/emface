@@ -1,7 +1,6 @@
 import { getNearestTemperature, parseLocation } from "./nearest.ts";
 import { frontPage } from "./page.ts";
 import { getPrices } from "./prices.ts";
-import { getTemperatures, parseStations } from "./temperatures.ts";
 
 /** Logs the error and returns null, so that the other data still gets through. */
 async function orNull<T>(promise: Promise<T>): Promise<T | null> {
@@ -45,23 +44,6 @@ async function handle(request: Request): Promise<Response> {
 
     if (url.pathname === "/watch") {
         return watchData(url.searchParams);
-    }
-
-    if (url.pathname === "/prices") {
-        return Response.json(await getPrices(new Date()));
-    }
-
-    if (url.pathname === "/temperatures") {
-        const stations = parseStations(url.searchParams.get("stations"));
-        if (!stations) {
-            return Response.json(
-                { error: "Use ?stations=fmi:101191,road:5004 (at most 5)" },
-                { status: 400 },
-            );
-        }
-
-        const temperatures = await getTemperatures(stations, new Date());
-        return Response.json({ temperatures });
     }
 
     return Response.json({ error: "Not found" }, { status: 404 });

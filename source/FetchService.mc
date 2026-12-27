@@ -8,22 +8,35 @@ import Toybox.Time;
 
 // Watch faces can make web requests only in the background process (64 kB of memory).
 // The original APIs are too large for it, so worker/ relays the data. Everything that is due
-// is fetched with one request. Exits with the response, or with the error code as a number.
+// is fetched with one request.
+//
+// Exits with {"time" => when the fetch started, "code" => response code}, and "temperature" and
+// "prices" if they were asked for. Those are null if they could not be fetched. The face may be
+// closed, for example during an activity, and get the result hours later.
 (:background)
 class FetchService extends System.ServiceDelegate {
+    private var _result as Dictionary<PropertyKeyType, PropertyValueType> = {};
+
     function initialize() {
         ServiceDelegate.initialize();
     }
 
     function onTemporalEvent() as Void {
         var now = Time.now().value();
+        _result["time"] = now;
         var params = {} as Dictionary<Object, Object>;
         var location = Storage.getValue("location");
         if (location instanceof String && DueTimes.isDue("temperatureDue", now)) {
             params["location"] = location;
+            _result["temperature"] = null;
         }
         if (DueTimes.isDue("pricesDue", now)) {
             params["prices"] = "1";
+            _result["prices"] = null;
+        }
+        if (params.isEmpty()) {
+            Background.exit(_result);
+            return;
         }
         Communications.makeWebRequest(
             "https://emface.esamatti.workers.dev/watch",
@@ -37,10 +50,17 @@ class FetchService extends System.ServiceDelegate {
     }
 
     function onResponse(code as Number, data as Dictionary or String or Null) as Void {
+        _result["code"] = code;
         if (code == 200 && data instanceof Dictionary) {
-            Background.exit(data as Dictionary<PropertyKeyType, PropertyValueType>);
-        } else {
-            Background.exit(code);
+            copy(data, "temperature");
+            copy(data, "prices");
+        }
+        Background.exit(_result);
+    }
+
+    private function copy(data as Dictionary, key as String) as Void {
+        if (_result.hasKey(key)) {
+            _result[key] = data[key] as PropertyValueType;
         }
     }
 }

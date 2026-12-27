@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { compactPrices, PAST_SLOTS, SLOT_MS } from "../src/prices.ts";
+import {
+    compactPrices,
+    MAX_FUTURE_SLOTS,
+    PAST_SLOTS,
+    SLOT_MS,
+} from "../src/prices.ts";
 
 const now = new Date("2026-12-27T22:07:00Z");
 const current = Date.parse("2026-12-27T22:00:00Z") / SLOT_MS;
@@ -31,6 +36,18 @@ test("keeps the prices of the past 12 hours", () => {
     assert.equal(result.start, current - PAST_SLOTS);
     assert.equal(result.prices[PAST_SLOTS], 90);
     assert.equal(result.prices.length, PAST_SLOTS + 10);
+});
+
+test("limits the length when a date is wrong", () => {
+    const prices = [
+        { price: 1, startDate: "2026-12-27T22:00:00.000Z" },
+        { price: 2, startDate: "2036-12-27T22:00:00.000Z" },
+    ];
+
+    assert.equal(
+        compactPrices({ prices }, now).prices.length,
+        MAX_FUTURE_SLOTS + 1,
+    );
 });
 
 test("rejects bad and outdated responses", () => {

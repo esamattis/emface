@@ -3,7 +3,6 @@ import Toybox.Lang;
 // Prices as the Worker sends them and as they are cached:
 // {"start" => slot, "prices" => [c/kWh or null, ...]}, where a slot is the number of
 // 15 minute periods since the Unix epoch.
-(:background)
 module PriceData {
     const SLOT_SECONDS = 900;
 

@@ -50,35 +50,55 @@ class Fetcher {
     private function onNothingScheduled(now as Number) as Void {
         var event = Background.getLastTemporalEventTime();
         var reported = prices.lastAttempt > temperature.lastAttempt ? prices.lastAttempt : temperature.lastAttempt;
-        if (event != null && event.value() > reported) {
+        // Events are at least five minutes apart, so a smaller difference is the same event.
+        if (event != null && event.value() > reported + 60) {
             // The latest fetch has not reported back. Give it time to finish, then count it as
             // failed, as the background process may have been killed.
             if (now - event.value() < 120) {
                 return;
             }
-            handleResult(null, event.value(), event.value());
+            store(unreported(event.value()));
         }
         schedule();
+    }
+
+    // The result of a fetch that failed without telling what it asked for.
+    private function unreported(time as Number) as Dictionary {
+        var result = { "time" => time } as Dictionary;
+        if (DueTimes.isDue("temperatureDue", time)) {
+            result["temperature"] = null;
+        }
+        if (DueTimes.isDue("pricesDue", time)) {
+            result["prices"] = null;
+        }
+        return result;
     }
 
     // Takes the result of FetchService.
+    (:live)
     function onFetched(result as PersistableType) as Void {
-        var now = Time.now().value();
-        var event = Background.getLastTemporalEventTime();
-        handleResult(result instanceof Dictionary ? result : null, event != null ? event.value() : now, now);
-        System.println(Lang.format("fetch: $1$, prices until $2$ ($3$ failures), temperature $4$", [
-            result instanceof Dictionary ? "ok" : "error " + result, prices.end(), prices.failures, temperature.get()
-        ]));
+        if (result instanceof Dictionary) {
+            store(result as Dictionary);
+            System.println(Lang.format("fetch: $1$, prices until $2$ ($3$ failures), temperature $4$", [
+                result["code"], prices.end(), prices.failures, temperature.get()
+            ]));
+        }
         schedule();
     }
 
-    // requested is the time when the fetch started. It tells what was due then.
-    private function handleResult(data as Dictionary?, requested as Number, now as Number) as Void {
-        if (DueTimes.isDue("temperatureDue", requested)) {
-            temperature.onFetched(data != null ? data["temperature"] as Object? : null, now);
+    // A fetch may be left over from the live build in the simulator.
+    (:demo)
+    function onFetched(result as PersistableType) as Void {
+    }
+
+    // Uses the start time of the fetch, because the result may arrive much later.
+    function store(result as Dictionary) as Void {
+        var time = result["time"] as Number;
+        if (result.hasKey("temperature")) {
+            temperature.onFetched(result["temperature"] as Object?, time);
         }
-        if (DueTimes.isDue("pricesDue", requested)) {
-            prices.onFetched(data != null ? data["prices"] as Object? : null, now, System.getClockTime().timeZoneOffset);
+        if (result.hasKey("prices")) {
+            prices.onFetched(result["prices"] as Object?, time, System.getClockTime().timeZoneOffset);
         }
     }
 
@@ -96,7 +116,7 @@ class Fetcher {
         var next = pricesDue;
         Storage.setValue("pricesDue", pricesDue);
         if (_location != null) {
-            var temperatureDue = FetchSchedule.nextTemperature(now, temperature.lastAttempt, pricesDue);
+            var temperatureDue = FetchSchedule.nextTemperature(earliest, temperature.lastAttempt, pricesDue);
             Storage.setValue("temperatureDue", temperatureDue);
             if (temperatureDue < next) {
                 next = temperatureDue;

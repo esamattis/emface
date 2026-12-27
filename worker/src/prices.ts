@@ -7,6 +7,10 @@ export const SLOT_MS = 15 * 60 * 1000;
 // The watch shows the prices of the past 12 hours where it has no future ones.
 export const PAST_SLOTS = 48;
 
+// Prices are known for at most about 35 hours. The watch can take only 8 kB, so a wrong date in
+// the response must not make it longer.
+export const MAX_FUTURE_SLOTS = 48 * 4;
+
 const latestPricesSchema = z.object({
     prices: z.array(
         z.object({ price: z.number(), startDate: z.iso.datetime() }),
@@ -30,7 +34,10 @@ export function compactPrices(data: unknown, now: Date): CompactPrices {
             price,
         ]),
     );
-    const last = Math.max(...bySlot.keys());
+    const last = Math.min(
+        Math.max(...bySlot.keys()),
+        current + MAX_FUTURE_SLOTS,
+    );
     const start = Math.max(Math.min(...bySlot.keys()), current - PAST_SLOTS);
 
     if (last < current) {

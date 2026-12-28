@@ -98,7 +98,7 @@ svg .number { dominant-baseline: central; text-anchor: middle; font-size: 21px; 
 .symbols { margin: 20px 0; padding: 0; list-style: none; }
 .symbols li { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); line-height: 1.4; }
 #forecast svg.symbol { flex: none; width: 56px; height: 56px; margin: 0; border-radius: 10px; background: #000; }
-.watches { columns: 15em; column-gap: 32px; }
+.watches { columns: 11em; column-gap: 24px; margin: 8px 0 16px; padding-left: 20px; font-size: 0.875rem; }
 .swatch { flex: none; width: 16px; height: 16px; border-radius: 3px; }
 .dot { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; }
 table { width: 100%; border-collapse: collapse; }
@@ -247,7 +247,9 @@ const README = `${REPOSITORY}#readme`;
 const CAR_API = `${REPOSITORY}#car-api`;
 const DEPLOY_GUIDE = `${REPOSITORY}/blob/main/.agents/skills/deploy-worker/SKILL.md`;
 
-const TITLE = "emface – Garmin watch face for Finland";
+const HEADING =
+    "Garmin watch face with electricity spot prices and live weather";
+const TITLE = `emface – ${HEADING}`;
 const DESCRIPTION =
     "Garmin watch face for Finland, made for the vívoactive 5 and supporting similar round watches. Shows the next 12 hours of electricity spot prices, weather from the nearest of about 180 FMI and 530 Digitraffic stations, and the forecast.";
 
@@ -271,15 +273,16 @@ const page = (origin: string) => `<!doctype html>
 <header>
 <p class="name">emface</p>
 <div class="hero">
-<h1>Garmin watch face for Finland</h1>
+<h1>${HEADING}</h1>
 <figure>
 ${faceSvg()}
 <figcaption class="caption">Made-up data showing all price colors.</figcaption>
 </figure>
 <div class="about">
-<p class="intro">Shows the next 12 hours of electricity spot prices as a ring, temperature and wind gusts from the nearest weather station, and the forecast for today and tomorrow. Covers about 180 <strong>FMI</strong> and 530 <strong>Digitraffic</strong> stations. Can also show the battery and lock of your car.</p>
+<p class="intro">Works only in Finland. Shows the next 12 hours of electricity spot prices as a ring, temperature and wind gusts from the nearest weather station, and the forecast for today and tomorrow. Covers about 180 <strong>FMI</strong> and 530 <strong>Digitraffic</strong> stations. Can also show the battery and lock of your car.</p>
 <p><a href="${REPOSITORY}">Open source</a>. You compile the watch face yourself and host its data service on your own Cloudflare account.</p>
-<p>Made for the <strong>vívoactive&nbsp;5</strong>. Should also work on <a href="#watches">some other watches</a>.</p>
+<p id="watches"><strong>Supported watches:</strong> vívoactive&nbsp;5, which it is made for. These should work too, but have only been tried in a simulator:</p>
+<ul class="watches">${watches}</ul>
 <p class="small">Personal project, not made by Garmin.</p>
 </div>
 </div>
@@ -376,12 +379,6 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <p>If there is no weather station within 100 km, the face says “No station within 100 km” in place of the weather. The forecast still works.</p>
 </div>
 </div>
-</section>
-
-<section id="watches">
-<h2>Supported watches</h2>
-<p>emface is made for the <strong>vívoactive&nbsp;5</strong>, which the author uses. These watches have a similar screen and should work too, but they have only been tried in a simulator, not on real watches. Fonts look a little different on them.</p>
-<ul class="watches">${watches}</ul>
 </section>
 
 <section id="install">

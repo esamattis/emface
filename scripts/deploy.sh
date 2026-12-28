@@ -5,9 +5,49 @@ cd "$(dirname "$0")/.."
 export LANG=C.UTF-8
 SIZE=$(stat -c %s bin/emface.prg)
 
+# The watch sometimes gets stuck in Garmin's own USB mode, 091e:0003, which has no file storage.
+# See "Stuck in the wrong USB mode" in .agents/skills/deploy/SKILL.md.
+usb_device() { lsusb -d 091e: | head -n 1 || true; }
+is_stuck() { [[ "$(usb_device)" == *"ID 091e:0003"* ]]; }
+
+# Waits until the watch is connected in another mode. The watch is gone for a moment when it switches.
+wait_for_storage() {
+    local device
+    for _ in $(seq "$1"); do
+        device=$(usb_device)
+        [ -z "$device" ] || [[ "$device" == *"ID 091e:0003"* ]] || return 0
+        sleep 1
+    done
+    return 1
+}
+
+# Same as unplugging for the USB connection, but does not cut the power.
+reset_usb() {
+    local bus device
+    read -r _ bus _ device _ <<<"$(usb_device)"
+    python3 - "/dev/bus/usb/$bus/${device%:}" <<'PY'
+import fcntl, os, sys
+USBDEVFS_RESET = 0x5514
+fd = os.open(sys.argv[1], os.O_WRONLY)
+fcntl.ioctl(fd, USBDEVFS_RESET, 0)
+PY
+}
+
+[ -n "$(usb_device)" ] || { echo "No Garmin device on USB. Is the watch plugged in?" >&2; exit 1; }
+# It may have just been plugged in and still switch by itself.
+if is_stuck && ! wait_for_storage 5; then
+    echo "The watch is in the wrong USB mode (091e:0003). Resetting its USB connection."
+    reset_usb || echo "The USB reset failed." >&2
+    if ! wait_for_storage 15; then
+        echo "The watch is still in the wrong USB mode. Unplug it and plug it back in." >&2
+        exit 1
+    fi
+    echo "The watch switched to the right USB mode."
+fi
+
 folders=$(timeout 60 mtp-folders 2>/dev/null || true)
 APPS=$(awk 'tolower($2) == "apps" && NF == 2 { print $1; exit }' <<<"$folders")
-[ -n "$APPS" ] || { echo "GARMIN/Apps not found. Is the watch plugged in?" >&2; exit 1; }
+[ -n "$APPS" ] || { echo "GARMIN/Apps not found on the watch." >&2; exit 1; }
 
 # Prints the file id and size of each emface.prg in the Apps folder.
 installed() {

@@ -201,8 +201,9 @@ ${forecastSvg()}
 </figure>
 <div>
 <p>Touch and hold the lower half of the face to switch between the current weather and the forecast. The current weather comes back after a minute.</p>
-<p>Each row has the weekday, the weather, and the lowest (blue) and highest temperature of the day in °C. The first row is today and the second is tomorrow.</p>
-<p>The icons cover the hours between 7:00 and 22:00, for today only those that are left:</p>
+<p>Each row has the weekday, the weather, and the lowest (blue) and highest temperature in °C. The first row is today and the second is tomorrow.</p>
+<p>The weather and the temperatures cover the hours between 7:00 and 22:00, for today only those that are left. After 22:00, today’s row covers all of them again.</p>
+<p>The icons are:</p>
 <ul>
 <li><strong>Sun:</strong> mostly clear.</li>
 <li><strong>Sun behind a cloud:</strong> partly cloudy.</li>

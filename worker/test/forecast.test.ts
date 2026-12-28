@@ -4,8 +4,11 @@ import { compactForecast, summarize } from "../src/forecast.ts";
 
 const dates = ["2026-12-27", "2026-12-28"];
 
-/** Overcast, except for the given weather codes by local hour. */
-function response(codes: Record<string, number> = {}) {
+/** Overcast and 0 degrees, except for the given weather codes and temperatures by local hour. */
+function response(
+    codes: Record<string, number> = {},
+    temperatures: Record<string, number | null> = {},
+) {
     const time = dates.flatMap((date) =>
         Array.from(
             { length: 24 },
@@ -17,11 +20,10 @@ function response(codes: Record<string, number> = {}) {
         hourly: {
             time,
             weather_code: time.map((hour) => codes[hour.slice(0, 13)] ?? 3),
-        },
-        daily: {
-            time: dates,
-            temperature_2m_min: [-15.2, 1.9],
-            temperature_2m_max: [-8.1, 3.7],
+            temperature_2m: time.map((hour) => {
+                const temperature = temperatures[hour.slice(0, 13)];
+                return temperature === undefined ? 0 : temperature;
+            }),
         },
     };
 }
@@ -88,7 +90,14 @@ test("prefers freezing rain, then thunder, over the other weather", () => {
 test("returns today and tomorrow", () => {
     assert.deepEqual(
         compactForecast(
-            response({ "2026-12-28T12": 61 }),
+            response(
+                { "2026-12-28T12": 61 },
+                {
+                    "2026-12-27T14": -15.2,
+                    "2026-12-28T07": -1.9,
+                    "2026-12-28T21": 3.7,
+                },
+            ),
             new Date("2026-12-27T11:25:00Z"),
         ),
         [
@@ -97,9 +106,9 @@ test("returns today and tomorrow", () => {
                 weather: "cloud",
                 symbol: "overcast",
                 min: -15.2,
-                max: -8.1,
+                max: 0,
             },
-            { date: "2026-12-28", weather: "rain", min: 1.9, max: 3.7 },
+            { date: "2026-12-28", weather: "rain", min: -1.9, max: 3.7 },
         ],
     );
 });
@@ -116,6 +125,56 @@ test("ignores the night and the hours that have passed", () => {
         "cloud",
         "cloud",
     ]);
+});
+
+test("takes the temperatures from the same hours as the icon", () => {
+    const temperatures = {
+        // Night, and a morning that has passed.
+        "2026-12-27T03": -20,
+        "2026-12-27T07": -9,
+        "2026-12-27T12": 9,
+        "2026-12-27T13": 4,
+        "2026-12-27T21": -3,
+        "2026-12-27T22": -21,
+        "2026-12-28T06": -22,
+        "2026-12-28T07": -5,
+        "2026-12-28T21": 6,
+        "2026-12-28T22": 22,
+    };
+    const range = (now: string) =>
+        compactForecast(response({}, temperatures), new Date(now)).map(
+            ({ min, max }) => [min, max],
+        );
+    const tomorrow = [-5, 6];
+    // 05:00, 13:25, 21:59 and 22:00 in local time. Nothing is left at 22:00, so the whole day is used.
+    assert.deepEqual(range("2026-12-27T03:00:00Z"), [[-9, 9], tomorrow]);
+    assert.deepEqual(range("2026-12-27T11:25:00Z"), [[-3, 4], tomorrow]);
+    assert.deepEqual(range("2026-12-27T19:59:00Z"), [[-3, -3], tomorrow]);
+    assert.deepEqual(range("2026-12-27T20:00:00Z"), [[-9, 9], tomorrow]);
+});
+
+test("skips hours without a temperature, and days without any", () => {
+    const missing = Object.fromEntries(
+        Array.from({ length: 24 }, (_, hour) => [
+            `2026-12-28T${String(hour).padStart(2, "0")}`,
+            null,
+        ]),
+    );
+    assert.deepEqual(
+        compactForecast(
+            response({}, { ...missing, "2026-12-27T15": null }),
+            new Date("2026-12-27T11:25:00Z"),
+        ),
+        [
+            {
+                date: "2026-12-27",
+                weather: "cloud",
+                symbol: "overcast",
+                min: 0,
+                max: 0,
+            },
+        ],
+    );
 });
 
 test("drops yesterday from a cached response", () => {

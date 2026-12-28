@@ -105,8 +105,9 @@ One hour of freezing rain or thunder is enough, because they are warnings. Freez
 thunder, and both win over rain, snow and sleet. A dry day is overcast when over half of its hours are
 overcast or foggy, and otherwise sunny when over half are clear. Fog has no icon of its own.
 
-The data is from Open-Meteo. The Worker picks the icon from the hours between 7:00 and 22:00 that
-are left today, and caches the response for an hour, because the free API limits requests by IP address.
+The data is from Open-Meteo. The Worker picks the icon and the lowest and highest temperature from the
+same hours: between 7:00 and 22:00, and for today only those that are left, or all of them if none are.
+It caches the response for an hour, because the free API limits requests by IP address.
 Open-Meteo gets the location rounded to 0.1 degrees. The forecast is fetched with the temperature,
 works outside Finland, and has no status dot. If a fetch fails, the old forecast stays.
 

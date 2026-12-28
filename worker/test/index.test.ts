@@ -9,11 +9,10 @@ const fmi = readFileSync(`${import.meta.dirname}/fixtures/fmi.xml`, "utf8");
 const prices = { prices: [{ price: 7.5, startDate: "2026-12-27T11:15:00Z" }] };
 const forecast = {
     utc_offset_seconds: 7200,
-    hourly: { time: ["2026-12-27T14:00"], weather_code: [71] },
-    daily: {
-        time: ["2026-12-27"],
-        temperature_2m_min: [-15.2],
-        temperature_2m_max: [-8.1],
+    hourly: {
+        time: ["2026-12-27T14:00"],
+        weather_code: [71],
+        temperature_2m: [-8.1],
     },
 };
 const failure = () => new Response("Down", { status: 503 });
@@ -71,7 +70,7 @@ test("returns the temperature, forecast and prices", async () => {
     assert.partialDeepStrictEqual(data, {
         temperature: { temperature: 3.6, gust: 11.1, source: "fmi" },
         forecast: [
-            { date: "2026-12-27", weather: "snow", min: -15.2, max: -8.1 },
+            { date: "2026-12-27", weather: "snow", min: -8.1, max: -8.1 },
         ],
         prices: { prices: [7.5] },
     });

@@ -35,7 +35,8 @@ battery.
   and gradually less often, down to once an hour.
 - **Weather, forecast and car** are fetched together, at most every 15 minutes. Garmin allows background fetches at
   most every 5 minutes.
-- **A missed fetch** is scheduled again after 5 minutes.
+- **A missed fetch** is scheduled again after 5 minutes. So is one that failed because the phone was away, once the
+  phone is connected again.
 
 The Worker looks for the weather in up to eight of the nearest FMI and Digitraffic stations within 100 km. It returns the
 closest reading from the past 40 minutes, or if there is none, the closest from the past hour.

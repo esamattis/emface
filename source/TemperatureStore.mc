@@ -1,4 +1,5 @@
 import Toybox.Application.Storage;
+import Toybox.Communications;
 import Toybox.Lang;
 import Toybox.Time;
 
@@ -119,6 +120,11 @@ class TemperatureStore {
 
     function status() as FetchStatus.Status {
         return FetchStatus.resolve(get() != null, !_hasFailed && age() <= LATE_MINUTES, lastAttempt > 0);
+    }
+
+    // The latest fetch failed because the phone was away.
+    function wasPhoneAway() as Boolean {
+        return _hasFailed && _code == Communications.BLE_CONNECTION_UNAVAILABLE;
     }
 
     // Why the temperature is late or missing. Null if it is not, or if the fetches work.

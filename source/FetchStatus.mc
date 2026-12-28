@@ -41,7 +41,8 @@ module FetchStatus {
             case NO_REPLY:
                 return "no reply";
             case Communications.BLE_CONNECTION_UNAVAILABLE:
-                return "no phone";
+                // The phone was away during the fetch but is connected again.
+                return "retrying";
             default:
                 return "error " + code;
         }

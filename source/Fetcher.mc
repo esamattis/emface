@@ -42,11 +42,20 @@ class Fetcher {
             onNothingScheduled(now);
         } else if (!hadLocation && _location != null) {
             schedule();
+        } else if (hasReconnected() && registered instanceof Time.Moment
+                && registered.value() - now > FetchSchedule.RECONNECTED_INTERVAL) {
+            // Scheduled when the phone was still away.
+            schedule();
         }
     }
 
     (:demo)
     function update() as Void {
+    }
+
+    // The latest fetch failed because the phone was away, but now it is connected.
+    private function hasReconnected() as Boolean {
+        return temperature.wasPhoneAway() && System.getDeviceSettings().phoneConnected;
     }
 
     private function updateLocation() as Void {
@@ -132,7 +141,8 @@ class Fetcher {
         var next = pricesDue;
         Storage.setValue("pricesDue", pricesDue);
         if (_location != null) {
-            var temperatureDue = FetchSchedule.nextTemperature(earliest, temperature.lastAttempt, pricesDue);
+            var temperatureDue = FetchSchedule.nextTemperature(earliest, temperature.lastAttempt, pricesDue,
+                hasReconnected() ? FetchSchedule.RECONNECTED_INTERVAL : FetchSchedule.TEMPERATURE_INTERVAL);
             Storage.setValue("temperatureDue", temperatureDue);
             if (temperatureDue < next) {
                 next = temperatureDue;

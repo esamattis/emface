@@ -76,15 +76,24 @@ function testTemperatureSchedule(logger as Test.Logger) as Boolean {
     var now = MIDNIGHT;
     var later = now + 36000;
     // At most every 15 minutes.
-    Test.assertEqual(FetchSchedule.nextTemperature(now, 0, later), now);
-    Test.assertEqual(FetchSchedule.nextTemperature(now, now, later), now + 900);
-    Test.assertEqual(FetchSchedule.nextTemperature(now, now - 600, later), now + 300);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, 0, later, FetchSchedule.TEMPERATURE_INTERVAL),
+        now);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now, later, FetchSchedule.TEMPERATURE_INTERVAL),
+        now + 900);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now - 600, later, FetchSchedule.TEMPERATURE_INTERVAL),
+        now + 300);
+    // Sooner when the phone has connected again.
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now, later, FetchSchedule.RECONNECTED_INTERVAL), now + 300);
     // Together with the prices if they are due less than 5 minutes later.
-    Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 1000), now + 1000);
-    Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 1200), now + 900);
-    Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 300), now + 900);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 1000, FetchSchedule.TEMPERATURE_INTERVAL),
+        now + 1000);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 1200, FetchSchedule.TEMPERATURE_INTERVAL),
+        now + 900);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, now, now + 300, FetchSchedule.TEMPERATURE_INTERVAL),
+        now + 900);
     // Also when the previous fetch was so recently that the next one has to wait.
-    Test.assertEqual(FetchSchedule.nextTemperature(now + 240, 0, now + 360), now + 360);
+    Test.assertEqual(FetchSchedule.nextTemperature(now + 240, 0, now + 360, FetchSchedule.TEMPERATURE_INTERVAL),
+        now + 360);
     return true;
 }
 
@@ -253,11 +262,29 @@ function testFetchProblem(logger as Test.Logger) as Boolean {
     // Fetched by an older version.
     Test.assert(FetchStatus.problem(null, true, true, 600) == null);
     Test.assertEqual(FetchStatus.problem(200, false, false, 600) as String, "no phone");
-    Test.assertEqual(FetchStatus.problem(-104, true, true, 600) as String, "no phone");
+    Test.assertEqual(FetchStatus.problem(-104, true, true, 600) as String, "retrying");
+    Test.assertEqual(FetchStatus.problem(-104, true, false, 600) as String, "no phone");
     Test.assertEqual(FetchStatus.problem(200, true, true, 600) as String, "no data");
     Test.assertEqual(FetchStatus.problem(-300, true, true, 600) as String, "error -300");
     Test.assertEqual(FetchStatus.problem(FetchStatus.NO_REPLY, true, true, 600) as String, "no reply");
     Test.assertEqual(FetchStatus.problem(200, false, true, 1801) as String, "no fetch");
+    return true;
+}
+
+(:test)
+function testPhoneAway(logger as Test.Logger) as Boolean {
+    Storage.clearValues();
+    var fetcher = new Fetcher();
+    var now = Time.now().value();
+    Test.assert(!fetcher.temperature.wasPhoneAway());
+    fetcher.store({ "time" => now, "code" => -104, "temperature" => null });
+    fetcher = new Fetcher();
+    Test.assert(fetcher.temperature.wasPhoneAway());
+    Test.assertEqual(fetcher.temperature.problem(true) as String, "retrying");
+    Test.assertEqual(fetcher.temperature.problem(false) as String, "no phone");
+    fetcher.store({ "time" => now, "code" => -300, "temperature" => null });
+    Test.assert(!fetcher.temperature.wasPhoneAway());
+    Storage.clearValues();
     return true;
 }
 
@@ -296,7 +323,8 @@ function testOverdue(logger as Test.Logger) as Boolean {
 function testClockSetBack(logger as Test.Logger) as Boolean {
     var now = MIDNIGHT;
     var future = now + 86400;
-    Test.assertEqual(FetchSchedule.nextTemperature(now, future, now + 36000), now);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, future, now + 36000, FetchSchedule.TEMPERATURE_INTERVAL),
+        now);
     Test.assertEqual(FetchSchedule.nextPrices(now, HELSINKI, 0, 3, future), now);
 
     Test.assertEqual(FetchSchedule.earliest(now, null), now);
@@ -354,7 +382,8 @@ function testLateResult(logger as Test.Logger) as Boolean {
     Test.assertEqual(fetcher.temperature.get() as Float, 3.5);
     Test.assertEqual(fetcher.temperature.source() as String, "fmi");
     // A new fetch is due at once.
-    Test.assertEqual(FetchSchedule.nextTemperature(now, fetcher.temperature.lastAttempt, now + 36000), now);
+    Test.assertEqual(FetchSchedule.nextTemperature(now, fetcher.temperature.lastAttempt, now + 36000,
+        FetchSchedule.TEMPERATURE_INTERVAL), now);
     // Prices were not asked for, so that is not a failure.
     Test.assertEqual(fetcher.prices.lastAttempt, 0);
     Test.assertEqual(fetcher.prices.failures, 0);

@@ -356,6 +356,7 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <p id="problems">When the station’s dot is yellow or red because updates do not work, the reason is next to it:</p>
 <ul>
 <li><strong>no phone</strong>: the watch is not connected to the phone</li>
+<li><strong>retrying</strong>: the phone was away during the last update but is connected again, so a new try comes within minutes</li>
 <li><strong>no fetch</strong>: the watch has not tried to update for over 30 minutes</li>
 <li><strong>no reply</strong>: the update started but never finished</li>
 <li><strong>no data</strong>: the update worked, but there was no recent reading</li>

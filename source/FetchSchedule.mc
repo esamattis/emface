@@ -4,6 +4,8 @@ import Toybox.Lang;
 module FetchSchedule {
     const DAY = 86400;
     const TEMPERATURE_INTERVAL = 15 * 60;
+    // When the phone was away during the latest fetch but is connected again. The shortest that the system allows.
+    const RECONNECTED_INTERVAL = 5 * 60;
     // Tomorrow's prices are published at around 14:00.
     const FETCH_TIME = 14 * 3600 + 15 * 60;
     // Minutes to wait after each failed attempt. The last one repeats until a fetch succeeds.
@@ -78,10 +80,11 @@ module FetchSchedule {
         return next > now ? next : now;
     }
 
-    // At most every 15 minutes, also after failures. earliest is when the next fetch is possible.
-    function nextTemperature(earliest as Number, lastAttempt as Number, pricesDue as Number) as Number {
+    // interval is one of the intervals above, also after failures. earliest is when the next fetch is possible.
+    function nextTemperature(earliest as Number, lastAttempt as Number, pricesDue as Number,
+            interval as Number) as Number {
         // An attempt in the future was made before the clock was set back.
-        var next = lastAttempt > earliest ? earliest : lastAttempt + TEMPERATURE_INTERVAL;
+        var next = lastAttempt > earliest ? earliest : lastAttempt + interval;
         // Wait for the prices if they are due soon. Fetches must be at least 5 minutes apart, so
         // the prices would be late otherwise.
         if (next < earliest) {

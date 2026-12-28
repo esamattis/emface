@@ -47,8 +47,8 @@ Run the commands in the root of the repo.
    ```
 
 6. **Install the face.** Follow the `deploy` skill. The build compiles the watch token into the face.
-7. **Optional: show your car.** Send its lock and battery to `/car` with `car_token`. The front page of
-   your Worker has examples, also for Home Assistant.
+7. **Optional: show your car.** Send its lock and battery to `/car` with `car_token`. See
+   "Car API" in `README.md`, which has an example for Home Assistant too.
 
 ## Keep private
 

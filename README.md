@@ -1,25 +1,104 @@
 # emface
 
-Garmin vívoactive 5 watch face in Monkey C, with a ring of electricity prices for the next 12 hours
-the temperature and gust of the nearest weather station, and the forecast for the day.
-[How to read it](https://emface.esamatti.fi/). The data comes from
-[porssisahko.net](https://porssisahko.net/api), FMI, [Digitraffic](https://www.digitraffic.fi/) and [Open-Meteo](https://open-meteo.com/) through the Cloudflare Worker in `worker/`.
+Garmin vívoactive 5 watch face in Monkey C, with a ring of electricity prices for the next 12 hours,
+the temperature and gust of the nearest weather station, the forecast for today and tomorrow, and optionally the lock
+and battery of your car. [What it looks like and how to read it](https://emface.esamatti.fi/).
+
+The face is meant to be compiled by yourself, with your own Worker on Cloudflare. It is not in the Garmin store.
+
+## Develop and deploy
+
+These guides are also skills for coding agents:
+
+1. [Set up the development environment](.agents/skills/setup-dev-env/SKILL.md)
+2. [Deploy the Worker to Cloudflare](.agents/skills/deploy-worker/SKILL.md)
+3. [Install the face on the watch](.agents/skills/deploy/SKILL.md)
+
+[AGENTS.md](AGENTS.md) has the simulator, the tests and the design of the code.
+
+## How it works
+
+The watch makes web requests through Garmin Connect on the phone, and only from a background process with 64 kB
+of memory. The Cloudflare Worker in `worker/` shrinks the data for it and returns everything in one response, to save
+battery.
+
+- **Prices** are fetched daily at 14:15. If tomorrow's prices are not ready, the watch tries again after 5 minutes,
+  and gradually less often, down to once an hour.
+- **Weather, forecast and car** are fetched together, at most every 15 minutes. Garmin allows background fetches at
+  most every 5 minutes.
+- **A missed fetch** is scheduled again after 5 minutes.
+
+The Worker looks for the weather in up to eight of the nearest FMI and Digitraffic stations within 100 km. It returns the
+closest reading from the past 40 minutes, or if there is none, the closest from the past hour.
+
+The watch rounds the location to about 1 km before sending it. The Worker does not store or log it. FMI and
+Digitraffic do not receive it, and Open-Meteo gets it rounded to about 10 km.
+
+## Access
+
+Everything except the front page of the Worker needs a bearer token. The watch and the car have separate tokens, and the
+Worker stores only their SHA-256 checksums. The token of the watch and the address of the Worker are compiled into the
+face, so do not publish your builds.
+
+## Car API
+
+One request updates both the lock and the battery of the car. Send it from your own system, such as Home Assistant.
+It works with any car, and is optional.
 
 ```bash
-scripts/build.sh     # build bin/emface.prg
-scripts/simulate.sh  # run it in the simulator, save bin/simulator.png
-scripts/build.sh --test && scripts/simulate.sh --test  # run the unit tests
-scripts/deploy.sh    # copy it to the USB-connected watch, then unplug the watch
+curl https://emface.your-subdomain.workers.dev/car \
+    -H "Authorization: Bearer $(scripts/token.sh car)" \
+    --json '{"battery": 72, "locked": true}'
 ```
 
-Needs `connect-iq-sdk-manager` with SDK 9.3.1 and the `vivoactive5` device files, plus Java,
-`mtp-tools`, Xvfb, `xdotool` and ImageMagick.
+| Field     | Value                               |
+| --------- | ----------------------------------- |
+| `battery` | Percent, a number from 0 to 100     |
+| `locked`  | `true` or `false`                   |
 
-The face is meant to be compiled by yourself, with your own Worker on Cloudflare. The API of the Worker is private,
-and the address and token are compiled into the face, so do not publish the builds.
-[How to deploy the Worker](.agents/skills/deploy-worker/SKILL.md).
+Both are required. The response is 204 when saved, 400 if the data is not valid and 401 if the token is wrong.
 
-The Worker can also show [the lock and battery of your car](https://emface.esamatti.fi/#car), which is optional.
+Only the latest update is kept, and it is deleted after two hours. Send it when something changes, and also at least once
+an hour. Without updates the watch hides the lock and the battery. The watch fetches about every 15 minutes, so the lock
+may have changed after that.
 
-The signing key is created on first build in `~/.config/emface/developer_key.der`. Back it up:
-app updates must be signed with the same key.
+### Home Assistant
+
+Change the address and the names of the sensor and the lock. In `secrets.yaml`, set `emface_car_authorization` to
+`Bearer`, a space and the token from `scripts/token.sh car`.
+
+```yaml
+rest_command:
+  emface_car:
+    url: https://emface.your-subdomain.workers.dev/car
+    method: post
+    headers:
+      authorization: !secret emface_car_authorization
+    content_type: application/json
+    payload: >-
+      {{ {"battery": states("sensor.car_battery") | float,
+          "locked": is_state("lock.car", "locked")} | to_json }}
+
+automation:
+  - alias: Send the car to emface
+    triggers:
+      - trigger: state
+        entity_id: [sensor.car_battery, lock.car]
+        to:
+      - trigger: time_pattern
+        minutes: /15
+    conditions:
+      - "{{ is_number(states('sensor.car_battery')) }}"
+      - "{{ states('lock.car') not in ['unavailable', 'unknown'] }}"
+    actions:
+      - action: rest_command.emface_car
+```
+
+## Data sources
+
+- Prices: [porssisahko.net](https://porssisahko.net/api)
+- Weather: [Finnish Meteorological Institute](https://en.ilmatieteenlaitos.fi/open-data) and
+  [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/)
+- Forecast: [Open-Meteo](https://open-meteo.com/)
+
+All weather data is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and rounded or summarized for the watch.

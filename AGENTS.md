@@ -22,6 +22,14 @@ colors and the behavior, such as when data is fetched or hidden.
 3. Update the text in `worker/src/page.ts`.
 4. Look at the page at phone and desktop widths, and deploy the Worker.
 
+## Where to document
+
+- **Front page**: how to read the face, privacy, and links. No technical details.
+- **`README.md`**: technical details for users, such as how the fetching works and the car API. Update it when they change.
+  Its examples use a `workers.dev` address. The front page links to its "Car API" heading, so keep the name.
+- **Skills in `.agents/skills`**: the source of truth for how to set up, develop and deploy the face and the Worker. Link to
+  them instead of repeating the steps elsewhere. The front page links to `deploy-worker` on GitHub, so keep its path.
+
 ## Simulator
 
 After every change that can affect how the face looks, build it and run it in the simulator:
@@ -188,9 +196,7 @@ the nearest one under an hour old. 40 minutes is also when the watch shows the o
 The location of the user must not end up in logs, so invocation logs
 are off.
 
-The face is open source and meant to be compiled and hosted by its users. The `deploy-worker` skill tells how to set up an own
-Worker, and **the front page links to it on GitHub**, so keep its path and update it when the setup changes. The examples on the page
-use a `workers.dev` address.
+The face is open source and meant to be compiled and hosted by its users.
 
 In `worker/`, run `pnpm test` after changes. Deploy with
 `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- pnpm run deploy`. Watches in use depend on the

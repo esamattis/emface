@@ -104,9 +104,6 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 12px 10px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
 thead th { border: 0; color: var(--muted); font-weight: 500; }
 tbody th { font-weight: 600; white-space: nowrap; }
-pre { overflow-x: auto; margin: 16px 0; padding: 16px; border-radius: 6px; background: var(--panel); font-size: 0.8125rem; line-height: 1.5; }
-code { font-family: ui-monospace, monospace; }
-#car h3:not(:first-child) { margin-top: 24px; }
 footer { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
 @media (min-width: 800px) {
     body { padding: 32px 40px 80px; }
@@ -221,36 +218,9 @@ const priceLabels = [1, 10, 20, 30, 40]
     .join("");
 
 const REPOSITORY = "https://github.com/esamattis/emface";
+const README = `${REPOSITORY}#readme`;
+const CAR_API = `${REPOSITORY}#car-api`;
 const DEPLOY_GUIDE = `${REPOSITORY}/blob/main/.agents/skills/deploy-worker/SKILL.md`;
-
-const CURL_EXAMPLE = `curl https://emface.your-subdomain.workers.dev/car \\
-    -H "Authorization: Bearer $CAR_TOKEN" \\
-    --json '{"battery": 72, "locked": true}'`;
-
-const HOME_ASSISTANT_EXAMPLE = `rest_command:
-  emface_car:
-    url: https://emface.your-subdomain.workers.dev/car
-    method: post
-    headers:
-      authorization: !secret emface_car_authorization
-    content_type: application/json
-    payload: >-
-      {{ {"battery": states("sensor.car_battery") | float,
-          "locked": is_state("lock.car", "locked")} | to_json }}
-
-automation:
-  - alias: Send the car to emface
-    triggers:
-      - trigger: state
-        entity_id: [sensor.car_battery, lock.car]
-        to:
-      - trigger: time_pattern
-        minutes: /15
-    conditions:
-      - "{{ is_number(states('sensor.car_battery')) }}"
-      - "{{ states('lock.car') not in ['unavailable', 'unknown'] }}"
-    actions:
-      - action: rest_command.emface_car`;
 
 const TITLE = "emface – Garmin watch face for Finland";
 const DESCRIPTION =
@@ -297,11 +267,11 @@ ${numberedFaceSvg()}
 <ol class="parts">
 <li><strong>Price ring.</strong> Next 12 hours in 15-minute segments, placed like an analog clock. The <a href="#prices">color</a> goes from green for cheap to red for expensive.</li>
 <li><strong>White arrow.</strong> Current 15 minutes. Future prices go clockwise from here.</li>
-<li><strong>Car lock.</strong> ${LOCKED} Gray when locked, ${UNLOCKED} bright red and open when not. Only shown if you <a href="#car">send the state of your car</a>.</li>
+<li><strong>Car lock.</strong> ${LOCKED} Gray when locked, ${UNLOCKED} bright red and open when not. Only shown if you <a href="${CAR_API}">send the state of your car</a>.</li>
 <li><strong>Current price.</strong> Rounded to a whole number in c/kWh (one decimal if negative), with a <a href="#status">status dot</a>.</li>
 <li><strong>Date.</strong></li>
 <li><strong>Bell.</strong> Shown when an alarm is set. Garmin does not tell watch faces the alarm time.</li>
-<li><strong>Car battery.</strong> Works like the line of the watch battery. Only shown if you <a href="#car">send it</a>.</li>
+<li><strong>Car battery.</strong> Works like the line of the watch battery. Only shown if you <a href="${CAR_API}">send it</a>.</li>
 <li><strong>Watch battery.</strong> The line under the time gets shorter from both ends as the battery drains. Green is 50% or more, yellow 20–50%, orange 10–20% and red under 10%.</li>
 <li><strong>Weather source.</strong> ${CLOUD} Finnish Meteorological Institute (FMI), ${ROAD} Fintraffic / Digitraffic road weather.</li>
 <li><strong>Weather station.</strong> Nearest station to <a href="#location">your location</a>. Long names are cut.</li>
@@ -369,57 +339,25 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <div class="details">
 <div>
 <h3>Updates</h3>
-<p>The watch fetches data through Garmin Connect on your phone. Prices update daily at 14:15, and retry until tomorrow’s prices are ready (after 5 minutes at first, later once an hour). Weather and the forecast update together, at most every 15 minutes. If the watch skips an update, the face schedules it again after 5 minutes. If the forecast cannot be fetched, the last one stays until its day is over. The car comes with every update.</p>
+<p>The watch fetches data through Garmin Connect on your phone. Prices update daily at 14:15, or within about an hour of tomorrow’s prices being ready if they are late. Weather, the forecast and the car update about every 15 minutes. If the forecast cannot be fetched, the last one stays until its day is over.</p>
 <p>In always-on mode, only the dimmed time is shown.</p>
 </div>
 <div id="location">
 <h3>Location</h3>
-<p>Watch faces cannot turn on GPS, so emface uses the last GPS fix or Garmin’s weather location. Coordinates are rounded to about 1 km before leaving the watch.</p>
-<p>This service checks up to eight of the nearest FMI and Fintraffic stations within 100 km. It returns the closest reading from the past 40 minutes, or if there is none, the closest from the past hour. If there is no station in that range, the face says “No station within 100 km” in place of the weather, and the forecast still works. Your location is not stored, and FMI and Fintraffic do not receive it.</p>
-<p>For the forecast, Open-Meteo gets the location rounded to about 10 km.</p>
+<p>Watch faces cannot turn on GPS, so emface uses the last GPS fix or Garmin’s weather location, rounded to about 1 km. It is not stored, and FMI and Fintraffic do not receive it. For the forecast, Open-Meteo gets it rounded to about 10 km.</p>
+<p>If there is no weather station within 100 km, the face says “No station within 100 km” in place of the weather. The forecast still works.</p>
 </div>
 </div>
 </section>
 
 <section id="install">
 <h2>Get your own</h2>
-<div class="details">
-<div>
-<h3>Watch face</h3>
-<p>emface is open source and is not in the Garmin store. You <a href="${REPOSITORY}">compile it from the source code</a> and copy it to the watch over USB. The address of your own service and its token are compiled into the face, so do not share your build.</p>
-</div>
-<div>
-<h3>Data service</h3>
-<p>The watch gets its data from a small Cloudflare Worker, which you host on your own account. The one at this address is private and only serves the author’s watch.</p>
-<p><a href="${DEPLOY_GUIDE}">How to deploy the Worker to Cloudflare</a>. The guide is also a skill for coding agents, so you can ask one to do it.</p>
-</div>
-</div>
-</section>
-
-<section id="car">
-<h2>Car API</h2>
-<div class="details">
-<div>
-<p>One request updates both the lock and the battery of the car. Send it from your own system, such as Home Assistant. It works with any car. Replace the address with that of <a href="#install">your own Worker</a>.</p>
-<pre tabindex="0"><code>${CURL_EXAMPLE}</code></pre>
-<table>
-<tbody>
-<tr><th scope="row">battery</th><td>Percent, a number from 0 to 100</td></tr>
-<tr><th scope="row">locked</th><td><code>true</code> or <code>false</code></td></tr>
-</tbody>
-</table>
-<p>Both are required. The response is 204 when saved, 400 if the data is not valid and 401 if the token is wrong.</p>
-<p>Only the latest update is kept, and it is deleted after two hours. Send it when something changes, and also at least once an hour. Without updates the watch hides the lock and the battery.</p>
-<p>The watch gets updates about every 15 minutes, so the lock may have changed after that.</p>
-<h3>Access</h3>
-<p>Everything except the front page of the Worker needs a token. The watch and the car have separate tokens, and the Worker stores only their checksums.</p>
-</div>
-<div>
-<h3>Home Assistant</h3>
-<p>Change the names of the sensor and the lock. In <code>secrets.yaml</code>, set <code>emface_car_authorization</code> to <code>Bearer</code>, a space and the token.</p>
-<pre tabindex="0"><code>${HOME_ASSISTANT_EXAMPLE}</code></pre>
-</div>
-</div>
+<p>emface is open source and is not in the Garmin store. You compile it yourself, copy it to the watch over USB, and host the small service that fetches its data on your own Cloudflare account. The one at this address is private and only serves the author’s watch.</p>
+<ul>
+<li><a href="${README}">Source code and technical details</a></li>
+<li><a href="${DEPLOY_GUIDE}">How to deploy the service to Cloudflare</a></li>
+<li><a href="${CAR_API}">How to show the lock and battery of your car</a></li>
+</ul>
 </section>
 
 <footer>

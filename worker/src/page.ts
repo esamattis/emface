@@ -1,12 +1,12 @@
 import { faceSvg, forecastSvg, numberedFaceSvg } from "./face.ts";
 
 // Same as in source/PriceRing.mc.
-const PRICE_BANDS = [
-    { color: "#00C950", label: "under 5" },
-    { color: "#9AE600", label: "5–10" },
-    { color: "#FDC700", label: "10–20" },
-    { color: "#FF6900", label: "20–35" },
-    { color: "#FB2C36", label: "35 or more" },
+const PRICE_STOPS = [
+    { price: 1, color: "#00C950" },
+    { price: 7.5, color: "#9AE600" },
+    { price: 15, color: "#FDC700" },
+    { price: 27.5, color: "#FF6900" },
+    { price: 40, color: "#FB2C36" },
 ];
 // The yellow at a third of the brightness.
 const PAST_PRICE_COLOR = "#544200";
@@ -82,8 +82,12 @@ svg .number { dominant-baseline: central; text-anchor: middle; font-size: 21px; 
     line-height: 26px;
     text-align: center;
 }
-.bands { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
-.bands li {
+.scale { margin: 16px 8px; }
+.scale .bar { height: 20px; border-radius: 3px; }
+.scale .labels { position: relative; height: 24px; margin-top: 4px; font-size: 0.875rem; }
+.scale .labels span { position: absolute; transform: translateX(-50%); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+.legend li {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -194,9 +198,17 @@ const symbols = SYMBOLS.map(
         `<li><svg class="symbol" viewBox="-22 -22 44 44" aria-hidden="true">${shapes}</svg><span><strong>${name}</strong><br>${when}</span></li>`,
 ).join("");
 
-const bands = PRICE_BANDS.map(
-    ({ color, label }) => `<li>${swatch(color)}${label}</li>`,
-).join("");
+// Place on the price scale, which goes from 1 to 40 cents.
+const pricePosition = (price: number) =>
+    `${(((price - 1) / 39) * 100).toFixed(1)}%`;
+const priceGradient = PRICE_STOPS.map(
+    ({ price, color }) => `${color} ${pricePosition(price)}`,
+).join(", ");
+const priceLabels = [1, 10, 20, 30, 40]
+    .map(
+        (price) => `<span style="left:${pricePosition(price)}">${price}</span>`,
+    )
+    .join("");
 
 const TITLE = "emface – Garmin watch face for Finland";
 const DESCRIPTION =
@@ -240,7 +252,7 @@ ${faceSvg()}
 ${numberedFaceSvg()}
 </figure>
 <ol class="parts">
-<li><strong>Price ring.</strong> Next 12 hours in 15-minute segments, placed like an analog clock.</li>
+<li><strong>Price ring.</strong> Next 12 hours in 15-minute segments, placed like an analog clock. The <a href="#prices">color</a> goes from green for cheap to red for expensive.</li>
 <li><strong>White arrow.</strong> Current 15 minutes. Future prices go clockwise from here.</li>
 <li><strong>Current price.</strong> Rounded to a whole number in c/kWh (one decimal if negative), with a <a href="#status">status dot</a>.</li>
 <li><strong>Date.</strong></li>
@@ -274,10 +286,14 @@ ${forecastSvg()}
 <section>
 <h2>Colors</h2>
 <div class="details">
-<div>
+<div id="prices">
 <h3>Prices</h3>
-<p>Cents per kWh, including VAT.</p>
-<ul class="bands">${bands}<li>${swatch(PAST_PRICE_COLOR)}dimmed: past price</li><li>${swatch(NO_PRICE_COLOR)}not known</li></ul>
+<p>Cents per kWh, including VAT. The color changes gradually with the price: fully green at 1 cent or less and fully red at 40 or more.</p>
+<div class="scale">
+<div class="bar" style="background:linear-gradient(to right, ${priceGradient})"></div>
+<div class="labels">${priceLabels}</div>
+</div>
+<ul class="legend"><li>${swatch(PAST_PRICE_COLOR)}dimmed: past price</li><li>${swatch(NO_PRICE_COLOR)}not known</li></ul>
 <p>Next-day prices are published around 14:00. When a future segment is not known yet, it shows the price from 12 hours earlier, dimmed.</p>
 </div>
 <div id="status">

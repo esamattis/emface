@@ -11,6 +11,15 @@ class PriceRing {
     private const WIDTH = 12;
     private const GAP_DEGREES = 1.2;
     static const NO_PRICE = 0x333333;
+    // Prices in c/kWh with VAT and their colors. The ends are used for all prices beyond them.
+    // The prices are floats, so that whole prices are not divided as integers.
+    private static const STOPS = [
+        [1.0, 0x00C950], // green
+        [7.5, 0x9AE600], // lime
+        [15.0, 0xFDC700], // yellow
+        [27.5, 0xFF6900], // orange
+        [40.0, 0xFB2C36] // red
+    ] as Array<Array<Numeric> >;
 
     private var _segments as Array<Array<Graphics.Point2D> > = [];
     // Arrowheads inside the ring that point at the segments.
@@ -42,20 +51,32 @@ class PriceRing {
         return [center + radius * Math.sin(angle), center - radius * Math.cos(angle)];
     }
 
-    // Same bands as PRICE_BANDS in emdash (price-bar-chart.tsx), in c/kWh with VAT.
+    // The colors between the stops are blended.
     static function color(price as Numeric?) as Number {
         if (price == null) {
             return NO_PRICE;
-        } else if (price < 5) {
-            return 0x00C950; // green-500
-        } else if (price < 10) {
-            return 0x9AE600; // lime-400
-        } else if (price < 20) {
-            return 0xFDC700; // yellow-400
-        } else if (price < 35) {
-            return 0xFF6900; // orange-500
         }
-        return 0xFB2C36; // red-500
+        var previous = STOPS[0];
+        for (var i = 0; i < STOPS.size(); i++) {
+            var next = STOPS[i];
+            if (price <= next[0]) {
+                return i == 0 ? next[1] as Number
+                    : blend(previous[1] as Number, next[1] as Number, (price - previous[0]) / (next[0] - previous[0]));
+            }
+            previous = next;
+        }
+        return previous[1] as Number;
+    }
+
+    // From the first color at 0 to the second at 1.
+    private static function blend(from as Number, to as Number, amount as Numeric) as Number {
+        var result = 0;
+        for (var shift = 16; shift >= 0; shift -= 8) {
+            var start = from >> shift & 0xFF;
+            var end = to >> shift & 0xFF;
+            result |= (start + (end - start) * amount + 0.5).toNumber() << shift;
+        }
+        return result;
     }
 
     static function segmentColor(future as Numeric?, past as Numeric?) as Number {

@@ -34,26 +34,22 @@ function assertColor(color: string | undefined, label: string) {
 
 test("explains the same price colors as the watch uses", () => {
     const ring = source("PriceRing.mc");
-    const limits = [...ring.matchAll(/price < (\d+)/g)].map(
-        ([, limit]) => limit,
+    const stops = [...ring.matchAll(/\[(\d+\.\d), 0x(\w{6})\]/g)].map(
+        ([, price, hex]) => ({ price: Number(price), color: hex ?? "" }),
     );
-    const colors = [...ring.matchAll(/return 0x(\w{6});/g)].map(
-        ([, hex]) => hex,
-    );
-    const labels = limits.map((limit, index) =>
-        index === 0 ? `under ${limit}` : `${limits[index - 1]}–${limit}`,
-    );
-    labels.push(`${limits.at(-1)} or more`);
+    const gradient = stops
+        .map(
+            ({ price, color }) =>
+                `#${color} ${(((price - 1) / 39) * 100).toFixed(1)}%`,
+        )
+        .join(", ");
 
-    assert.equal(colors.length, 5);
-    assert.equal(labels.length, colors.length);
-    for (const [index, label] of labels.entries()) {
-        assertColor(colors[index], label);
-    }
+    assert.equal(stops.length, 5);
+    assert.ok(html.includes(`linear-gradient(to right, ${gradient})`));
 
     assertColor(/NO_PRICE = 0x(\w{6})/.exec(ring)?.[1], "not known");
-    // The example of a past price is the third color, dimmed like in the watch.
-    const dimmed = (colors[2]?.match(/../g) ?? [])
+    // The example of a past price is the third stop, dimmed like in the watch.
+    const dimmed = (stops[2]?.color.match(/../g) ?? [])
         .map((part) => Math.floor(Number.parseInt(part, 16) / 3))
         .map((part) => part.toString(16).padStart(2, "0").toUpperCase());
     assertColor(dimmed.join(""), "dimmed: past price");

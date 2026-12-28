@@ -44,8 +44,8 @@ After that it can take 5 minutes before the next run is allowed to fetch.
 
 Pass the same option to both scripts for the other builds:
 
-- `--demo`: made-up prices that show every color and a made-up temperature, saved to `bin/simulator-demo.png`. Real prices
-  are often all in one band, so show this too when the ring changes.
+- `--demo`: made-up prices that show the whole gradient and a made-up temperature, saved to `bin/simulator-demo.png`. Real prices
+  often all have about the same color, so show this too when the ring changes.
 - `--test`: the unit tests in `source/Tests.mc`. Run them after changing any logic. They clear the
   cached data of the simulator.
 
@@ -68,9 +68,12 @@ own name in `bin/` first.
 
 The ring shows the next 12 hours in 15 minute segments, placed like on an analog clock. Segments
 without a future price show the price 12 hours earlier, dimmed. A white arrow points at the current
-segment. The colors
-are the same as `PRICE_BANDS` in emdash (`price-bar-chart.tsx`). The current price is above the date in
+segment. The current price is above the date in
 the color of its segment, rounded to a whole number. Negative prices keep a decimal.
+
+The color is a gradient: green at 1 c/kWh or less, lime at 7.5, yellow at 15, orange at 27.5 and red at 40 or more
+(`PriceRing.STOPS`, and the same in `PRICE_STOPS` in `worker/src/page.ts`). The stops are in the middle of the price
+bands of emdash, which has fixed colors, so the two do not match exactly.
 
 ## Temperature
 

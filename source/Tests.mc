@@ -57,14 +57,16 @@ function testRing(logger as Test.Logger) as Boolean {
     Test.assertEqual(PriceRing.position(slot + 15 * 4, HELSINKI), 12);
     Test.assertEqual(PriceRing.position(slot + 18 * 4 + 1, HELSINKI), 25);
     Test.assertEqual(PriceRing.color(-1.0), 0x00C950);
-    Test.assertEqual(PriceRing.color(4.99), 0x00C950);
-    Test.assertEqual(PriceRing.color(5.0), 0x9AE600);
-    Test.assertEqual(PriceRing.color(10.0), 0xFDC700);
-    Test.assertEqual(PriceRing.color(20.0), 0xFF6900);
-    Test.assertEqual(PriceRing.color(35.0), 0xFB2C36);
+    Test.assertEqual(PriceRing.color(1), 0x00C950);
+    Test.assertEqual(PriceRing.color(4.25), 0x4DD828);
+    Test.assertEqual(PriceRing.color(7.5), 0x9AE600);
+    Test.assertEqual(PriceRing.color(15), 0xFDC700);
+    Test.assertEqual(PriceRing.color(27.5), 0xFF6900);
+    Test.assertEqual(PriceRing.color(40), 0xFB2C36);
+    Test.assertEqual(PriceRing.color(99.0), 0xFB2C36);
     // Future prices win, and past ones are dimmed.
-    Test.assertEqual(PriceRing.segmentColor(12.0, 40.0), 0xFDC700);
-    Test.assertEqual(PriceRing.segmentColor(null, 12.0), 0x544200);
+    Test.assertEqual(PriceRing.segmentColor(15.0, 40.0), 0xFDC700);
+    Test.assertEqual(PriceRing.segmentColor(null, 15.0), 0x544200);
     Test.assertEqual(PriceRing.segmentColor(null, null), 0x333333);
     return true;
 }

@@ -25,12 +25,12 @@ class PriceStore {
         use(Storage.getValue("prices"));
     }
 
-    // Goes through all color bands. The last three hours are not known, so
+    // Goes through all colors of the ring. The last three hours are not known, so
     // the past ones are shown there.
     (:demo)
     private function load() as Void {
         var demo = [12.4, 16.0, 19.9, 20.0, 28.0, 34.9, 35.0, 60.0, 42.0, 30.0,
-            22.0, 16.0, 11.0, 9.0, 6.0, 3.0, 2.0, 4.9, 5.0, 8.0];
+            22.0, 16.0, 11.0, 9.0, 6.0, 3.0, 1.0, 4.9, 5.0, 8.0];
         var prices = new [48];
         for (var i = 0; i < prices.size(); i++) {
             prices[i] = demo[(i + 8) % demo.size()];

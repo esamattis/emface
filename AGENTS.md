@@ -26,11 +26,16 @@ After every change that can affect how the face looks, build it and run it in th
 scripts/build.sh && scripts/simulate.sh
 ```
 
-`simulate.sh` needs no display. It starts the simulator under Xvfb, loads `bin/emface.prg`, saves
+`simulate.sh` needs no display. It starts the simulator under Xvfb, loads `bin/emface-simulator.prg`, saves
 `bin/simulator.png` and shuts everything down. It takes the screenshot 3 seconds after the face
 has loaded. To wait longer, for example for a price fetch, use `SIM_WAIT=6 scripts/simulate.sh`.
 `SIM_HOLD=290` first holds a finger at that height of the screen, which opens the forecast.
 The log with the `System.println` output is in `bin/simulator.log`.
+
+`build.sh` also builds `bin/emface.prg` for the watch. The simulator build differs from it only by its
+location, which is Helsinki (`Location.current()`). The simulator itself is in Kansas and can't be
+moved for a watch face. `scripts/simulate.sh --abroad` runs the watch build there, which shows the face
+without a nearby station. The builds may share their cached data, so run `--test` before switching between them.
 
 Pass the same option to both scripts for the other builds:
 
@@ -74,9 +79,8 @@ mixed up with a failed fetch. The text is trusted for two hours if the fetches f
 
 `Location` picks the location that is sent to the Worker, rounded to about a kilometer. A watch
 face can't turn the GPS on, so it is the last GPS fix if that is under an hour old, and otherwise
-the location of Garmin's weather data. The simulator is in Kansas, so it shows that there is no station. To
-test with a real one, return a fixed location from `Location.current()` in a scratch copy that has
-a different app id in its manifest.
+the location of Garmin's weather data. The simulator build
+is always in Helsinki.
 
 ## Forecast
 

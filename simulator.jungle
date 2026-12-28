@@ -1,0 +1,4 @@
+# The normal face, but in Helsinki. The simulator is in Kansas and can't be moved for a watch face.
+# Built with the watch build by scripts/build.sh.
+project.manifest = manifest.xml
+base.excludeAnnotations = demo;watchLocation

@@ -9,6 +9,12 @@ module Location {
 
     // "60.90,26.92", or null if not known. Two decimals is about a kilometer: enough for finding
     // the nearest weather station without telling the exact location.
+    (:simulatorLocation)
+    function current() as String? {
+        return "60.17,24.94"; // Helsinki
+    }
+
+    (:watchLocation)
     function current() as String? {
         var info = Position.getInfo();
         var gps = format(info.position);

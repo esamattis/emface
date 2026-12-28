@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds bin/emface.prg. Creates the signing key outside the repo on first use.
+# Builds bin/emface.prg for the watch, and bin/emface-simulator.prg, which is the same but in
+# Helsinki. Creates the signing key outside the repo on first use.
 #   --demo  builds bin/emface-demo.prg with made-up prices that show every color
 #   --test  builds bin/emface-test.prg with the unit tests
 set -euo pipefail
@@ -18,9 +19,19 @@ if [ ! -f "$KEY" ]; then
     echo "Created signing key $KEY"
 fi
 SDK_BIN="$(connect-iq-sdk-manager sdk current-path --bin)"
-# The compiler keeps intermediate files next to its output, so parallel builds need own directories.
-mkdir -p "$WORK"
-# A failed build must not leave an old app to be run or deployed.
-rm -f "$OUT"
-"$SDK_BIN/monkeyc" -f "$JUNGLE" -d vivoactive5 -o "$WORK/emface.prg" -y "$KEY" -w -l 2 "${EXTRA[@]}"
-cp "$WORK/emface.prg" "$OUT"
+build() {
+    local jungle=$1 out=$2 work=$3
+    # The compiler keeps intermediate files next to its output, so parallel builds need own directories.
+    mkdir -p "$work"
+    # A failed build must not leave an old app to be run or deployed.
+    rm -f "$out"
+    "$SDK_BIN/monkeyc" -f "$jungle" -d vivoactive5 -o "$work/emface.prg" -y "$KEY" -w -l 2 "${EXTRA[@]}" || return
+    cp "$work/emface.prg" "$out"
+}
+SIMULATOR=
+if [ $# -eq 0 ]; then
+    build simulator.jungle bin/emface-simulator.prg bin/build/simulator &
+    SIMULATOR=$!
+fi
+build "$JUNGLE" "$OUT" "$WORK"
+[ -z "$SIMULATOR" ] || wait "$SIMULATOR"

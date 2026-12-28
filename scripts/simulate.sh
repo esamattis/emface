@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
 # Runs a build from scripts/build.sh in the simulator on a virtual display.
-#   (none)  runs bin/emface.prg, saves bin/simulator.png
+#   (none)  runs bin/emface-simulator.prg, which is in Helsinki, saves bin/simulator.png
+#   --abroad  runs the watch build bin/emface.prg, which is in Kansas in the simulator, saves
+#           bin/simulator-abroad.png
 #   --demo  runs bin/emface-demo.prg, saves bin/simulator-demo.png
 #   --test  runs the unit tests in bin/emface-test.prg, fails if any of them fails
 # SIM_HOLD=290 holds a finger at that height of the 390x390 screen before the screenshot.
 # Only one can run at a time, because the simulator uses a fixed port.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PRG=bin/emface.prg PNG=bin/simulator.png LOG=bin/simulator.log ARGS=()
+PRG=bin/emface-simulator.prg PNG=bin/simulator.png LOG=bin/simulator.log ARGS=()
 case "${1:-}" in
     --demo) PRG=bin/emface-demo.prg PNG=bin/simulator-demo.png LOG=bin/simulator-demo.log ;;
     --test) PRG=bin/emface-test.prg PNG= LOG=bin/simulator-test.log ARGS=(-t) ;;
+    --abroad) PRG=bin/emface.prg PNG=bin/simulator-abroad.png LOG=bin/simulator-abroad.log ;;
     '') ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
 esac

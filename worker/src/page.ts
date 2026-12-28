@@ -231,7 +231,8 @@ const TITLE = "emface – Garmin watch face for Finland";
 const DESCRIPTION =
     "Garmin vívoactive 5 watch face for Finland. Shows the next 12 hours of electricity spot prices, weather from the nearest of about 180 FMI and 530 Digitraffic stations, and the forecast.";
 
-const PAGE = `<!doctype html>
+/** @param origin The address of the Worker. Link previews need absolute URLs. */
+const page = (origin: string) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -241,8 +242,8 @@ const PAGE = `<!doctype html>
 <meta property="og:title" content="${TITLE}">
 <meta property="og:description" content="${DESCRIPTION}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://emface.esamatti.fi/">
-<meta property="og:image" content="https://emface.esamatti.fi/face.png">
+<meta property="og:url" content="${origin}/">
+<meta property="og:image" content="${origin}/face.png">
 <style>${STYLE}</style>
 </head>
 <body>
@@ -374,8 +375,8 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 </html>
 `;
 
-export function frontPage(): Response {
-    return new Response(PAGE, {
+export function frontPage(origin: string): Response {
+    return new Response(page(origin), {
         headers: {
             "content-type": "text/html; charset=utf-8",
             "cache-control": "public, max-age=300",

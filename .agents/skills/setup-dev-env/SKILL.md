@@ -42,7 +42,8 @@ connect-iq-sdk-manager device download --device vivoactive5 --include-fonts
 machine, restore the user's backup first: updates must be signed with the same key. The key
 must be PKCS#8 DER. Never commit it.
 
-Restore `watch_token` and `car_token` to the same directory too. `build.sh` creates a new watch token if
+Restore `watch_token`, `car_token` and `worker_url` to the same directory too. `build.sh` needs the address of
+the Worker in `worker_url`. If there is no Worker yet, follow the `deploy-worker` skill first. `build.sh` creates a new watch token if
 it is missing, and the Worker rejects it until `scripts/upload-token-checksums.sh` is run.
 
 ## 4. USB access

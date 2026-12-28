@@ -32,13 +32,14 @@ async function orNull<T>(promise: Promise<T>): Promise<T | null> {
 }
 
 async function getTemperature(
+    origin: string,
     location: Location,
     now: Date,
     waitUntil: WaitUntil,
 ) {
     const stations = nearestStations(
         location,
-        await getStations(now, waitUntil),
+        await getStations(origin, now, waitUntil),
     );
     return {
         temperature: await getNearestTemperature(stations, now),
@@ -49,7 +50,7 @@ async function getTemperature(
 
 /** Everything the watch needs in one request, because each one uses battery. */
 async function watchData(
-    params: URLSearchParams,
+    { origin, searchParams: params }: URL,
     kv: CarStorage,
     waitUntil: WaitUntil,
 ): Promise<Response> {
@@ -64,7 +65,9 @@ async function watchData(
 
     const now = new Date();
     const [nearest, forecast, prices, car] = await Promise.all([
-        location ? orNull(getTemperature(location, now, waitUntil)) : null,
+        location
+            ? orNull(getTemperature(origin, location, now, waitUntil))
+            : null,
         location ? orNull(getForecast(location, now)) : null,
         params.get("prices") === "1" ? orNull(getPrices(now)) : null,
         orNull(getCar(kv)),
@@ -125,12 +128,12 @@ async function handle(
     }
 
     if (url.pathname === "/") {
-        return frontPage();
+        return frontPage(url.origin);
     }
 
     if (url.pathname === "/watch") {
         return (await isAuthorized(request, env.WATCH_TOKEN_SHA256))
-            ? watchData(url.searchParams, env.CAR, waitUntil)
+            ? watchData(url, env.CAR, waitUntil)
             : unauthorized();
     }
 

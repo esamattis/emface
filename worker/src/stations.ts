@@ -2,10 +2,11 @@ import { z } from "zod/mini";
 import { FALLBACK_STATIONS } from "./fallback-stations.generated.ts";
 import { fetchStationList, type StationInfo } from "./station-list.ts";
 
-// Only a key for the cache. Nothing is served from this address. Change the
+// Only a key for the cache, on the domain of the Worker as Cloudflare
+// recommends. Nothing is served from this address. Change the
 // version when the stations are parsed differently, or the old list stays in
 // use until the next refresh.
-const CACHE_KEY = "https://emface.esamatti.fi/cache/stations-v2";
+const CACHE_PATH = "/cache/stations-v2";
 const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
 // Much longer than the refresh interval, so that an old list stays in use
 // while the refreshes fail.
@@ -25,9 +26,9 @@ const cachedSchema = z.object({
     ),
 });
 
-async function readCache() {
+async function readCache(cacheKey: string) {
     try {
-        const response = await caches.default.match(CACHE_KEY);
+        const response = await caches.default.match(cacheKey);
         return response && cachedSchema.parse(await response.json());
     } catch (error) {
         console.error("Reading the cached stations failed", error);
@@ -35,11 +36,11 @@ async function readCache() {
     }
 }
 
-async function refreshCache(now: Date): Promise<void> {
+async function refreshCache(cacheKey: string, now: Date): Promise<void> {
     try {
         const stations = await fetchStationList();
         await caches.default.put(
-            CACHE_KEY,
+            cacheKey,
             Response.json(
                 { fetchedAt: now.getTime(), stations },
                 { headers: { "cache-control": `max-age=${KEEP_SECONDS}` } },
@@ -54,15 +55,19 @@ async function refreshCache(now: Date): Promise<void> {
  * The cached station list, or the bundled fallback list if nothing is cached.
  * Never waits for a download: a missing or old list is refreshed in the
  * background for later requests.
+ *
+ * @param origin The address of the Worker, such as https://emface.example
  */
 export async function getStations(
+    origin: string,
     now: Date,
     waitUntil: (promise: Promise<unknown>) => void,
 ): Promise<StationInfo[]> {
-    const cached = await readCache();
+    const cacheKey = `${origin}${CACHE_PATH}`;
+    const cached = await readCache(cacheKey);
 
     if (!cached || now.getTime() - cached.fetchedAt > REFRESH_AFTER_MS) {
-        waitUntil(refreshCache(now));
+        waitUntil(refreshCache(cacheKey, now));
     }
 
     if (!cached) {

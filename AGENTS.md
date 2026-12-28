@@ -35,7 +35,7 @@ scripts/build.sh && scripts/simulate.sh
 - Deploy with `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- pnpm run deploy`.
 - A deploy takes a while to go live. Before checking the live Worker, wait until the `x-emface-version` header (version ID and upload time, in every Worker response but not in static files) has the `Current Version ID` printed by the deploy:
   ```bash
-  timeout 60 sh -c 'until curl -s -o /dev/null -D - https://emface.esamatti.fi/ | grep -i "^x-emface-version: $0"; do sleep 2; done' <version-id>
+  timeout 60 sh -c 'until curl -s -o /dev/null -D - "$1/" | grep -i "^x-emface-version: $0"; do sleep 2; done' <version-id> "$(scripts/worker-url.sh)"
   ```
 - Refresh `worker/src/fallback-stations.generated.ts` occasionally with `pnpm run update-fallback-stations`.
 - After changing a token (`~/.config/emface/watch_token` or `car_token`), upload checksums with `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- scripts/upload-token-checksums.sh`.
@@ -57,8 +57,9 @@ Where to document:
 
 ## Constraints and gotchas
 
+- **No hard-coded address**: Everyone installs the Worker to their own domain. Its address is only in `~/.config/emface/worker_url` (read it with `scripts/worker-url.sh`), and the Worker uses the origin of the request.
 - **Secrets & privacy**:
-  - Never commit or publish tokens or compiled builds (`build.sh` embeds the watch token via `bin/generated/Token.mc`).
+  - Never commit or publish tokens or compiled builds (`build.sh` embeds the watch token and the Worker address via `bin/generated/Token.mc`).
   - Never commit personal car details or Home Assistant entities.
   - Keep Worker invocation logs off so user location is never logged.
 - **Backwards compatibility**: Watches in use depend on the `/watch` response format—keep it compatible. In particular, never add new values to the forecast `weather` field (old watches draw unknown values as sleet); add new forecast icons via `symbol` instead.

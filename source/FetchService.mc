@@ -10,7 +10,8 @@ import Toybox.Time;
 // The original APIs are too large for it, so worker/ relays the data. Everything that is due
 // is fetched with one request.
 //
-// The Worker lets in only requests with the token that scripts/build.sh compiles into the face.
+// The Worker lets in only requests with the token. scripts/build.sh compiles the token and the address
+// of the Worker into the face.
 //
 // Exits with {"time" => when the fetch started, "code" => response code}, and "temperature", "forecast"
 // and "prices" if they were asked for. "noStation" comes with the temperature and is true if there is no
@@ -45,7 +46,7 @@ class FetchService extends System.ServiceDelegate {
             return;
         }
         Communications.makeWebRequest(
-            "https://emface.esamatti.fi/watch",
+            Worker.URL + "/watch",
             params,
             {
                 :method => Communications.HTTP_REQUEST_METHOD_GET,

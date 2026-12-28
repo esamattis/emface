@@ -4,7 +4,7 @@
     "main": "./src/index.ts",
     "assets": { "directory": "./public" },
     "compatibility_date": "2026-12-20",
-    "routes": [{ "pattern": "emface.esamatti.fi", "custom_domain": true }],
+    // A custom domain is not here, but added by scripts/deploy-worker.sh.
     "workers_dev": true,
     // The latest state of the car. Created by the first deploy.
     "kv_namespaces": [{ "binding": "CAR" }],

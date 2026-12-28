@@ -2,7 +2,8 @@
 
 Garmin vívoactive 5 watch face in Monkey C, with a ring of electricity prices for the next 12 hours,
 the temperature and gust of the nearest weather station, the forecast for today and tomorrow, and optionally the lock
-and battery of your car. [What it looks like and how to read it](https://emface.esamatti.fi/).
+and battery of your car. [What it looks like and how to read it](https://emface.esamatti.fi/)
+(the page of the author's Worker, yours will have the same).
 
 The face is meant to be compiled by yourself, with your own Worker on Cloudflare. It is not in the Garmin store.
 

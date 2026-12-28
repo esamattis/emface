@@ -4,12 +4,18 @@ import { test } from "node:test";
 import { frontPage } from "../src/page.ts";
 
 test("serves the front page as HTML", async () => {
-    const response = frontPage();
+    const response = frontPage("https://emface.example");
     const html = await response.text();
 
     assert.match(response.headers.get("content-type") ?? "", /^text\/html/);
     assert.ok(existsSync(`${import.meta.dirname}/../public/face.png`));
     assert.match(html, /href="\/face\.png"/);
+    // Link previews use the address where the Worker is installed.
+    assert.match(html, /"og:url" content="https:\/\/emface\.example\/"/);
+    assert.match(
+        html,
+        /"og:image" content="https:\/\/emface\.example\/face\.png"/,
+    );
     // Every number on the face has an explanation.
     const [, list = ""] = /<ol class="parts">(.*?)<\/ol>/s.exec(html) ?? [];
     assert.equal(
@@ -22,7 +28,7 @@ test("serves the front page as HTML", async () => {
 const source = (name: string) =>
     readFileSync(`${import.meta.dirname}/../../source/${name}`, "utf8");
 
-const html = await frontPage().text();
+const html = await frontPage("https://emface.example").text();
 
 function assertColor(color: string | undefined, label: string) {
     assert.ok(color, `No color for ${label}`);

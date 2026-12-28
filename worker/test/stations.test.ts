@@ -40,9 +40,13 @@ function mockUpstream(fmi: () => Response) {
 /** Also waits for the refresh in the background. */
 async function get(now: Date) {
     const background: Promise<unknown>[] = [];
-    const stations = await getStations(now, (promise) => {
-        background.push(promise);
-    });
+    const stations = await getStations(
+        "https://emface.example",
+        now,
+        (promise) => {
+            background.push(promise);
+        },
+    );
     await Promise.all(background);
     return stations;
 }

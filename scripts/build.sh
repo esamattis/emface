@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds bin/emface.prg for the watch, and bin/emface-simulator.prg, which is the same but in
-# Helsinki. Creates the signing key and the API token outside the repo on first use. The token is compiled
-# into the builds, so do not publish them.
+# Helsinki. Creates the signing key and the API token outside the repo on first use. The token and the
+# address of the Worker (see scripts/worker-url.sh) are compiled into the builds, so do not publish them.
 #   --demo  builds bin/emface-demo.prg with made-up prices that show every color
 #   --test  builds bin/emface-test.prg with the unit tests
 set -euo pipefail
@@ -21,6 +21,7 @@ if [ ! -f "$KEY" ]; then
 fi
 # Moved into place, because another build may be reading it.
 TOKEN=$(scripts/token.sh watch)
+WORKER_URL=$(scripts/worker-url.sh)
 mkdir -p bin/generated
 generated=$(mktemp bin/token.XXXXXX)
 cat >"$generated" <<MC
@@ -28,6 +29,10 @@ cat >"$generated" <<MC
 (:background)
 module Token {
     const WATCH = "$TOKEN";
+}
+(:background)
+module Worker {
+    const URL = "$WORKER_URL";
 }
 MC
 mv "$generated" bin/generated/Token.mc

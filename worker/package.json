@@ -8,7 +8,7 @@
     },
     "scripts": {
         "dev": "wrangler dev",
-        "deploy": "wrangler deploy",
+        "deploy": "../scripts/deploy-worker.sh",
         "update-fallback-stations": "node scripts/update-fallback-stations.ts && oxfmt --write src",
         "oxfmt": "oxfmt --write .",
         "oxfmt-check": "oxfmt --check .",

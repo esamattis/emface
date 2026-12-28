@@ -1,15 +1,9 @@
-import { STATIONS } from "./stations.generated.ts";
+import type { StationInfo } from "./station-list.ts";
 import {
     getTemperatures,
     type Observation,
     type Station,
 } from "./temperatures.ts";
-
-export interface StationInfo extends Station {
-    name: string;
-    lat: number;
-    lon: number;
-}
 
 export interface Location {
     lat: number;
@@ -49,11 +43,15 @@ export function parseLocation(value: string): Location | undefined {
     return { lat, lon };
 }
 
-export function nearestStations(location: Location): StationInfo[] {
-    return STATIONS.map((station) => ({
-        station,
-        distance: distanceKm(location, station),
-    }))
+export function nearestStations(
+    location: Location,
+    all: StationInfo[],
+): StationInfo[] {
+    return all
+        .map((station) => ({
+            station,
+            distance: distanceKm(location, station),
+        }))
         .filter(({ distance }) => distance <= MAX_DISTANCE_KM)
         .sort((a, b) => a.distance - b.distance)
         .slice(0, CANDIDATES)
@@ -84,8 +82,9 @@ export function pickRecent(
 
 export async function getNearestTemperature(
     location: Location,
+    all: StationInfo[],
     now: Date,
 ): Promise<NearestTemperature | null> {
-    const stations = nearestStations(location);
+    const stations = nearestStations(location, all);
     return pickRecent(stations, await getTemperatures(stations, now), now);
 }

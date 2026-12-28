@@ -121,8 +121,13 @@ https://emface.esamatti.fi:
   The location is for the temperature and the forecast. Data that was not asked for or that failed is null.
   Prices start 12 hours ago.
 
-The station list is bundled in `src/stations.generated.ts`. Refresh it with
-`pnpm run update-stations`. The location of the user must not end up in logs, so invocation logs
+The Worker downloads the station list from FMI and Digitraffic and keeps it in Cloudflare's cache
+(`src/stations.ts`). A list over a day old is refreshed in the background after the response, and
+stays in use if that fails. `src/fallback-stations.generated.ts` is **only a fallback** for when
+nothing is cached, such as after the cache has been evicted. Update it now and then with
+`pnpm run update-fallback-stations`.
+
+The location of the user must not end up in logs, so invocation logs
 are off.
 
 In `worker/`, run `pnpm test` after changes. Deploy with

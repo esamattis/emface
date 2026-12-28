@@ -9,7 +9,7 @@
     "scripts": {
         "dev": "wrangler dev",
         "deploy": "wrangler deploy",
-        "update-stations": "node scripts/update-stations.ts && oxfmt --write src",
+        "update-fallback-stations": "node scripts/update-fallback-stations.ts && oxfmt --write src",
         "oxfmt": "oxfmt --write .",
         "oxfmt-check": "oxfmt --check .",
         "lint": "oxlint",

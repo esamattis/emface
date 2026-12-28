@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { afterEach, type Mock, mock, test } from "node:test";
+import { afterEach, beforeEach, type Mock, mock, test } from "node:test";
 import worker from "../src/index.ts";
+import { FakeCache, installCache } from "./fake-cache.ts";
 
 const now = new Date("2026-12-27T11:25:00Z");
 const fmi = readFileSync(`${import.meta.dirname}/fixtures/fmi.xml`, "utf8");
@@ -45,7 +46,14 @@ const get = (path: string, init?: RequestInit<IncomingRequestCfProperties>) =>
             `https://emface.example${path}`,
             init,
         ),
+        {},
+        { waitUntil: () => {} },
     );
+
+beforeEach(() => {
+    mock.method(console, "warn", () => {});
+    installCache(new FakeCache());
+});
 
 afterEach(() => {
     mock.timers.reset();

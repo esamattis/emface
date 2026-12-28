@@ -47,6 +47,7 @@ a { color: #7cc4ff; }
 .name { margin: 0; font-size: 1.125rem; font-weight: 700; }
 .hero { display: grid; gap: 24px; margin-top: 24px; }
 .intro { max-width: 34em; margin: 0 0 20px; color: var(--muted); font-size: 1.125rem; }
+.intro strong { color: var(--text); }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .small, .caption { color: var(--muted); font-size: 0.875rem; }
 .caption { margin: 12px 0 0; text-align: center; }
@@ -226,7 +227,7 @@ ${faceSvg()}
 <figcaption class="caption">Made-up data showing all price colors.</figcaption>
 </figure>
 <div class="about">
-<p class="intro">Shows the next 12 hours of electricity spot prices as a ring, temperature and wind gusts from the nearest weather station, and the forecast for today and tomorrow.</p>
+<p class="intro">Shows the next 12 hours of electricity spot prices as a ring, temperature and wind gusts from the nearest <strong>FMI</strong> or <strong>Digitraffic</strong> weather station, and the forecast for today and tomorrow.</p>
 <p class="small">Personal project, not made by Garmin.</p>
 </div>
 </div>

@@ -4,7 +4,7 @@
 const CENTER = 195;
 
 /** The arrow moves a step every 15 minutes. It is always 13 in the screenshot. */
-const SCREENSHOT_MINUTE = 33;
+const SCREENSHOT_MINUTE = 40;
 
 function currentArrow() {
     const slot = 4 + Math.floor(SCREENSHOT_MINUTE / 15);
@@ -40,8 +40,8 @@ const CALLOUTS: Callout[] = [
     { side: "right", x: 334, y: 241, labelY: 218 },
     { side: "left", x: 102, y: 279, labelY: 292 },
     { side: "right", x: 291, y: 279, labelY: 274 },
-    { side: "left", x: 120, y: 317, labelY: 336 },
-    { side: "right", x: 278, y: 317, labelY: 330 },
+    { side: "left", x: 124, y: 317, labelY: 336 },
+    { side: "right", x: 275, y: 317, labelY: 330 },
 ];
 
 function callouts(): string {

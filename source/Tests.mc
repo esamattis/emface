@@ -175,18 +175,18 @@ function testWhole(logger as Test.Logger) as Boolean {
 
 (:test)
 function testDistance(logger as Test.Logger) as Boolean {
-    Test.assertEqual(EmfaceView.distanceText(0), "<1km");
-    Test.assertEqual(EmfaceView.distanceText(0.999), "<1km");
-    Test.assertEqual(EmfaceView.distanceText(1), "1km");
-    Test.assertEqual(EmfaceView.distanceText(3.5d), "4km");
-    Test.assertEqual(EmfaceView.distanceText(99.6), "100km");
+    Test.assertEqual(EmfaceView.distanceText(0), "<1 km");
+    Test.assertEqual(EmfaceView.distanceText(0.999), "<1 km");
+    Test.assertEqual(EmfaceView.distanceText(1), "1 km");
+    Test.assertEqual(EmfaceView.distanceText(3.5d), "4 km");
+    Test.assertEqual(EmfaceView.distanceText(99.6), "100 km");
     // Remembered after a restart, and missing if an older version of the Worker or the face saved the temperature.
     Storage.clearValues();
     var fetcher = new Fetcher();
     var now = Time.now().value();
     var reading = { "temperature" => 3.5, "time" => now, "station" => "Utti", "distance" => 2.345 };
     fetcher.store({ "time" => now, "code" => 200, "temperature" => reading });
-    Test.assertEqual(EmfaceView.distanceText(new Fetcher().temperature.distance() as Numeric), "2km");
+    Test.assertEqual(EmfaceView.distanceText(new Fetcher().temperature.distance() as Numeric), "2 km");
     reading.remove("distance");
     fetcher.store({ "time" => now, "code" => 200, "temperature" => reading });
     Test.assert(new Fetcher().temperature.distance() == null);

@@ -21,6 +21,7 @@ class EmfaceView extends WatchUi.WatchFace {
     private var _lowPower as Boolean = false;
     private var _fetcher as Fetcher;
     private var _ring as PriceRing?;
+    private var _smallFont as FontType = Graphics.FONT_XTINY;
     // When the forecast was opened. Null shows the current weather.
     private var _forecastOpened as Number?;
 
@@ -31,6 +32,7 @@ class EmfaceView extends WatchUi.WatchFace {
 
     function onLayout(dc as Dc) as Void {
         _ring = new PriceRing(dc);
+        _smallFont = WatchUi.loadResource(Rez.Fonts.Small) as FontType;
     }
 
     // Called every second while the watch is active, once a minute in low power mode.
@@ -162,7 +164,8 @@ class EmfaceView extends WatchUi.WatchFace {
     private function drawPrice(dc as Dc, x as Number, y as Number) as Void {
         var price = _fetcher.prices.current();
         var text = price != null ? priceText(price) + " c/kWh" : "";
-        drawWithStatus(dc, x, y - 119, text, PriceRing.color(price), _fetcher.prices.status());
+        drawWithStatus(dc, x, y - 119, text, PriceRing.color(price), Graphics.FONT_XTINY,
+            _fetcher.prices.status());
     }
 
     // Rounded to the nearest integer, but negative prices keep a decimal.
@@ -172,16 +175,16 @@ class EmfaceView extends WatchUi.WatchFace {
 
     // Text with a dot that tells the state of the data, centered together.
     private function drawWithStatus(dc as Dc, x as Number, y as Number, text as String, color as Number,
-            status as FetchStatus.Status) as Void {
+            font as FontType, status as FetchStatus.Status) as Void {
         var radius = 5;
         var gap = text.length() > 0 ? 9 : 0;
-        var width = 2 * radius + gap + dc.getTextWidthInPixels(text, Graphics.FONT_XTINY);
+        var width = 2 * radius + gap + dc.getTextWidthInPixels(text, font);
         var start = x - width / 2;
 
         dc.setColor(FetchStatus.color(status), Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(start + radius, y + 1, radius);
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(start + 2 * radius + gap, y, Graphics.FONT_XTINY, text,
+        dc.drawText(start + 2 * radius + gap, y, font, text,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
@@ -219,7 +222,7 @@ class EmfaceView extends WatchUi.WatchFace {
             return;
         }
         var temperature = store.get();
-        var ageText = temperature != null ? store.age() + "min" : "";
+        var ageText = temperature != null ? store.age() + " min" : "";
         var problem = store.problem(System.getDeviceSettings().phoneConnected);
         var distance = store.distance();
         if (problem != null) {
@@ -227,7 +230,7 @@ class EmfaceView extends WatchUi.WatchFace {
         } else if (temperature != null && distance != null) {
             ageText += ", " + distanceText(distance);
         }
-        drawWithStatus(dc, x, y + 120, ageText, Graphics.COLOR_LT_GRAY, store.status());
+        drawWithStatus(dc, x, y + 120, ageText, Graphics.COLOR_LT_GRAY, _smallFont, store.status());
         if (temperature == null) {
             return;
         }
@@ -237,7 +240,7 @@ class EmfaceView extends WatchUi.WatchFace {
 
     // Whole kilometers.
     static function distanceText(distance as Numeric) as String {
-        return distance < 1 ? "<1km" : whole(distance) + "km";
+        return distance < 1 ? "<1 km" : whole(distance) + " km";
     }
 
     // Without a status dot, because nothing is wrong. The distance is MAX_DISTANCE_KM of the Worker.

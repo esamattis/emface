@@ -1,0 +1,4 @@
+<fonts>
+    <!-- Made with scripts/make-small-font.py. -->
+    <font id="Small" filename="small.fnt" antialias="true" />
+</fonts>

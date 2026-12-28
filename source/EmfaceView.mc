@@ -14,6 +14,7 @@ class EmfaceView extends WatchUi.WatchFace {
     private const BATTERY_WIDTH = 200;
     private const BATTERY_HEIGHT = 4;
     static const BATTERY_MIN_WIDTH = 8;
+    static const BATTERY_MIN_DEGREES = 3;
     // How long the forecast is shown, in seconds.
     static const FORECAST_TIME = 60;
 
@@ -81,7 +82,7 @@ class EmfaceView extends WatchUi.WatchFace {
         return opened != null && now >= opened && now - opened < FORECAST_TIME;
     }
 
-    // The lock at the top and the battery above the time. Nothing if the car is not known.
+    // The lock at the top and the battery around the edge. Nothing if the car is not known.
     private function drawCar(dc as Dc, x as Number, y as Number) as Void {
         var isLocked = _fetcher.car.isLocked();
         if (isLocked != null) {
@@ -89,11 +90,38 @@ class EmfaceView extends WatchUi.WatchFace {
         }
         var battery = _fetcher.car.battery();
         if (battery != null) {
-            drawBattery(dc, x, y - 71, battery);
+            drawBatteryRing(dc, x, y, battery);
         }
     }
 
-    // A line that shrinks towards its center as the battery drains. Under the time for the watch.
+    // Clockwise from 12 o'clock at the edge of the screen, outside the price ring.
+    private function drawBatteryRing(dc as Dc, x as Number, y as Number, level as Float) as Void {
+        var radius = x - 1 - BATTERY_HEIGHT / 2;
+        var degrees = batteryDegrees(level);
+        dc.setPenWidth(BATTERY_HEIGHT);
+        dc.setColor(0x333333, Graphics.COLOR_TRANSPARENT);
+        dc.drawCircle(x, y, radius);
+        dc.setColor(batteryColor(level), Graphics.COLOR_TRANSPARENT);
+        if (degrees == 360) {
+            // An arc would start and end at the same angle.
+            dc.drawCircle(x, y, radius);
+        } else {
+            // The angles of arcs start at 3 o'clock and grow counterclockwise.
+            dc.drawArc(x, y, radius, Graphics.ARC_CLOCKWISE, 90, (450 - degrees) % 360);
+        }
+        dc.setPenWidth(1);
+    }
+
+    // A bit is left also when the battery is empty.
+    static function batteryDegrees(level as Float) as Number {
+        var degrees = Math.round(level * 3.6).toNumber();
+        if (degrees > 360) {
+            return 360;
+        }
+        return degrees < BATTERY_MIN_DEGREES ? BATTERY_MIN_DEGREES : degrees;
+    }
+
+    // The battery of the watch: a line under the time that shrinks towards its center as it drains.
     private function drawBattery(dc as Dc, x as Number, y as Number, level as Float) as Void {
         var width = batteryWidth(level, BATTERY_WIDTH);
         var radius = BATTERY_HEIGHT / 2;

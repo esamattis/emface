@@ -4,11 +4,13 @@ import Toybox.Math;
 import Toybox.System;
 import Toybox.Time;
 
-// Prices of the next 12 hours around the edge of the screen, placed like on an analog clock.
+// Prices of the next 12 hours inside the battery ring of the car, placed like on an analog clock.
 // Where a future price is not known, the price 12 hours earlier has the same place and is dimmed.
 class PriceRing {
     private const SEGMENTS = 48;
-    private const WIDTH = 12;
+    private const WIDTH = 8;
+    // From the edge of the screen. Leaves room for the battery ring of the car.
+    private const MARGIN = 7;
     private const GAP_DEGREES = 1.2;
     static const NO_PRICE = 0x333333;
     // Prices in c/kWh with VAT and their colors. The ends are used for all prices beyond them.
@@ -26,8 +28,9 @@ class PriceRing {
     private var _markers as Array<Array<Graphics.Point2D> > = [];
 
     function initialize(dc as Dc) {
-        var center = dc.getWidth() / 2.0;
-        var outer = center - 2;
+        // The middle of the pixel that is the center of the battery ring, so that the gap between them is even.
+        var center = dc.getWidth() / 2 + 0.5;
+        var outer = center - MARGIN;
         var inner = outer - WIDTH;
         var step = 360.0 / SEGMENTS;
         for (var i = 0; i < SEGMENTS; i++) {
@@ -39,8 +42,8 @@ class PriceRing {
                 point(center, inner, to), point(center, inner, from)
             ]);
             _markers.add([
-                point(center, inner - 3, middle), point(center, inner - 21, middle + 3.4),
-                point(center, inner - 16, middle), point(center, inner - 21, middle - 3.4)
+                point(center, inner - 2, middle), point(center, inner - 20, middle + 3.4),
+                point(center, inner - 15, middle), point(center, inner - 20, middle - 3.4)
             ]);
         }
     }

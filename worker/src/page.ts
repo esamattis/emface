@@ -272,11 +272,11 @@ ${numberedFaceSvg()}
 <ol class="parts">
 <li><strong>Price ring.</strong> Next 12 hours in 15-minute segments, placed like an analog clock. The <a href="#prices">color</a> goes from green for cheap to red for expensive.</li>
 <li><strong>White arrow.</strong> Current 15 minutes. Future prices go clockwise from here.</li>
+<li><strong>Car battery.</strong> The thin ring at the edge. A full battery goes all the way around, and it drains back towards 12 o’clock. Same colors as the watch battery. Only shown if you <a href="${CAR_API}">send it</a>.</li>
 <li><strong>Car lock.</strong> ${locked(LOCKED_COLOR)} Green when locked, ${unlocked(UNLOCKED_COLOR)} bright red and open when not. ${locked(STALE_LOCK_COLOR)} ${unlocked(STALE_LOCK_COLOR)} Dark gray when the state is over 35 minutes old, so it may have changed. Only shown if you <a href="${CAR_API}">send the state of your car</a>.</li>
 <li><strong>Current price.</strong> Rounded to a whole number in c/kWh (one decimal if negative), with a <a href="#status">status dot</a>.</li>
 <li><strong>Date.</strong></li>
 <li><strong>Bell.</strong> Shown when an alarm is set. Garmin does not tell watch faces the alarm time.</li>
-<li><strong>Car battery.</strong> Works like the line of the watch battery. Only shown if you <a href="${CAR_API}">send it</a>.</li>
 <li><strong>Watch battery.</strong> The line under the time gets shorter from both ends as the battery drains. Green is 50% or more, yellow 20–50%, orange 10–20% and red under 10%.</li>
 <li><strong>Weather source.</strong> ${CLOUD} Finnish Meteorological Institute (FMI), ${ROAD} Fintraffic / Digitraffic road weather.</li>
 <li><strong>Weather station.</strong> Nearest station to <a href="#location">your location</a>. Long names are cut.</li>

@@ -10,7 +10,7 @@ export TZ="Etc/GMT$(printf '%+d' $((-hours)))"
 mkdir -p worker/public
 # The 390x390 screen, without the picture of the watch around it.
 save() {
-    convert bin/simulator-demo.png -crop 390x390+98+263 +repage -strip "worker/public/$1.png"
+    convert bin/simulator-demo.png -crop 390x390+99+264 +repage -strip "worker/public/$1.png"
 }
 SIM_HOLD=290 scripts/simulate.sh --demo
 save forecast

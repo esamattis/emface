@@ -53,8 +53,8 @@ done
 [ "$size" -gt 900 ] || { echo "The app did not load, see $LOG" >&2; exit 1; }
 sleep "${SIM_WAIT:-3}"
 if [ -n "${SIM_HOLD:-}" ]; then
-    # The screen starts at 98,263 in the window.
-    xdotool mousemove $((98 + 195)) $((263 + SIM_HOLD)) mousedown 1
+    # The screen starts at 99,264 in the window.
+    xdotool mousemove $((99 + 195)) $((264 + SIM_HOLD)) mousedown 1
     sleep 1.5
     xdotool mouseup 1
     sleep 1

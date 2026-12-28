@@ -200,6 +200,9 @@ function testBattery(logger as Test.Logger) as Boolean {
     Test.assertEqual(EmfaceView.batteryWidth(49.9, 200), 100);
     Test.assertEqual(EmfaceView.batteryWidth(0.0, 200), 8);
     Test.assertEqual(EmfaceView.batteryWidth(50.5, 200), 102);
+    Test.assertEqual(EmfaceView.batteryDegrees(100.0), 360);
+    Test.assertEqual(EmfaceView.batteryDegrees(50.0), 180);
+    Test.assertEqual(EmfaceView.batteryDegrees(0.0), 3);
     Test.assertEqual(EmfaceView.batteryColor(50.0), 0x00C950);
     Test.assertEqual(EmfaceView.batteryColor(49.9), 0xFDC700);
     Test.assertEqual(EmfaceView.batteryColor(20.0), 0xFDC700);

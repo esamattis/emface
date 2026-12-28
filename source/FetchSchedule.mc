@@ -17,6 +17,32 @@ module FetchSchedule {
         return now - registered >= OVERDUE_SECONDS;
     }
 
+    // The longest wait for the next event. Slightly more than the schedule below ever needs.
+    const MAX_WAIT = 30 * 60;
+    const MAX_WAIT_WITHOUT_LOCATION = DAY + 3600;
+
+    // True if the event was registered before the clock was set back, so it would run much too late.
+    // Without a location only the prices are fetched, once a day.
+    function isTooFar(now as Number, registered as Number, hasLocation as Boolean) as Boolean {
+        return registered - now > (hasLocation ? MAX_WAIT : MAX_WAIT_WITHOUT_LOCATION);
+    }
+
+    // The later one of two attempts. Those in the future were made before the clock was set back
+    // and are ignored. Zero if there are none.
+    function latestAttempt(now as Number, a as Number, b as Number) as Number {
+        var latest = a <= now ? a : 0;
+        return b <= now && b > latest ? b : latest;
+    }
+
+    // When the system allows the next event: at least five minutes after the last one.
+    function earliest(now as Number, lastEvent as Number?) as Number {
+        // An event in the future is from before the clock was set back.
+        if (lastEvent == null || lastEvent > now || lastEvent + 300 <= now) {
+            return now;
+        }
+        return lastEvent + 300;
+    }
+
     // The latest 14:15 that is not in the future.
     function lastFetchTime(now as Number, offset as Number) as Number {
         var local = now + offset;
@@ -40,7 +66,8 @@ module FetchSchedule {
         if (isFresh(now, offset, pricesEnd)) {
             return lastFetchTime(now, offset) + DAY;
         }
-        if (failures <= 0) {
+        // An attempt in the future was made before the clock was set back.
+        if (failures <= 0 || lastAttempt > now) {
             return now;
         }
         var index = failures - 1;
@@ -53,7 +80,8 @@ module FetchSchedule {
 
     // At most every 15 minutes, also after failures. earliest is when the next fetch is possible.
     function nextTemperature(earliest as Number, lastAttempt as Number, pricesDue as Number) as Number {
-        var next = lastAttempt + TEMPERATURE_INTERVAL;
+        // An attempt in the future was made before the clock was set back.
+        var next = lastAttempt > earliest ? earliest : lastAttempt + TEMPERATURE_INTERVAL;
         // Wait for the prices if they are due soon. Fetches must be at least 5 minutes apart, so
         // the prices would be late otherwise.
         if (next < earliest) {

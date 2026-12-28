@@ -139,6 +139,8 @@ watch faces the time of the alarm. The `--demo` build always shows the bell.
   so `FetchService` includes the start time and what it asked for. Use those, not the current time.
 - If a registered event is 5 minutes late, `Fetcher.update` deletes it and schedules a new one. Otherwise
   a missed event would stop the fetches for good.
+- The clock of the watch may be set back, which leaves attempts and events in the future. `FetchSchedule`
+  ignores them, and an event that is too far ahead is scheduled again. **Errors must never stop the fetches.**
 
 `worker/` is the Cloudflare Worker that shrinks the data for the watch, at
 https://emface.esamatti.fi:

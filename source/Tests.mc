@@ -264,6 +264,32 @@ function testOverdue(logger as Test.Logger) as Boolean {
     return true;
 }
 
+// Times in the future are left when a wrong clock is set back. They must not stop the fetches.
+(:test)
+function testClockSetBack(logger as Test.Logger) as Boolean {
+    var now = MIDNIGHT;
+    var future = now + 86400;
+    Test.assertEqual(FetchSchedule.nextTemperature(now, future, now + 36000), now);
+    Test.assertEqual(FetchSchedule.nextPrices(now, HELSINKI, 0, 3, future), now);
+
+    Test.assertEqual(FetchSchedule.earliest(now, null), now);
+    Test.assertEqual(FetchSchedule.earliest(now, now - 100), now + 200);
+    Test.assertEqual(FetchSchedule.earliest(now, now - 300), now);
+    Test.assertEqual(FetchSchedule.earliest(now, future), now);
+
+    Test.assertEqual(FetchSchedule.latestAttempt(now, now - 100, now - 200), now - 100);
+    Test.assertEqual(FetchSchedule.latestAttempt(now, future, now - 200), now - 200);
+    Test.assertEqual(FetchSchedule.latestAttempt(now, now - 200, future), now - 200);
+    Test.assertEqual(FetchSchedule.latestAttempt(now, future, future), 0);
+
+    // The longest normal waits are 20 minutes, or a day when there is no location.
+    Test.assert(!FetchSchedule.isTooFar(now, now + 1200, true));
+    Test.assert(FetchSchedule.isTooFar(now, now + 3600, true));
+    Test.assert(!FetchSchedule.isTooFar(now, now + 86400, false));
+    Test.assert(FetchSchedule.isTooFar(now, now + 2 * 86400, false));
+    return true;
+}
+
 // The price day ends at midnight in Central Europe, and both change to and from summer time.
 (:test)
 function testDaylightSaving(logger as Test.Logger) as Boolean {

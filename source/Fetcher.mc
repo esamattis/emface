@@ -30,9 +30,10 @@ class Fetcher {
         var hadLocation = _location != null;
         updateLocation();
         var registered = Background.getTemporalEventRegisteredTime();
-        if (registered instanceof Time.Moment && FetchSchedule.isOverdue(now, registered.value())) {
-            // Nothing would be fetched again without this.
-            System.println("fetch overdue by " + (now - registered.value()) + " s");
+        if (registered instanceof Time.Moment && (FetchSchedule.isOverdue(now, registered.value())
+                || FetchSchedule.isTooFar(now, registered.value(), _location != null))) {
+            // Nothing would be fetched for a long time, or ever, without this.
+            System.println("rescheduling a fetch that is " + (now - registered.value()) + " s late");
             Background.deleteTemporalEvent();
             registered = null;
         }
@@ -57,9 +58,10 @@ class Fetcher {
 
     private function onNothingScheduled(now as Number) as Void {
         var event = Background.getLastTemporalEventTime();
-        var reported = prices.lastAttempt > temperature.lastAttempt ? prices.lastAttempt : temperature.lastAttempt;
+        var reported = FetchSchedule.latestAttempt(now, prices.lastAttempt, temperature.lastAttempt);
         // Events are at least five minutes apart, so a smaller difference is the same event.
-        if (event != null && event.value() > reported + 60) {
+        // One in the future is from before the clock was set back.
+        if (event != null && event.value() <= now && event.value() > reported + 60) {
             // The latest fetch has not reported back. Give it time to finish, then count it as
             // failed, as the background process may have been killed.
             if (now - event.value() < 120) {
@@ -117,12 +119,8 @@ class Fetcher {
 
     private function schedule() as Void {
         var now = Time.now().value();
-        // The system does not allow background events less than five minutes apart.
-        var earliest = now;
         var last = Background.getLastTemporalEventTime();
-        if (last != null && last.value() + 300 > now) {
-            earliest = last.value() + 300;
-        }
+        var earliest = FetchSchedule.earliest(now, last != null ? last.value() : null);
 
         var pricesDue = FetchSchedule.nextPrices(now, System.getClockTime().timeZoneOffset, prices.end(),
             prices.failures, prices.lastAttempt);

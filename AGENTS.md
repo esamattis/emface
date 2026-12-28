@@ -2,6 +2,11 @@
 
 Garmin vívoactive 5 watch face in Monkey C: 390x390 round AMOLED, 128 kB memory limit.
 
+## Commit after all changes
+
+**Always commit when a change is done and its checks pass**, without being asked. Do not leave
+finished work uncommitted. Put separate features in separate commits, and unfinished work in a branch.
+
 ## Keep the front page up to date
 
 **Whenever the watch face changes, update the front page of the Worker in the same change.** It

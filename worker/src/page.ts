@@ -202,7 +202,16 @@ ${forecastSvg()}
 <div>
 <p>Touch and hold the lower half of the face to switch between the current weather and the forecast. The current weather comes back after a minute.</p>
 <p>Each row has the weekday, the weather, and the lowest (blue) and highest temperature of the day in °C. The first row is today and the second is tomorrow.</p>
-<p>The icons are sun, sun behind a cloud, rain, snow, and both rain and snow. They cover the hours between 7:00 and 22:00, for today only those that are left.</p>
+<p>The icons cover the hours between 7:00 and 22:00, for today only those that are left:</p>
+<ul>
+<li><strong>Sun:</strong> mostly clear.</li>
+<li><strong>Sun behind a cloud:</strong> partly cloudy.</li>
+<li><strong>Cloud:</strong> overcast or foggy for more than half of the time.</li>
+<li><strong>Cloud with blue lines, white dots or both:</strong> rain, snow or both.</li>
+<li><strong>Cloud with a lightning bolt:</strong> thunder.</li>
+<li><strong>Cloud with a drop above a line of ice:</strong> freezing rain.</li>
+</ul>
+<p>One hour of rain or snow is enough for its icon. Thunder is shown instead of rain and snow, and freezing rain instead of everything else.</p>
 <p>The name is the nearest weather station, but the forecast is from Open-Meteo.</p>
 </div>
 </div>

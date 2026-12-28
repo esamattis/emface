@@ -110,6 +110,26 @@ function testForecastData(logger as Test.Logger) as Boolean {
     return true;
 }
 
+// The symbol is optional, and the icon of "weather" is used if its name is not known.
+(:test)
+function testForecastIcon(logger as Test.Logger) as Boolean {
+    var day = { "date" => "2026-12-27", "weather" => "rain", "min" => 1, "max" => 2 };
+    Test.assertEqual(ForecastStore.icon(day), "rain");
+    var symbols = ["overcast", "thunder", "freezing-rain"];
+    for (var i = 0; i < symbols.size(); i++) {
+        day["symbol"] = symbols[i];
+        Test.assert(ForecastStore.isValid([day]));
+        Test.assertEqual(ForecastStore.icon(day), symbols[i]);
+    }
+    var unknown = ["tornado", null, 3];
+    for (var i = 0; i < unknown.size(); i++) {
+        day["symbol"] = unknown[i];
+        Test.assert(ForecastStore.isValid([day]));
+        Test.assertEqual(ForecastStore.icon(day), "rain");
+    }
+    return true;
+}
+
 // The current weather comes back a minute after the forecast was opened.
 (:test)
 function testForecastOpen(logger as Test.Logger) as Boolean {

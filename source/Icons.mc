@@ -30,6 +30,11 @@ module Icons {
         dc.fillRectangle(x - 5, y + 1, 12, 7);
     }
 
+    // The names that the Worker sends as "symbol" and drawWeather knows.
+    function isSymbol(name as String) as Boolean {
+        return name.equals("overcast") || name.equals("thunder") || name.equals("freezing-rain");
+    }
+
     // The weather of the day in its own colors, about 32 pixels wide and high.
     function drawWeather(dc as Dc, x as Number, y as Number, weather as String) as Void {
         if (weather.equals("sun")) {
@@ -40,6 +45,8 @@ module Icons {
             dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
             dc.fillCircle(x - 2, y + 1, 10);
             drawWeatherCloud(dc, x - 2, y + 6);
+        } else if (weather.equals("overcast")) {
+            drawWeatherCloud(dc, x, y + 3);
         } else {
             drawWeatherCloud(dc, x, y - 4);
             if (weather.equals("rain")) {
@@ -50,6 +57,11 @@ module Icons {
                 drawFlake(dc, x - 8, y + 8);
                 drawFlake(dc, x, y + 13);
                 drawFlake(dc, x + 8, y + 8);
+            } else if (weather.equals("thunder")) {
+                drawBolt(dc, x, y + 7);
+            } else if (weather.equals("freezing-rain")) {
+                drawBigDrop(dc, x, y + 7);
+                drawIce(dc, x, y + 15);
             } else {
                 drawDrop(dc, x - 6, y + 9);
                 drawFlake(dc, x + 3, y + 13);
@@ -84,6 +96,28 @@ module Icons {
         dc.setPenWidth(3);
         dc.drawLine(x + 2, y - 4, x - 2, y + 5);
         dc.setPenWidth(1);
+    }
+
+    // With a gap around it, because it starts inside the cloud.
+    function drawBolt(dc as Dc, x as Number, y as Number) as Void {
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[x - 1, y - 11], [x + 9, y - 11], [x + 6, y - 4], [x + 11, y - 4], [x - 5, y + 12],
+            [x - 3, y + 4], [x - 9, y + 4]]);
+        dc.setColor(0xFFD230, Graphics.COLOR_TRANSPARENT);
+        dc.fillPolygon([[x + 1, y - 8], [x + 6, y - 8], [x + 3, y - 1], [x + 7, y - 1], [x - 3, y + 10],
+            [x - 1, y + 2], [x - 5, y + 2]]);
+    }
+
+    // A round drop, unlike the slanted lines of ordinary rain.
+    function drawBigDrop(dc as Dc, x as Number, y as Number) as Void {
+        dc.setColor(0x51A2FF, Graphics.COLOR_TRANSPARENT);
+        dc.fillCircle(x, y + 1, 3);
+        dc.fillPolygon([[x, y - 5], [x + 3, y], [x - 3, y]]);
+    }
+
+    function drawIce(dc as Dc, x as Number, y as Number) as Void {
+        dc.setColor(0xA2F4FD, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x - 13, y - 1, 27, 3, 1);
     }
 
     function drawFlake(dc as Dc, x as Number, y as Number) as Void {

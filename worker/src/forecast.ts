@@ -21,19 +21,53 @@ const forecastSchema = z.object({
     }),
 });
 
-/** Names of the icons on the watch. Sleet means both rain and snow. */
+/**
+ * Names of the icons on the watch. Sleet means both rain and snow. Old versions of the face draw
+ * any other name as sleet, so new icons go to Symbol.
+ */
 export type Weather = "sun" | "cloud" | "rain" | "snow" | "sleet";
+
+/** Icons that tell more than Weather. The watch uses Weather if it does not know the name. */
+export type Symbol = "overcast" | "thunder" | "freezing-rain";
 
 export interface ForecastDay {
     /** Local date, such as 2026-12-27. */
     date: string;
     weather: Weather;
+    /** Left out when there is nothing to add to weather. */
+    symbol?: Symbol;
     min: number;
     max: number;
 }
 
-/** Picks the icon for WMO weather codes, one for every hour. */
-export function summarize(codes: number[]): Weather {
+const FREEZING_RAIN = [56, 57, 66, 67];
+// Overcast, and the two kinds of fog, which hides the sun as well.
+const GRAY = [3, 45, 48];
+
+/**
+ * Picks the icon for WMO weather codes, one for every hour. An hour of freezing rain or thunder is
+ * enough, because they are warnings. Freezing rain comes first: the ice stays after the rain.
+ */
+export function summarize(codes: number[]): {
+    weather: Weather;
+    symbol?: Symbol;
+} {
+    const weather = summarizeWeather(codes);
+    if (codes.some((code) => FREEZING_RAIN.includes(code))) {
+        return { weather, symbol: "freezing-rain" };
+    }
+    if (codes.some((code) => code >= 95)) {
+        return { weather, symbol: "thunder" };
+    }
+    // A dry day is overcast when over half of it is gray. Otherwise the sun is seen at times.
+    const gray = codes.filter((code) => GRAY.includes(code)).length;
+    if (weather === "cloud" && gray > codes.length / 2) {
+        return { weather, symbol: "overcast" };
+    }
+    return { weather };
+}
+
+function summarizeWeather(codes: number[]): Weather {
     const hasSnow = codes.some(
         (code) => (code >= 71 && code <= 77) || code === 85 || code === 86,
     );
@@ -93,7 +127,7 @@ export function compactForecast(data: unknown, now: Date): ForecastDay[] {
 
         const left = hours.filter(({ time }) => time.slice(0, 13) >= localHour);
         const codes = (left.length > 0 ? left : hours).map(({ code }) => code);
-        return [{ date, weather: summarize(codes), min, max }];
+        return [{ date, ...summarize(codes), min, max }];
     });
 }
 

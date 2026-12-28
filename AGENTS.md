@@ -90,9 +90,20 @@ and the forecast. The current weather comes back after a minute. A watch face ge
 events on the vívoactive 5. Holding the upper half is left for the menu of the watch.
 
 The forecast has a row for today and tomorrow: weekday, icon, and the lowest (blue) and highest
-temperature. The icons are `sun`, `cloud`, `rain`, `snow` and `sleet` (both rain and snow). Above
-them is the name of the weather station, without the source icon. The watch picks the days by the
-local date and leaves out those it does not know.
+temperature. Above them is the name of the weather station, without the source icon. The watch picks
+the days by the local date and leaves out those it does not know.
+
+The icon comes from two fields:
+
+- `weather` is always there: `sun`, `cloud` (a sun behind a cloud), `rain`, `snow` or `sleet` (both rain
+  and snow). Old versions of the face draw any other name as sleet, so **never add names to it**.
+- `symbol` is there only when a more exact icon exists: `overcast` (a cloud without the sun), `thunder`
+  or `freezing-rain` (a drop above a line of ice). The watch uses `weather` if it is missing or not known
+  (`ForecastStore.icon`). Add new icons here and to `Icons.isSymbol`.
+
+One hour of freezing rain or thunder is enough, because they are warnings. Freezing rain wins over
+thunder, and both win over rain, snow and sleet. A dry day is overcast when over half of its hours are
+overcast or foggy, and otherwise sunny when over half are clear. Fog has no icon of its own.
 
 The data is from Open-Meteo. The Worker picks the icon from the hours between 7:00 and 22:00 that
 are left today, and caches the response for an hour, because the free API limits requests by IP address.

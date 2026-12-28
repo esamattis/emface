@@ -225,7 +225,7 @@ class EmfaceView extends WatchUi.WatchFace {
 
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x - 103, y, font, weekday, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-        Icons.drawWeather(dc, x - 27, y, forecast["weather"] as String);
+        Icons.drawWeather(dc, x - 27, y, ForecastStore.icon(forecast));
         dc.setColor(MIN_COLOR, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x + 50, y, font, whole(forecast["min"] as Numeric) + "°", right);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);

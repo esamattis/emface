@@ -4,7 +4,7 @@
 const CENTER = 195;
 
 /** The arrow moves a step every 15 minutes. It is always 13 in the screenshot. */
-const SCREENSHOT_MINUTE = 13;
+const SCREENSHOT_MINUTE = 28;
 
 function currentArrow() {
     const slot = 4 + Math.floor(SCREENSHOT_MINUTE / 15);
@@ -30,17 +30,17 @@ const arrow = currentArrow();
 const CALLOUTS: Callout[] = [
     { side: "right", x: 378, y: 165, labelY: 160 },
     { side: "right", x: arrow.x + 8, y: arrow.y - 2, labelY: 48 },
-    { side: "left", x: 182, y: 50, labelY: 10 },
-    { side: "left", x: 125, y: 73, labelY: 52 },
-    { side: "left", x: 107, y: 104, labelY: 94 },
-    { side: "right", x: 282, y: 104, labelY: 104 },
-    { side: "left", x: 93, y: 124, labelY: 136 },
-    { side: "left", x: 93, y: 214, labelY: 178 },
-    { side: "left", x: 58, y: 235, labelY: 228 },
-    { side: "right", x: 334, y: 235, labelY: 218 },
-    { side: "left", x: 102, y: 275, labelY: 292 },
-    { side: "right", x: 291, y: 275, labelY: 274 },
-    { side: "right", x: 252, y: 314, labelY: 330 },
+    { side: "left", x: 182, y: 49, labelY: 10 },
+    { side: "left", x: 125, y: 77, labelY: 52 },
+    { side: "left", x: 107, y: 107, labelY: 94 },
+    { side: "right", x: 282, y: 107, labelY: 104 },
+    { side: "left", x: 93, y: 126, labelY: 136 },
+    { side: "left", x: 93, y: 221, labelY: 178 },
+    { side: "left", x: 58, y: 241, labelY: 228 },
+    { side: "right", x: 334, y: 241, labelY: 218 },
+    { side: "left", x: 102, y: 279, labelY: 292 },
+    { side: "right", x: 291, y: 279, labelY: 274 },
+    { side: "right", x: 252, y: 317, labelY: 330 },
 ];
 
 function callouts(): string {

@@ -121,8 +121,8 @@ works outside Finland, and has no status dot. If a fetch fails, the old forecast
 
 ## Battery
 
-The line under the time is the battery of the watch (`drawBattery`). It shrinks towards the left over a gray
-track. Green from 50%, yellow from 20%, orange from 10%, red below that. The `--demo` build always
+The line under the time is the battery of the watch (`drawBattery`). It shrinks from both ends towards the center over a gray
+track, and a few pixels are left when the battery is empty. Green from 50%, yellow from 20%, orange from 10%, red below that. The `--demo` build always
 shows 70%. It is not shown in always-on mode.
 
 ## Alarms

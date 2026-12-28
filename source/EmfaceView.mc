@@ -13,7 +13,7 @@ class EmfaceView extends WatchUi.WatchFace {
     private const MIN_COLOR = 0x8EC5FF;
     private const BATTERY_WIDTH = 200;
     private const BATTERY_HEIGHT = 4;
-    static const BATTERY_MIN_WIDTH = 4;
+    static const BATTERY_MIN_WIDTH = 8;
     // How long the forecast is shown, in seconds.
     static const FORECAST_TIME = 60;
 
@@ -57,8 +57,8 @@ class EmfaceView extends WatchUi.WatchFace {
             _ring.draw(dc, _fetcher.prices);
         }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y - 28, Graphics.FONT_NUMBER_HOT, time, center);
-        drawBattery(dc, x, y + 17, batteryLevel());
+        dc.drawText(x, y - 21, Graphics.FONT_NUMBER_HOT, time, center);
+        drawBattery(dc, x, y + 24, batteryLevel());
         drawCar(dc, x, y);
         drawPrice(dc, x, y);
         drawDate(dc, x, y);
@@ -85,27 +85,27 @@ class EmfaceView extends WatchUi.WatchFace {
     private function drawCar(dc as Dc, x as Number, y as Number) as Void {
         var isLocked = _fetcher.car.isLocked();
         if (isLocked != null) {
-            Icons.drawLock(dc, x, y - 147, isLocked);
+            Icons.drawLock(dc, x, y - 148, isLocked);
         }
         var battery = _fetcher.car.battery();
         if (battery != null) {
-            drawBattery(dc, x, y - 73, battery);
+            drawBattery(dc, x, y - 71, battery);
         }
     }
 
-    // A line that shrinks towards the left as the battery drains. Under the time for the watch.
+    // A line that shrinks towards its center as the battery drains. Under the time for the watch.
     private function drawBattery(dc as Dc, x as Number, y as Number, level as Float) as Void {
-        var left = x - BATTERY_WIDTH / 2;
+        var width = batteryWidth(level, BATTERY_WIDTH);
         var radius = BATTERY_HEIGHT / 2;
         dc.setColor(0x333333, Graphics.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(left, y, BATTERY_WIDTH, BATTERY_HEIGHT, radius);
+        dc.fillRoundedRectangle(x - BATTERY_WIDTH / 2, y, BATTERY_WIDTH, BATTERY_HEIGHT, radius);
         dc.setColor(batteryColor(level), Graphics.COLOR_TRANSPARENT);
-        dc.fillRoundedRectangle(left, y, batteryWidth(level, BATTERY_WIDTH), BATTERY_HEIGHT, radius);
+        dc.fillRoundedRectangle(x - width / 2, y, width, BATTERY_HEIGHT, radius);
     }
 
-    // At least a dot, so that the color is seen when the battery is almost empty.
+    // Even, so that it stays symmetric. A few pixels are left also when the battery is empty.
     static function batteryWidth(level as Float, full as Number) as Number {
-        var width = Math.round(full * level / 100).toNumber();
+        var width = 2 * Math.round(full * level / 200).toNumber();
         return width < BATTERY_MIN_WIDTH ? BATTERY_MIN_WIDTH : width;
     }
 
@@ -134,7 +134,7 @@ class EmfaceView extends WatchUi.WatchFace {
     private function drawPrice(dc as Dc, x as Number, y as Number) as Void {
         var price = _fetcher.prices.current();
         var text = price != null ? priceText(price) + " c/kWh" : "";
-        drawWithStatus(dc, x, y - 123, text, PriceRing.color(price), _fetcher.prices.status());
+        drawWithStatus(dc, x, y - 119, text, PriceRing.color(price), _fetcher.prices.status());
     }
 
     // Rounded to the nearest integer, but negative prices keep a decimal.
@@ -166,9 +166,9 @@ class EmfaceView extends WatchUi.WatchFace {
         var width = dc.getTextWidthInPixels(text, Graphics.FONT_XTINY);
         var hasAlarm = alarmCount() > 0;
         var start = x - (width + (hasAlarm ? ICON_GAP + Icons.SIZE : 0)) / 2;
-        dc.drawText(start, y - 92, Graphics.FONT_XTINY, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        dc.drawText(start, y - 89, Graphics.FONT_XTINY, text, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
         if (hasAlarm) {
-            Icons.drawBell(dc, start + width + ICON_GAP + Icons.SIZE / 2, y - 91);
+            Icons.drawBell(dc, start + width + ICON_GAP + Icons.SIZE / 2, y - 88);
         }
     }
 
@@ -196,38 +196,38 @@ class EmfaceView extends WatchUi.WatchFace {
         if (problem != null) {
             ageText = ageText.length() > 0 ? ageText + ", " + problem : problem;
         }
-        drawWithStatus(dc, x, y + 117, ageText, Graphics.COLOR_LT_GRAY, store.status());
+        drawWithStatus(dc, x, y + 120, ageText, Graphics.COLOR_LT_GRAY, store.status());
         if (temperature == null) {
             return;
         }
-        drawStation(dc, x, y + 39, store.station(), store.source());
-        drawReadings(dc, x, y + 78, whole(temperature) + "°", store.gust());
+        drawStation(dc, x, y + 45, store.station(), store.source());
+        drawReadings(dc, x, y + 82, whole(temperature) + "°", store.gust());
     }
 
     // Without a status dot, because nothing is wrong. The distance is MAX_DISTANCE_KM of the Worker.
     private function drawNoStation(dc as Dc, x as Number, y as Number) as Void {
         var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
         dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(x, y + 62, Graphics.FONT_XTINY, "No station", center);
-        dc.drawText(x, y + 94, Graphics.FONT_XTINY, "within 100 km", center);
+        dc.drawText(x, y + 67, Graphics.FONT_XTINY, "No station", center);
+        dc.drawText(x, y + 98, Graphics.FONT_XTINY, "within 100 km", center);
     }
 
     // Station name, and today and tomorrow below each other.
     private function drawForecast(dc as Dc, x as Number, y as Number) as Void {
         // Without the icon, because the source of the forecast is not the station.
         if (_fetcher.temperature.get() != null) {
-            drawStation(dc, x, y + 39, _fetcher.temperature.station(), null);
+            drawStation(dc, x, y + 45, _fetcher.temperature.station(), null);
         }
         var today = _fetcher.forecast.get(0);
         var tomorrow = _fetcher.forecast.get(1);
         if (today == null && tomorrow == null) {
             dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(x, y + 77, Graphics.FONT_XTINY, "No forecast",
+            dc.drawText(x, y + 81, Graphics.FONT_XTINY, "No forecast",
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
         }
-        drawForecastDay(dc, x, y + 77, 0, today);
-        drawForecastDay(dc, x, y + 116, 1, tomorrow);
+        drawForecastDay(dc, x, y + 81, 0, today);
+        drawForecastDay(dc, x, y + 118, 1, tomorrow);
     }
 
     // Weekday, icon, and the lowest and highest temperature in columns.

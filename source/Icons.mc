@@ -21,9 +21,9 @@ module Icons {
         dc.fillRoundedRectangle(x - 9, y, 19, 13, 2);
         var shackle = isLocked ? x : x + 12;
         dc.setPenWidth(3);
-        dc.drawArc(shackle, y - 4, 6, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
-        dc.drawLine(shackle - 6, y - 4, shackle - 6, y + 1);
-        dc.drawLine(shackle + 6, y - 4, shackle + 6, y + 1);
+        dc.drawArc(shackle, y - 2, 6, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+        dc.drawLine(shackle - 6, y - 2, shackle - 6, y + 1);
+        dc.drawLine(shackle + 6, y - 2, shackle + 6, y + 1);
         dc.setPenWidth(1);
     }
 

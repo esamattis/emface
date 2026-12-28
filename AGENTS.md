@@ -12,7 +12,7 @@ Garmin vívoactive 5 watch face in Monkey C (390x390 round AMOLED, 128 kB memory
 After every change that can affect how the face looks, build and run it in the simulator:
 
 ```bash
-scripts/build.sh && scripts/simulate.sh
+scripts/build.mts && scripts/simulate.mts
 ```
 
 - Runs headless under Xvfb and saves `bin/simulator.png` (3 s after load) and `bin/simulator.log`.
@@ -35,16 +35,16 @@ scripts/build.sh && scripts/simulate.sh
 - Deploy with `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- pnpm run deploy`.
 - A deploy takes a while to go live. Before checking the live Worker, wait until the `x-emface-version` header (version ID and upload time, in every Worker response but not in static files) has the `Current Version ID` printed by the deploy:
   ```bash
-  timeout 60 sh -c 'until curl -s -o /dev/null -D - "$1/" | grep -i "^x-emface-version: $0"; do sleep 2; done' <version-id> "$(scripts/worker-url.sh)"
+  timeout 60 sh -c 'until curl -s -o /dev/null -D - "$1/" | grep -i "^x-emface-version: $0"; do sleep 2; done' <version-id> "$(scripts/worker-url.mts)"
   ```
 - Refresh `worker/src/fallback-stations.generated.ts` occasionally with `pnpm run update-fallback-stations`.
-- After changing a token (`~/.config/emface/watch_token` or `car_token`), upload checksums with `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- scripts/upload-token-checksums.sh`.
+- After changing a token (`~/.config/emface/watch_token` or `car_token`), upload checksums with `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- scripts/upload-token-checksums.mts`.
 
 ## Keep the front page and docs up to date
 
 **Whenever the watch face changes, update the Worker front page in the same change:**
 
-1. Run `scripts/update-page-screenshot.sh`.
+1. Run `scripts/update-page-screenshot.mts`.
 2. Verify the callout lines in `worker/src/face.ts` still point at the right parts.
 3. Update the text in `worker/src/page.ts` (and keep `PRICE_STOPS` and `SYMBOLS` in sync with the watch face).
 4. Check the page at phone and desktop widths, and deploy the Worker.
@@ -57,9 +57,9 @@ Where to document:
 
 ## Constraints and gotchas
 
-- **No hard-coded address**: Everyone installs the Worker to their own domain. Its address is only in `~/.config/emface/worker_url` (read it with `scripts/worker-url.sh`), and the Worker uses the origin of the request.
+- **No hard-coded address**: Everyone installs the Worker to their own domain. Its address is only in `~/.config/emface/worker_url` (read it with `scripts/worker-url.mts`), and the Worker uses the origin of the request.
 - **Secrets & privacy**:
-  - Never commit or publish tokens or compiled builds (`build.sh` embeds the watch token and the Worker address via `bin/generated/Token.mc`).
+  - Never commit or publish tokens or compiled builds (`build.mts` embeds the watch token and the Worker address via `bin/generated/Token.mc`).
   - Never commit personal car details or Home Assistant entities.
   - Keep Worker invocation logs off so user location is never logged.
 - **Backwards compatibility**: Watches in use depend on the `/watch` response format—keep it compatible. In particular, never add new values to the forecast `weather` field (old watches draw unknown values as sleet); add new forecast icons via `symbol` instead.

@@ -48,7 +48,7 @@ It works with any car, and is optional.
 
 ```bash
 curl https://emface.your-subdomain.workers.dev/car \
-    -H "Authorization: Bearer $(scripts/token.sh car)" \
+    -H "Authorization: Bearer $(scripts/token.mts car)" \
     --json '{"battery": 72, "locked": true, "measuredAt": "2026-12-28T15:13:00+02:00"}'
 ```
 
@@ -79,7 +79,7 @@ the lock and the battery. The watch fetches about every 15 minutes, so the lock 
 ### Home Assistant
 
 Change the address and the names of the sensor and the lock. In `secrets.yaml`, set `emface_car_authorization` to
-`Bearer`, a space and the token from `scripts/token.sh car`. The `rest_command` sends the `payload` of the automation as JSON.
+`Bearer`, a space and the token from `scripts/token.mts car`. The `rest_command` sends the `payload` of the automation as JSON.
 
 ```yaml
 rest_command:

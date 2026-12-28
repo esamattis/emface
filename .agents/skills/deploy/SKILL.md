@@ -5,9 +5,9 @@ description: Deploy emface to the watch over USB.
 
 # Deploy to the watch
 
-1. Build: `scripts/build.sh`
-2. Run `scripts/simulate.sh` and show the user the screenshot (see `AGENTS.md`).
-3. With the watch plugged in to the Proxmox host, run `scripts/deploy.sh`. It replaces the
+1. Build: `scripts/build.mts`
+2. Run `scripts/simulate.mts` and show the user the screenshot (see `AGENTS.md`).
+3. With the watch plugged in to the Proxmox host, run `scripts/deploy.mts`. It replaces the
    previous `GARMIN/Apps/emface.prg` and exits non-zero if the copy can't be confirmed.
 4. Ask the user to unplug the watch, which installs the face. To select it, they long-press
    the current watch face and pick **emface**.
@@ -46,7 +46,7 @@ Not known:
 
 - The cause. A guess is that the watch starts in the Garmin mode and sometimes fails to switch to
   MTP. A bad contact in the cable is also possible.
-- Whether a USB reset helps. `scripts/deploy.sh` waits 5 seconds, resets the USB connection and waits
+- Whether a USB reset helps. `scripts/deploy.mts` waits 5 seconds, resets the USB connection and waits
   15 seconds more. A reset does not cut the power like replugging does. If it fails, ask the user to replug.
 
 If the reset turns out not to help, remove it from the script. Other ideas: another cable or USB

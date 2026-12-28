@@ -1,5 +1,5 @@
 // The screenshots on the front page. They are made with
-// scripts/update-page-screenshot.sh, and the coordinates are those of the
+// scripts/update-page-screenshot.mts, and the coordinates are those of the
 // 390x390 screen in source/EmfaceView.mc.
 const CENTER = 195;
 

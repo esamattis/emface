@@ -38,13 +38,13 @@ connect-iq-sdk-manager device download --device vivoactive5 --include-fonts
 
 ## 3. Signing key
 
-`scripts/build.sh` creates `~/.config/emface/developer_key.der` if it is missing. On a new
+`scripts/build.mts` creates `~/.config/emface/developer_key.der` if it is missing. On a new
 machine, restore the user's backup first: updates must be signed with the same key. The key
 must be PKCS#8 DER. Never commit it.
 
-Restore `watch_token`, `car_token` and `worker_url` to the same directory too. `build.sh` needs the address of
-the Worker in `worker_url`. If there is no Worker yet, follow the `deploy-worker` skill first. `build.sh` creates a new watch token if
-it is missing, and the Worker rejects it until `scripts/upload-token-checksums.sh` is run.
+Restore `watch_token`, `car_token` and `worker_url` to the same directory too. `build.mts` needs the address of
+the Worker in `worker_url`. If there is no Worker yet, follow the `deploy-worker` skill first. `build.mts` creates a new watch token if
+it is missing, and the Worker rejects it until `scripts/upload-token-checksums.mts` is run.
 
 ## 4. USB access
 
@@ -77,7 +77,7 @@ cd worker && pnpm install && pnpm test
 ## 6. Verify
 
 ```bash
-scripts/build.sh --test && scripts/simulate.sh --test
-scripts/build.sh && scripts/simulate.sh
+scripts/build.mts --test && scripts/simulate.mts --test
+scripts/build.mts && scripts/simulate.mts
 mtp-detect | grep Model    # vívoactive 5
 ```

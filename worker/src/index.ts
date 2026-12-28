@@ -14,7 +14,7 @@ import { getStations } from "./stations.ts";
 export interface Env {
     CAR: CarStorage;
     VERSION: WorkerVersionMetadata;
-    /** SHA-256 checksums of the tokens, uploaded with scripts/upload-token-checksums.sh. */
+    /** SHA-256 checksums of the tokens, uploaded with scripts/upload-token-checksums.mts. */
     WATCH_TOKEN_SHA256?: string;
     CAR_TOKEN_SHA256?: string;
 }

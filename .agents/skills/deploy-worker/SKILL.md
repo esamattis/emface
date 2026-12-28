@@ -39,15 +39,15 @@ Run the commands in the root of the repo.
    missing, and saves their SHA-256 checksums as secrets of the Worker. The Worker never gets the tokens.
 
    ```bash
-   scripts/upload-token-checksums.sh
+   scripts/upload-token-checksums.mts
    ```
 
 4. **Check it.** The first command should print 401 and the second the weather and prices as JSON:
 
    ```bash
-   URL=$(scripts/worker-url.sh)
+   URL=$(scripts/worker-url.mts)
    curl -s -o /dev/null -w '%{http_code}\n' "$URL/watch"
-   curl -s -H "Authorization: Bearer $(scripts/token.sh watch)" "$URL/watch?location=60.17,24.94&prices=1"
+   curl -s -H "Authorization: Bearer $(scripts/token.mts watch)" "$URL/watch?location=60.17,24.94&prices=1"
    ```
 
 5. **Install the face.** Follow the `deploy` skill. The build compiles the address and the watch token into the face.
@@ -70,12 +70,12 @@ pnpm run deploy
 Watches in use depend on the response format, so keep it compatible.
 
 The author of the repo does not use `wrangler login`, but runs both the deploy and
-`scripts/upload-token-checksums.sh` with `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- `.
+`scripts/upload-token-checksums.mts` with `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- `.
 
 ## Problems
 
 - **The watch says "error 401"**: the token in the face does not match the checksum in the Worker. Run
-  `scripts/upload-token-checksums.sh`, then build and install the face again.
+  `scripts/upload-token-checksums.mts`, then build and install the face again.
 - **The address changed**: save the new one to `~/.config/emface/worker_url`, deploy the Worker, then build and
   install the face again. Remove an old custom domain in the Cloudflare dashboard.
 - **The API answers 401 with the right token**: the secrets are missing. List them with

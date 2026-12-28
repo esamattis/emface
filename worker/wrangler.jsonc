@@ -4,7 +4,7 @@
     "main": "./src/index.ts",
     "assets": { "directory": "./public" },
     "compatibility_date": "2026-12-20",
-    // A custom domain is not here, but added by scripts/deploy-worker.sh.
+    // A custom domain is not here, but added by scripts/deploy-worker.mts.
     "workers_dev": true,
     // The latest state of the car. Created by the first deploy.
     "kv_namespaces": [{ "binding": "CAR" }],

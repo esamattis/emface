@@ -10,7 +10,7 @@ import Toybox.Time;
 // The original APIs are too large for it, so worker/ relays the data. Everything that is due
 // is fetched with one request.
 //
-// The Worker lets in only requests with the token. scripts/build.sh compiles the token and the address
+// The Worker lets in only requests with the token. scripts/build.mts compiles the token and the address
 // of the Worker into the face.
 //
 // Exits with {"time" => when the fetch started, "code" => response code}, and "temperature", "forecast"

@@ -1,6 +1,6 @@
 # The normal face, but in Helsinki. The simulator is in Kansas and can't be moved for a watch face.
-# Built with the watch build by scripts/build.sh.
+# Built with the watch build by scripts/build.mts.
 project.manifest = manifest.xml
-# scripts/build.sh writes the API token and the address of the Worker to bin/generated.
+# scripts/build.mts writes the API token and the address of the Worker to bin/generated.
 base.sourcePath = source;bin/generated
 base.excludeAnnotations = demo;watchLocation

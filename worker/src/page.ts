@@ -200,7 +200,7 @@ const bands = PRICE_BANDS.map(
 
 const TITLE = "emface – Garmin watch face for Finland";
 const DESCRIPTION =
-    "Garmin vívoactive 5 watch face for Finland. Shows the next 12 hours of electricity spot prices, weather from the nearest station and the forecast.";
+    "Garmin vívoactive 5 watch face for Finland. Shows the next 12 hours of electricity spot prices, weather from the nearest of about 180 FMI and 530 Digitraffic stations, and the forecast.";
 
 const PAGE = `<!doctype html>
 <html lang="en">
@@ -227,7 +227,7 @@ ${faceSvg()}
 <figcaption class="caption">Made-up data showing all price colors.</figcaption>
 </figure>
 <div class="about">
-<p class="intro">Shows the next 12 hours of electricity spot prices as a ring, temperature and wind gusts from the nearest <strong>FMI</strong> or <strong>Digitraffic</strong> weather station, and the forecast for today and tomorrow.</p>
+<p class="intro">Shows the next 12 hours of electricity spot prices as a ring, temperature and wind gusts from the nearest weather station, and the forecast for today and tomorrow. Covers about 180 <strong>FMI</strong> and 530 <strong>Digitraffic</strong> stations.</p>
 <p class="small">Personal project, not made by Garmin.</p>
 </div>
 </div>

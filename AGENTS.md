@@ -5,7 +5,11 @@ Garmin vívoactive 5 watch face in Monkey C: 390x390 round AMOLED, 128 kB memory
 ## Commit after all changes
 
 **Always commit when a change is done and its checks pass**, without being asked. Do not leave
-finished work uncommitted. Put separate features in separate commits, and unfinished work in a branch.
+finished work uncommitted. Put separate features in separate commits.
+
+## Work directly on main
+
+**Always work and commit directly on `main`**, in the main checkout. Do not create branches or worktrees.
 
 ## Keep the front page up to date
 

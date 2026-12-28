@@ -69,3 +69,17 @@ test("explains the same status colors as the watch uses", () => {
     assertColor(color("case MISSING"), "Red");
     assertColor(color("default"), "Gray");
 });
+
+test("shows the forecast symbols in the same colors as the watch", () => {
+    const [, list = ""] = /<ul class="symbols">(.*?)<\/ul>/s.exec(html) ?? [];
+    assert.equal(list.match(/<svg/g)?.length, 8);
+    const [, drawing = ""] =
+        /function drawWeather\((.*?)function drawRoad/s.exec(
+            source("Icons.mc"),
+        ) ?? [];
+    const colors = [...drawing.matchAll(/0x(\w{6})/g)].map(([, hex]) => hex);
+    assert.ok(colors.length > 0);
+    for (const color of colors) {
+        assert.ok(list.includes(`#${color}`), `No symbol uses #${color}`);
+    }
+});

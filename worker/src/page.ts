@@ -90,6 +90,9 @@ svg .number { dominant-baseline: central; text-anchor: middle; font-size: 21px; 
     border-radius: 6px;
     background: var(--panel);
 }
+.symbols { margin: 20px 0; padding: 0; list-style: none; }
+.symbols li { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid var(--line); line-height: 1.4; }
+#forecast svg.symbol { flex: none; width: 56px; height: 56px; margin: 0; border-radius: 10px; background: #000; }
 .swatch { flex: none; width: 16px; height: 16px; border-radius: 3px; }
 .dot { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; }
 table { width: 100%; border-collapse: collapse; }
@@ -131,6 +134,64 @@ const CLOUD = icon(
 const ROAD = icon(
     '<path fill-rule="evenodd" d="M-4-9H4L10 9H-10zM-1-7V-3H1V-7zM-1-1V3H1V-1zM-1 5V9H1V5z"/>',
 );
+
+// The forecast symbols, with the same shapes and colors as drawWeather in source/Icons.mc.
+const cloud = (x: number, y: number) =>
+    `<g transform="translate(${x} ${y})" fill="#B0B8C0"><circle cx="-8" r="6"/><circle cy="-4" r="8"/><circle cx="9" cy="1" r="5"/><path d="M-8-1H9V6H-8z"/></g>`;
+const sun = (x: number, y: number, radius: number) => {
+    const rays = [0, 45, 90, 135, 180, 225, 270, 315].map(
+        (angle) =>
+            `<path d="M${radius + 3} 0H${radius + 7}" transform="rotate(${angle})"/>`,
+    );
+    return `<g transform="translate(${x} ${y})" fill="#FFD230" stroke="#FFD230" stroke-width="3"><circle r="${radius}" stroke="none"/>${rays.join("")}</g>`;
+};
+const drop = (x: number, y: number) =>
+    `<path d="M${x + 2} ${y - 4}L${x - 2} ${y + 5}" stroke="#51A2FF" stroke-width="3"/>`;
+const flake = (x: number, y: number) =>
+    `<circle cx="${x}" cy="${y}" r="2.5" fill="#FFF"/>`;
+
+const SYMBOLS = [
+    { shapes: sun(0, 0, 8), name: "Sunny", when: "Mostly clear." },
+    {
+        shapes: `${sun(5, -5, 6)}<circle cx="-2" cy="1" r="10"/>${cloud(-2, 6)}`,
+        name: "Partly cloudy",
+        when: "Clouds, but the sun is seen at times.",
+    },
+    {
+        shapes: cloud(0, 3),
+        name: "Overcast",
+        when: "Overcast or foggy for more than half of the time.",
+    },
+    {
+        shapes: cloud(0, -4) + drop(-8, 9) + drop(0, 9) + drop(8, 9),
+        name: "Rain",
+        when: "At least one hour of rain or drizzle.",
+    },
+    {
+        shapes: cloud(0, -4) + flake(-8, 8) + flake(0, 13) + flake(8, 8),
+        name: "Snow",
+        when: "At least one hour of snow.",
+    },
+    {
+        shapes: cloud(0, -4) + drop(-6, 9) + flake(3, 13) + flake(8, 7),
+        name: "Rain and snow",
+        when: "Both during the day.",
+    },
+    {
+        shapes: `${cloud(0, -4)}<path d="M-1-4H9L6 3H11L-5 19L-3 11H-9z"/><path d="M1-1H6L3 6H7L-3 17L-1 9H-5z" fill="#FFD230"/>`,
+        name: "Thunder",
+        when: "At least one hour. Shown instead of rain and snow.",
+    },
+    {
+        shapes: `${cloud(0, -4)}<g fill="#51A2FF"><circle cy="8" r="3.5"/><path d="M0 2L3.5 7H-3.5z"/></g><rect x="-13" y="14" width="27" height="3" rx="1" fill="#A2F4FD"/>`,
+        name: "Freezing rain",
+        when: "At least one hour. Shown instead of everything else.",
+    },
+];
+const symbols = SYMBOLS.map(
+    ({ shapes, name, when }) =>
+        `<li><svg class="symbol" viewBox="-22 -22 44 44" aria-hidden="true">${shapes}</svg><span><strong>${name}</strong><br>${when}</span></li>`,
+).join("");
 
 const bands = PRICE_BANDS.map(
     ({ color, label }) => `<li>${swatch(color)}${label}</li>`,
@@ -203,16 +264,7 @@ ${forecastSvg()}
 <p>Touch and hold the lower half of the face to switch between the current weather and the forecast. The current weather comes back after a minute.</p>
 <p>Each row has the weekday, the weather, and the lowest (blue) and highest temperature in °C. The first row is today and the second is tomorrow.</p>
 <p>The weather and the temperatures cover the hours between 7:00 and 22:00, for today only those that are left. After 22:00, today’s row covers all of them again.</p>
-<p>The icons are:</p>
-<ul>
-<li><strong>Sun:</strong> mostly clear.</li>
-<li><strong>Sun behind a cloud:</strong> partly cloudy.</li>
-<li><strong>Cloud:</strong> overcast or foggy for more than half of the time.</li>
-<li><strong>Cloud with blue lines, white dots or both:</strong> rain, snow or both.</li>
-<li><strong>Cloud with a lightning bolt:</strong> thunder.</li>
-<li><strong>Cloud with a drop above a line of ice:</strong> freezing rain.</li>
-</ul>
-<p>One hour of rain or snow is enough for its icon. Thunder is shown instead of rain and snow, and freezing rain instead of everything else.</p>
+<ul class="symbols">${symbols}</ul>
 <p>The name is the nearest weather station, but the forecast is from Open-Meteo.</p>
 </div>
 </div>

@@ -103,7 +103,8 @@ The icon comes from two fields:
   and snow). Old versions of the face draw any other name as sleet, so **never add names to it**.
 - `symbol` is there only when a more exact icon exists: `overcast` (a cloud without the sun), `thunder`
   or `freezing-rain` (a drop above a line of ice). The watch uses `weather` if it is missing or not known
-  (`ForecastStore.icon`). Add new icons here and to `Icons.isSymbol`.
+  (`ForecastStore.icon`). Add new icons here, to `Icons.isSymbol`, and to
+  `SYMBOLS` in `worker/src/page.ts`, which draws them all on the front page.
 
 One hour of freezing rain or thunder is enough, because they are warnings. Freezing rain wins over
 thunder, and both win over rain, snow and sleet. A dry day is overcast when over half of its hours are

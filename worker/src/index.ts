@@ -1,4 +1,5 @@
 import { isAuthorized } from "./auth.ts";
+import { type CarStorage, getCar, saveCar } from "./car.ts";
 import { getForecast } from "./forecast.ts";
 import {
     getNearestTemperature,
@@ -11,8 +12,10 @@ import { getPrices } from "./prices.ts";
 import { getStations } from "./stations.ts";
 
 export interface Env {
-    /** SHA-256 checksum of the token, uploaded with scripts/upload-token-checksums.sh. */
+    CAR: CarStorage;
+    /** SHA-256 checksums of the tokens, uploaded with scripts/upload-token-checksums.sh. */
     WATCH_TOKEN_SHA256?: string;
+    CAR_TOKEN_SHA256?: string;
 }
 
 type WaitUntil = (promise: Promise<unknown>) => void;
@@ -46,6 +49,7 @@ async function getTemperature(
 /** Everything the watch needs in one request, because each one uses battery. */
 async function watchData(
     params: URLSearchParams,
+    kv: CarStorage,
     waitUntil: WaitUntil,
 ): Promise<Response> {
     const locationParam = params.get("location");
@@ -58,16 +62,19 @@ async function watchData(
     }
 
     const now = new Date();
-    const [nearest, forecast, prices] = await Promise.all([
+    const [nearest, forecast, prices, car] = await Promise.all([
         location ? orNull(getTemperature(location, now, waitUntil)) : null,
         location ? orNull(getForecast(location, now)) : null,
         params.get("prices") === "1" ? orNull(getPrices(now)) : null,
+        orNull(getCar(kv)),
     ]);
     return Response.json({
         temperature: nearest?.temperature ?? null,
         noStation: nearest?.noStation ?? false,
         forecast,
         prices,
+        // Left out when not known. Most users have no car here.
+        ...(car && { car }),
     });
 }
 
@@ -83,12 +90,32 @@ const methodNotAllowed = (allow: string) =>
         { status: 405, headers: { allow } },
     );
 
+async function updateCar(request: Request, kv: CarStorage): Promise<Response> {
+    const data: unknown = await request.json().catch(() => null);
+    if (!(await saveCar(kv, data, new Date()))) {
+        return Response.json(
+            { error: 'Send {"battery": 72, "locked": true}' },
+            { status: 400 },
+        );
+    }
+    return new Response(null, { status: 204 });
+}
+
 async function handle(
     request: Request,
     env: Env,
     waitUntil: WaitUntil,
 ): Promise<Response> {
     const url = new URL(request.url);
+
+    if (url.pathname === "/car") {
+        if (request.method !== "POST") {
+            return methodNotAllowed("POST");
+        }
+        return (await isAuthorized(request, env.CAR_TOKEN_SHA256))
+            ? updateCar(request, env.CAR)
+            : unauthorized();
+    }
 
     if (request.method !== "GET") {
         return methodNotAllowed("GET");
@@ -100,7 +127,7 @@ async function handle(
 
     if (url.pathname === "/watch") {
         return (await isAuthorized(request, env.WATCH_TOKEN_SHA256))
-            ? watchData(url.searchParams, waitUntil)
+            ? watchData(url.searchParams, env.CAR, waitUntil)
             : unauthorized();
     }
 

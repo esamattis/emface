@@ -130,6 +130,18 @@ shows 70%. It is not shown in always-on mode.
 A bell after the date tells that the watch has alarms (`alarmCount`). Connect IQ does not give
 watch faces the time of the alarm. The `--demo` build always shows the bell.
 
+## Car
+
+A lock at the top (gray when locked, bright red and open when not) and a battery line above the time, like
+that of the watch (`drawCar`). `POST /car` updates both with one request, sent by Home Assistant. The
+data is about the owner of the Worker, so nothing about the car or its entities may be in this repo.
+
+- The Worker keeps only the latest update, in Workers KV for two hours (`worker/src/car.ts`). `/watch`
+  leaves `car` out when there is none.
+- The car is **silently hidden** when it is not known. There is no status dot or error text. If the fetches
+  fail, `CarStore` hides it two hours after the update.
+- The arrow of the price ring is right above the lock between 11:45 and 12:15. Check it at that time if the lock changes.
+
 ## Fetching
 
 - `FetchService` fetches in the background process, which is the only place where a watch face can
@@ -150,6 +162,7 @@ https://emface.esamatti.fi:
 
 - `/`: a landing page that tells what the face is for and how to read it, with a numbered screenshot. See "Keep the front
   page up to date".
+- `POST /car` with `{"battery": 72, "locked": true}`: see "Car".
 - `/watch?location=60.90,26.92&prices=1`: used by the watch face. Both parameters are optional.
   The location is for the temperature and the forecast. Data that was not asked for or that failed is null.
   `noStation` is true if there is no station within 100 km of the location.

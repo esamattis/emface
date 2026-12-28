@@ -383,3 +383,37 @@ function testNoStation(logger as Test.Logger) as Boolean {
     Storage.clearValues();
     return true;
 }
+
+(:test)
+function testCar(logger as Test.Logger) as Boolean {
+    Storage.clearValues();
+    var fetcher = new Fetcher();
+    var now = Time.now().value();
+    Test.assert(fetcher.car.battery() == null);
+    Test.assert(fetcher.car.isLocked() == null);
+
+    // Remembered after a restart and a failed fetch.
+    fetcher.store({ "time" => now, "code" => 200, "car" => { "battery" => 72, "locked" => false, "time" => now - 600 } });
+    fetcher.store({ "time" => now, "code" => -104, "temperature" => null });
+    fetcher = new Fetcher();
+    Test.assertEqual(fetcher.car.battery() as Float, 72.0);
+    Test.assertEqual(fetcher.car.isLocked() as Boolean, false);
+
+    // Hidden when the Worker does not know it any more.
+    fetcher.store({ "time" => now, "code" => 200, "car" => null });
+    Test.assert(fetcher.car.battery() == null);
+    Test.assert(new Fetcher().car.isLocked() == null);
+
+    // Hidden when it is too old, or from before the clock was set back.
+    fetcher.store({ "time" => now, "code" => 200, "car" => { "battery" => 72, "locked" => true, "time" => now - 7300 } });
+    Test.assert(fetcher.car.isLocked() == null);
+    fetcher.store({ "time" => now, "code" => 200, "car" => { "battery" => 72, "locked" => true, "time" => now + 3600 } });
+    Test.assert(fetcher.car.isLocked() == null);
+
+    Test.assert(!CarStore.isValid({ "battery" => null, "locked" => true, "time" => now }));
+    Test.assert(!CarStore.isValid({ "battery" => 72, "locked" => "on", "time" => now }));
+    Test.assert(!CarStore.isValid({ "battery" => 72, "locked" => true }));
+    Test.assert(!CarStore.isValid("error"));
+    Storage.clearValues();
+    return true;
+}

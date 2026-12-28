@@ -14,6 +14,19 @@ module Icons {
         dc.fillCircle(x, y + 8, 2);
     }
 
+    // The lock of the car: gray when locked, and bright red with the shackle swung open when not. Fits
+    // between the arrow of the price ring and the price, so it can't be higher.
+    function drawLock(dc as Dc, x as Number, y as Number, isLocked as Boolean) as Void {
+        dc.setColor(isLocked ? Graphics.COLOR_LT_GRAY : 0xFF0000, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(x - 9, y, 19, 13, 2);
+        var shackle = isLocked ? x : x + 12;
+        dc.setPenWidth(3);
+        dc.drawArc(shackle, y - 4, 6, Graphics.ARC_COUNTER_CLOCKWISE, 0, 180);
+        dc.drawLine(shackle - 6, y - 4, shackle - 6, y + 1);
+        dc.drawLine(shackle + 6, y - 4, shackle + 6, y + 1);
+        dc.setPenWidth(1);
+    }
+
     // The source of the weather: a cloud for FMI and a road for the road stations of Digitraffic.
     function drawSource(dc as Dc, x as Number, y as Number, source as String) as Void {
         if (source.equals("fmi")) {

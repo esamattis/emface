@@ -10,6 +10,7 @@ class Fetcher {
     var prices as PriceStore = new PriceStore();
     var temperature as TemperatureStore = new TemperatureStore();
     var forecast as ForecastStore = new ForecastStore();
+    var car as CarStore = new CarStore();
 
     private var _location as String?;
     private var _updatedMinute as Number = 0;
@@ -111,6 +112,10 @@ class Fetcher {
         // Comes with the temperature.
         if (result.hasKey("forecast")) {
             forecast.onFetched(result["forecast"] as Object?);
+        }
+        // Missing if the fetch failed.
+        if (result.hasKey("car")) {
+            car.onFetched(result["car"] as Object?);
         }
         if (result.hasKey("prices")) {
             prices.onFetched(result["prices"] as Object?, time, System.getClockTime().timeZoneOffset);

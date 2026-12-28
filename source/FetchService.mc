@@ -14,7 +14,8 @@ import Toybox.Time;
 //
 // Exits with {"time" => when the fetch started, "code" => response code}, and "temperature", "forecast"
 // and "prices" if they were asked for. "noStation" comes with the temperature and is true if there is no
-// station nearby. All of them are null if they could not be fetched. The face may be
+// station nearby. All of them are null if they could not be fetched. "car" comes with every
+// response, and is null if the Worker does not know the car. The face may be
 // closed, for example during an activity, and get the result hours later.
 (:background)
 class FetchService extends System.ServiceDelegate {
@@ -62,6 +63,7 @@ class FetchService extends System.ServiceDelegate {
             copy(data, "noStation");
             copy(data, "forecast");
             copy(data, "prices");
+            _result["car"] = data["car"] as PropertyValueType;
         }
         Background.exit(_result);
     }

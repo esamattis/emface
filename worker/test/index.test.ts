@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, type Mock, mock, test } from "node:test";
 import worker, { type Env } from "../src/index.ts";
 import { FakeCache, installCache } from "./fake-cache.ts";
+import { FakeKv } from "./fake-kv.ts";
 
 const now = new Date("2026-12-27T11:25:00Z");
 const fmi = readFileSync(`${import.meta.dirname}/fixtures/fmi.xml`, "utf8");
@@ -42,6 +43,7 @@ function mockUpstream(
 
 const sha256 = (text: string) =>
     createHash("sha256").update(text).digest("hex");
+let kv: FakeKv;
 let env: Env;
 
 /** Uses the token of the watch, unless told otherwise. */
@@ -55,11 +57,21 @@ const get = (path: string, init?: RequestInit<IncomingRequestCfProperties>) =>
         { waitUntil: () => {} },
     );
 
+const postCar = (body: string, token = "car-token") =>
+    get("/car", {
+        method: "POST",
+        body,
+        headers: { authorization: `Bearer ${token}` },
+    });
+
 beforeEach(() => {
     mock.method(console, "warn", () => {});
     installCache(new FakeCache());
+    kv = new FakeKv();
     env = {
+        CAR: kv,
         WATCH_TOKEN_SHA256: sha256("watch-token"),
+        CAR_TOKEN_SHA256: sha256("car-token"),
     };
 });
 
@@ -184,4 +196,47 @@ test("needs the token of the watch", async () => {
     assert.equal(upstream.mock.callCount(), 0);
     // The front page is public.
     assert.equal((await get("/", { headers: {} })).status, 200);
+});
+
+test("returns the car for two hours after an update", async () => {
+    mockUpstream(failure, failure);
+    const response = await postCar('{"battery": 71.6, "locked": false}');
+
+    assert.equal(response.status, 204);
+    assert.partialDeepStrictEqual(await (await get("/watch")).json(), {
+        car: { battery: 72, locked: false, time: now.getTime() / 1000 },
+    });
+    mock.timers.tick(2 * 3600 * 1000);
+    assert.doesNotMatch(await (await get("/watch")).text(), /"car"/);
+});
+
+test("returns the other data when the car fails", async () => {
+    mockUpstream(failure, () => Response.json(prices));
+    mock.method(kv, "get", async () => {
+        throw new Error("KV is down");
+    });
+    const text = await (await get("/watch?prices=1")).text();
+
+    assert.partialDeepStrictEqual(JSON.parse(text), {
+        prices: { prices: [7.5] },
+    });
+    assert.doesNotMatch(text, /"car"/);
+});
+
+test("rejects bad updates of the car", async () => {
+    const good = '{"battery": 72, "locked": true}';
+    assert.equal((await postCar(good, "watch-token")).status, 401);
+    assert.equal((await get("/car")).status, 405);
+    for (const body of [
+        "",
+        "{}",
+        '{"battery": 72}',
+        '{"locked": true}',
+        '{"battery": "72", "locked": true}',
+        '{"battery": 101, "locked": true}',
+        '{"battery": 72, "locked": "off"}',
+    ]) {
+        assert.equal((await postCar(body)).status, 400, body);
+    }
+    assert.equal(kv.entries.size, 0);
 });

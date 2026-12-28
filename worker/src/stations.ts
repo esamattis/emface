@@ -2,8 +2,10 @@ import { z } from "zod/mini";
 import { FALLBACK_STATIONS } from "./fallback-stations.generated.ts";
 import { fetchStationList, type StationInfo } from "./station-list.ts";
 
-// Only a key for the cache. Nothing is served from this address.
-const CACHE_KEY = "https://emface.esamatti.fi/cache/stations-v1";
+// Only a key for the cache. Nothing is served from this address. Change the
+// version when the stations are parsed differently, or the old list stays in
+// use until the next refresh.
+const CACHE_KEY = "https://emface.esamatti.fi/cache/stations-v2";
 const REFRESH_AFTER_MS = 24 * 60 * 60 * 1000;
 // Much longer than the refresh interval, so that an old list stays in use
 // while the refreshes fail.

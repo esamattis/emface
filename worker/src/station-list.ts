@@ -56,6 +56,25 @@ export function parseFmiStations(xml: string): StationInfo[] {
         });
 }
 
+/**
+ * "vt1_Espoo_Nupuri" -> "Espoo Nupuri". The road is kept when there is only a
+ * town, because the town may have other stations: "vt9_Jyväskylä" ->
+ * "Jyväskylä vt9". Airport runways have no road: "Jyväskylä_LA12" ->
+ * "Jyväskylä LA12".
+ */
+export function roadStationName(name: string): string {
+    const [first = "", ...rest] = name.split("_");
+    const isRoad = /^(vt|kt|st|yt|mt)\d+$/i.test(first);
+
+    if (isRoad && rest.length === 1) {
+        return `${rest[0]} ${first}`;
+    }
+
+    // "Hki_Vantaa_LA15A" and "Tre_Pirkkala_LA06" have a more exact town too.
+    const isExtra = isRoad || /^(TEST|Hki|Tre)$/.test(first);
+    return (isExtra ? rest : [first, ...rest]).join(" ");
+}
+
 export function parseRoadStations(data: unknown): StationInfo[] {
     return roadStationsSchema
         .parse(data)
@@ -65,8 +84,7 @@ export function parseRoadStations(data: unknown): StationInfo[] {
         .map(({ id, geometry, properties }) => ({
             source: "road",
             id: String(id),
-            // "vt1_Espoo_Nupuri" -> "Espoo Nupuri"
-            name: properties.name.split("_").slice(1).join(" "),
+            name: roadStationName(properties.name),
             lat: round(geometry.coordinates[1]),
             lon: round(geometry.coordinates[0]),
         }));

@@ -279,7 +279,7 @@ ${numberedFaceSvg()}
 <li><strong>Bell.</strong> Shown when an alarm is set. Garmin does not tell watch faces the alarm time.</li>
 <li><strong>Watch battery.</strong> The line under the time gets shorter from both ends as the battery drains. Green is 50% or more, yellow 20–50%, orange 10–20% and red under 10%.</li>
 <li><strong>Weather source.</strong> ${CLOUD} Finnish Meteorological Institute (FMI), ${ROAD} Fintraffic / Digitraffic road weather.</li>
-<li><strong>Weather station.</strong> Nearest station to <a href="#location">your location</a>. Long names are cut.</li>
+<li><strong>Weather station.</strong> Nearest station to <a href="#location">your location</a>. A road number, as in “Jyväskylä vt9”, tells which road a road weather station is on if its name is only a town. Long names are cut.</li>
 <li><strong>Temperature.</strong> Latest measurement in °C, rounded to a whole number.</li>
 <li><strong>Wind gust.</strong> Latest gust in m/s, rounded to a whole number. Left out if the station does not measure wind.</li>
 <li><strong>Reading age.</strong> Minutes since the measurement, with a <a href="#status">status dot</a>, and <a href="#problems">the reason</a> if updates do not work. The measurement is hidden after two hours.</li>

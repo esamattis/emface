@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, mock, test } from "node:test";
 import { FALLBACK_STATIONS } from "../src/fallback-stations.generated.ts";
+import { roadStationName } from "../src/station-list.ts";
 import { getStations } from "../src/stations.ts";
 import { FakeCache, installCache } from "./fake-cache.ts";
 
@@ -110,4 +111,19 @@ test("uses the fallback list when the cache is broken", async () => {
     installCache(cache);
 
     assert.equal(await get(start), FALLBACK_STATIONS);
+});
+
+test("names road stations so that they can be told apart", () => {
+    const names = {
+        vt1_Espoo_Nupuri: "Espoo Nupuri",
+        vt9_Jyväskylä: "Jyväskylä vt9",
+        Kt81_Rovaniemi_Juotasniemi: "Rovaniemi Juotasniemi",
+        Jyväskylä_LA12: "Jyväskylä LA12",
+        Åland_Eckerö: "Åland Eckerö",
+        Hki_Vantaa_LA15A: "Vantaa LA15A",
+    };
+
+    for (const [name, expected] of Object.entries(names)) {
+        assert.equal(roadStationName(name), expected);
+    }
 });

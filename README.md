@@ -1,11 +1,19 @@
 # emface
 
-Garmin vívoactive 5 watch face in Monkey C, with a ring of electricity prices for the next 12 hours,
+Garmin watch face in Monkey C for the vívoactive 5, with a ring of electricity prices for the next 12 hours,
 the temperature and gust of the nearest weather station, the forecast for today and tomorrow, and optionally the lock
 and battery of your car. [What it looks like and how to read it](https://emface.esamatti.fi/)
 (the page of the author's Worker, yours will have the same).
 
 The face is meant to be compiled by yourself, with your own Worker on Cloudflare. It is not in the Garmin store.
+
+## Supported watches
+
+It is made for the **vívoactive 5**. These have the same round 390x390 AMOLED screen, and are supported on a best effort basis:
+Approach S50, Approach S70 42mm, Descent G2, Descent Mk3 43mm and Mk3i 43mm, epix Pro (Gen 2) 42mm,
+Forerunner 70, 165, 165 Music, 170, 170 Music and 570 42mm, MARQ (Gen 2) including Aviator, Venu 3S,
+Venu 4 41mm and vívoactive 6.
+They are tested only in the simulator, not on real watches. [AGENTS.md](AGENTS.md) tells how to build for them.
 
 ## Develop and deploy
 

@@ -14,6 +14,12 @@ description: Deploy emface to the watch over USB.
 
 Only the user can confirm that the face runs on the watch.
 
+## Other watches than the vívoactive 5
+
+Build and simulate with `--device <id>`, using the id from `manifest.xml`, such as `fr165`. `scripts/deploy.mts` only
+copies the vívoactive 5 build, so copy `bin/emface-<id>.prg` to `GARMIN/Apps` on the watch yourself, as `emface.prg`. This has not
+been tried on a real watch.
+
 ## Problems
 
 - **`No Garmin device on USB`**: ask the user to plug in the watch, or to replug it.

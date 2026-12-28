@@ -26,6 +26,7 @@ Run the commands in the root of the repo.
    chose one.
 
    ```bash
+   pnpm install # for the scripts
    cd worker
    pnpm install
    pnpm exec wrangler login

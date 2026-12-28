@@ -1,6 +1,13 @@
 # emface
 
-Garmin vívoactive 5 watch face in Monkey C (390x390 round AMOLED, 128 kB memory limit, 64 kB background process limit) with a Cloudflare Worker in `worker/`.
+Garmin watch face in Monkey C for watches with a round 390x390 AMOLED touch screen (128 kB memory limit, 64 kB background process limit), with a Cloudflare Worker in `worker/`.
+
+## Supported watches
+
+- **The vívoactive 5 is the main target.** Design for it, and never change how it looks to make another watch look better.
+- **The others in `manifest.xml` are supported only on a best effort basis**: they are tested only in the simulator. If one causes trouble, drop it instead of adding complexity.
+- Fonts differ between the watches, so after a layout change check at least these too: `fr165` (widest time), `venu3s`, `fr170` and `epix2pro42mm` (condensed fonts).
+- To add a watch, it must have the same screen, a touch screen for the forecast, and Connect IQ 5.0.0 or newer. Add it to `manifest.xml`, `README.md` and `worker/src/page.ts`. The Instinct 3 AMOLED 45mm and Instinct Crossover AMOLED are left out because they have no touch screen, and the hands of the Crossover cover the time.
 
 ## Git workflow
 
@@ -20,6 +27,7 @@ scripts/build.mts && scripts/simulate.mts
 - Pass the same flag to both scripts for other modes:
   - `--demo`: shows the full price gradient (`bin/simulator-demo.png`). Run and show this too when the price ring changes.
   - `--test`: runs unit tests (`source/Tests.mc`) and clears the simulator cache. Run after any logic change.
+  - `--device <id>`: another watch from `manifest.xml`, such as `--device fr165`. Can be combined with the other flags. The id is added to the names of the files: `bin/emface-fr165.prg`, `bin/simulator-fr165-demo.png`. Without it, the vívoactive 5 is used.
   - `--abroad`: runs the watch build in Kansas (no nearby station). Run `--test` before switching between simulator and watch builds; after that, fetching may wait up to 5 minutes.
 - Builds can run in parallel, but simulator runs cannot. The simulator makes real requests and persists cache/retry state across runs.
 - Always inspect the screenshot yourself, and **always embed it in your reply** with its absolute path before deploying to the watch:
@@ -28,6 +36,10 @@ scripts/build.mts && scripts/simulate.mts
   ```
   Each run overwrites `bin/simulator.png`, so copy to separate names in `bin/` when showing multiple states.
 - The screenshot only shows active mode; mention explicitly when a change affects always-on mode.
+
+## Scripts
+
+The scripts in `scripts/` are TypeScript with [zx](https://google.github.io/zx/), run directly by Node. Run `pnpm install` once in the root of the repo, and `pnpm test` there after changing them.
 
 ## Worker
 

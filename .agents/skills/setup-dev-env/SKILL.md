@@ -32,11 +32,26 @@ connect-iq-sdk-manager sdk set 9.3.1
 connect-iq-sdk-manager device download --device vivoactive5 --include-fonts
 ```
 
+To build for another watch, use its id from `manifest.xml`. To download all of them:
+
+```bash
+connect-iq-sdk-manager device download --manifest manifest.xml --include-fonts
+```
+
 - The user must accept the licence themselves. Ask before running `agreement accept`.
 - `login` reads `GARMIN_USERNAME` and `GARMIN_PASSWORD`. Get them through a private secret
   prompt, never in chat.
 
-## 3. Signing key
+## 3. Scripts
+
+The scripts in `scripts/` need Node and pnpm, in the versions in `package.json`. `mise install` installs them. Then in
+the root of the repo:
+
+```bash
+pnpm install && pnpm test
+```
+
+## 4. Signing key
 
 `scripts/build.mts` creates `~/.config/emface/developer_key.der` if it is missing. On a new
 machine, restore the user's backup first: updates must be signed with the same key. The key
@@ -46,7 +61,7 @@ Restore `watch_token`, `car_token` and `worker_url` to the same directory too. `
 the Worker in `worker_url`. If there is no Worker yet, follow the `deploy-worker` skill first. `build.mts` creates a new watch token if
 it is missing, and the Worker rejects it until `scripts/upload-token-checksums.mts` is run.
 
-## 4. USB access
+## 5. USB access
 
 On the Proxmox host (the container is 112, `devbox`):
 
@@ -68,16 +83,16 @@ lxc.mount.entry: /dev/bus/usb dev/bus/usb none bind,optional,create=dir
 
 The whole USB directory is shared because the device number changes on every replug.
 
-## 5. Worker
+## 6. Worker
 
 ```bash
-cd worker && pnpm install && pnpm test
+(cd worker && pnpm install && pnpm test)
 ```
 
-## 6. Verify
+## 7. Verify
 
 ```bash
 scripts/build.mts --test && scripts/simulate.mts --test
 scripts/build.mts && scripts/simulate.mts
-mtp-detect | grep Model    # vívoactive 5
+mtp-detect | grep Model    # vívoactive 5, or your watch
 ```

@@ -142,14 +142,18 @@ watch faces the time of the alarm. The `--demo` build always shows the bell.
 
 ## Car
 
-A lock at the top (gray when locked, bright red and open when not) and a battery line above the time, like
-that of the watch (`drawCar`). `POST /car` updates both with one request, sent by Home Assistant. The
+A lock at the top (green when locked, bright red and open when not, dark gray when stale) and a battery line above the time,
+like that of the watch (`drawCar`). `POST /car` updates both with one request from any system, such as Home Assistant. The
 data is about the owner of the Worker, so nothing about the car or its entities may be in this repo.
 
 - The Worker keeps only the latest update, in Workers KV for two hours (`worker/src/car.ts`). `/watch`
   leaves `car` out when there is none.
 - The car is **silently hidden** when it is not known. There is no status dot or error text. If the fetches
   fail, `CarStore` hides it two hours after the update.
+- `measuredAt` is when the car was measured, and `time` is when the update arrived. The lock is stale when `measuredAt` is over
+  35 minutes old (`CarStore.isStale`), or `time` if `measuredAt` is missing. Hiding the car depends only on `time`, so that a
+  sleeping car has a dark lock instead of none. The battery line does not show staleness.
+- `measuredAt` is optional in `POST /car` (`worker/src/timestamp.ts`). Datetimes without an offset are rejected instead of guessed.
 - The arrow of the price ring is right above the lock between 11:45 and 12:15. Check it at that time if the lock changes.
 
 ## Fetching

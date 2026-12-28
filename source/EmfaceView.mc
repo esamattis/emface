@@ -85,7 +85,7 @@ class EmfaceView extends WatchUi.WatchFace {
     private function drawCar(dc as Dc, x as Number, y as Number) as Void {
         var isLocked = _fetcher.car.isLocked();
         if (isLocked != null) {
-            Icons.drawLock(dc, x, y - 148, isLocked);
+            Icons.drawLock(dc, x, y - 148, isLocked, _fetcher.car.isStale());
         }
         var battery = _fetcher.car.battery();
         if (battery != null) {

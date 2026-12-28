@@ -420,11 +420,26 @@ function testCar(logger as Test.Logger) as Boolean {
     fetcher = new Fetcher();
     Test.assertEqual(fetcher.car.battery() as Float, 72.0);
     Test.assertEqual(fetcher.car.isLocked() as Boolean, false);
+    Test.assert(!fetcher.car.isStale());
+
+    // Stale by the time of the measurement, but not hidden even if that is days ago.
+    fetcher.store({ "time" => now, "code" => 200, "car" => { "battery" => 72, "locked" => true, "time" => now, "measuredAt" => now - 34 * 60 } });
+    Test.assert(!fetcher.car.isStale());
+    fetcher.store({ "time" => now, "code" => 200, "car" => { "battery" => 72, "locked" => true, "time" => now, "measuredAt" => now - 36 * 60 } });
+    Test.assert(fetcher.car.isStale());
+    fetcher.store({ "time" => now, "code" => 200, "car" => { "battery" => 72, "locked" => true, "time" => now, "measuredAt" => now - 3 * 86400 } });
+    Test.assert(new Fetcher().car.isStale());
+    Test.assertEqual(fetcher.car.isLocked() as Boolean, true);
+
+    // By the time of arrival when the measurement is not known.
+    fetcher.store({ "time" => now, "code" => 200, "car" => { "battery" => 72, "locked" => true, "time" => now - 36 * 60 } });
+    Test.assert(fetcher.car.isStale());
 
     // Hidden when the Worker does not know it any more.
     fetcher.store({ "time" => now, "code" => 200, "car" => null });
     Test.assert(fetcher.car.battery() == null);
     Test.assert(new Fetcher().car.isLocked() == null);
+    Test.assert(!fetcher.car.isStale());
 
     // Hidden when it is too old, or from before the clock was set back.
     fetcher.store({ "time" => now, "code" => 200, "car" => { "battery" => 72, "locked" => true, "time" => now - 7300 } });

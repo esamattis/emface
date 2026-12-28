@@ -140,12 +140,17 @@ const ROAD = icon(
     '<path fill-rule="evenodd" d="M-4-9H4L10 9H-10zM-1-7V-3H1V-7zM-1-1V3H1V-1zM-1 5V9H1V5z"/>',
 );
 
-const LOCKED = icon(
-    '<g fill="#AAA"><rect x="-7" y="0" width="14" height="10" rx="2"/><path d="M-4.5 1V-4a4.5 4.5 0 0 1 9 0V1" fill="none" stroke="#AAA" stroke-width="2.4"/></g>',
-);
-const UNLOCKED = icon(
-    '<g fill="#F00"><rect x="-10" y="0" width="13" height="10" rx="2"/><path d="M0 1V-4a4.3 4.3 0 0 1 8.6 0V1" fill="none" stroke="#F00" stroke-width="2.4"/></g>',
-);
+const locked = (color: string) =>
+    icon(
+        `<g fill="${color}"><rect x="-7" y="0" width="14" height="10" rx="2"/><path d="M-4.5 1V-4a4.5 4.5 0 0 1 9 0V1" fill="none" stroke="${color}" stroke-width="2.4"/></g>`,
+    );
+const unlocked = (color: string) =>
+    icon(
+        `<g fill="${color}"><rect x="-10" y="0" width="13" height="10" rx="2"/><path d="M0 1V-4a4.3 4.3 0 0 1 8.6 0V1" fill="none" stroke="${color}" stroke-width="2.4"/></g>`,
+    );
+const LOCKED_COLOR = "#00C950";
+const UNLOCKED_COLOR = "#F00";
+const STALE_LOCK_COLOR = "#555";
 
 // The forecast symbols, with the same shapes and colors as drawWeather in source/Icons.mc.
 const cloud = (x: number, y: number) =>
@@ -267,7 +272,7 @@ ${numberedFaceSvg()}
 <ol class="parts">
 <li><strong>Price ring.</strong> Next 12 hours in 15-minute segments, placed like an analog clock. The <a href="#prices">color</a> goes from green for cheap to red for expensive.</li>
 <li><strong>White arrow.</strong> Current 15 minutes. Future prices go clockwise from here.</li>
-<li><strong>Car lock.</strong> ${LOCKED} Gray when locked, ${UNLOCKED} bright red and open when not. Only shown if you <a href="${CAR_API}">send the state of your car</a>.</li>
+<li><strong>Car lock.</strong> ${locked(LOCKED_COLOR)} Green when locked, ${unlocked(UNLOCKED_COLOR)} bright red and open when not. ${locked(STALE_LOCK_COLOR)} ${unlocked(STALE_LOCK_COLOR)} Dark gray when the state is over 35 minutes old, so it may have changed. Only shown if you <a href="${CAR_API}">send the state of your car</a>.</li>
 <li><strong>Current price.</strong> Rounded to a whole number in c/kWh (one decimal if negative), with a <a href="#status">status dot</a>.</li>
 <li><strong>Date.</strong></li>
 <li><strong>Bell.</strong> Shown when an alarm is set. Garmin does not tell watch faces the alarm time.</li>

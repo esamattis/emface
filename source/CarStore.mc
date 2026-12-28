@@ -7,6 +7,9 @@ import Toybox.Time;
 class CarStore {
     // The Worker forgets the car after the same time. This is for when the fetches fail.
     private const MAX_AGE = 2 * 3600;
+    // When the lock is shown as stale, in seconds since the car was measured. Allows for the time between
+    // the fetches and one that is missed.
+    private const STALE_AGE = 35 * 60;
     // The clocks of the watch and the Worker may differ a little.
     private const MAX_AHEAD = 5 * 60;
 
@@ -56,6 +59,18 @@ class CarStore {
     function isLocked() as Boolean? {
         var car = current();
         return car != null ? car["locked"] as Boolean : null;
+    }
+
+    // True if the car was measured so long ago that the lock may have changed. The battery is not that urgent.
+    function isStale() as Boolean {
+        var car = current();
+        if (car == null) {
+            return false;
+        }
+        // Missing in data from an old Worker.
+        var measured = car["measuredAt"] as Object?;
+        var time = measured instanceof Number ? measured : car["time"] as Number;
+        return Time.now().value() - time > STALE_AGE;
     }
 
     // Only for successful fetches. data is null if the Worker does not know the car, which hides it.

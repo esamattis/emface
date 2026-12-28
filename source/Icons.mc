@@ -14,10 +14,11 @@ module Icons {
         dc.fillCircle(x, y + 8, 2);
     }
 
-    // The lock of the car: gray when locked, and bright red with the shackle swung open when not. Fits
-    // between the arrow of the price ring and the price, so it can't be higher.
-    function drawLock(dc as Dc, x as Number, y as Number, isLocked as Boolean) as Void {
-        dc.setColor(isLocked ? Graphics.COLOR_LT_GRAY : 0xFF0000, Graphics.COLOR_TRANSPARENT);
+    // The lock of the car: green when locked, and bright red with the shackle swung open when not. Dark
+    // gray when stale, so that only the shape tells the state. Fits between the arrow of the price ring and the price, so it can't be higher.
+    function drawLock(dc as Dc, x as Number, y as Number, isLocked as Boolean, isStale as Boolean) as Void {
+        var color = isLocked ? 0x00C950 : 0xFF0000;
+        dc.setColor(isStale ? Graphics.COLOR_DK_GRAY : color, Graphics.COLOR_TRANSPARENT);
         dc.fillRoundedRectangle(x - 9, y, 19, 13, 2);
         var shackle = isLocked ? x : x + 12;
         dc.setPenWidth(3);

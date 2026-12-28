@@ -48,19 +48,32 @@ It works with any car, and is optional.
 ```bash
 curl https://emface.your-subdomain.workers.dev/car \
     -H "Authorization: Bearer $(scripts/token.sh car)" \
-    --json '{"battery": 72, "locked": true}'
+    --json '{"battery": 72, "locked": true, "measuredAt": "2026-12-28T15:13:00+02:00"}'
 ```
 
-| Field     | Value                               |
-| --------- | ----------------------------------- |
-| `battery` | Percent, a number from 0 to 100     |
-| `locked`  | `true` or `false`                   |
+| Field        | Required | Value                                                                  |
+| ------------ | -------- | ---------------------------------------------------------------------- |
+| `battery`    | yes      | Percent, a number from 0 to 100                                        |
+| `locked`     | yes      | `true` or `false`                                                      |
+| `measuredAt` | no       | When the car was measured. The time when the update arrives if left out |
 
-Both are required. The response is 204 when saved, 400 if the data is not valid and 401 if the token is wrong.
+`measuredAt` can be:
 
-Only the latest update is kept, and it is deleted after two hours. Send it when something changes, and also at least once
-an hour. Without updates the watch hides the lock and the battery. The watch fetches about every 15 minutes, so the lock
-may have changed after that.
+- ISO 8601 or RFC 3339, such as `2026-12-28T15:13:00Z` or `2026-12-28 15:13:00.123456+02:00`
+- An email or HTTP date, such as `Mon, 28 Dec 2026 15:13:00 GMT`
+- A Unix timestamp in seconds or milliseconds, as a number or a string
+
+A datetime must have an offset, `Z`, `UTC` or `GMT`, because the Worker does not guess the time zone. The time may be at most
+5 minutes in the future.
+
+The response is 204 when saved, 400 if the data is not valid and 401 if the token is wrong.
+
+The lock on the watch turns dark gray when `measuredAt` is over 35 minutes old. Send the real time of the measurement,
+because otherwise an old state looks fresh when it is sent again.
+
+Send an update when something changes, and also about every 15 minutes, so that a fresh lock does not turn dark. Only the
+latest update is kept, and it is deleted two hours after it arrived, whatever its `measuredAt` is. After that the watch hides
+the lock and the battery. The watch fetches about every 15 minutes, so the lock may have changed after that.
 
 ### Home Assistant
 
@@ -77,7 +90,8 @@ rest_command:
     content_type: application/json
     payload: >-
       {{ {"battery": states("sensor.car_battery") | float,
-          "locked": is_state("lock.car", "locked")} | to_json }}
+          "locked": is_state("lock.car", "locked"),
+          "measuredAt": states.lock.car.last_reported.isoformat()} | to_json }}
 
 automation:
   - alias: Send the car to emface
@@ -93,6 +107,10 @@ automation:
     actions:
       - action: rest_command.emface_car
 ```
+
+`last_reported` is when Home Assistant last got the state of the lock, even if it did not change. It may be later than
+when the car itself reported it. Some integrations update it only when the state changes, which makes the lock dark most of the
+time. If yours does, use a sensor that has the time of the last contact with the car, or leave `measuredAt` out.
 
 ## Data sources
 

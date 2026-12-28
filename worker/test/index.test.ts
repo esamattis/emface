@@ -204,10 +204,50 @@ test("returns the car for two hours after an update", async () => {
 
     assert.equal(response.status, 204);
     assert.partialDeepStrictEqual(await (await get("/watch")).json(), {
-        car: { battery: 72, locked: false, time: now.getTime() / 1000 },
+        car: {
+            battery: 72,
+            locked: false,
+            time: now.getTime() / 1000,
+            // The time of arrival, because the sender did not tell it.
+            measuredAt: now.getTime() / 1000,
+        },
     });
     mock.timers.tick(2 * 3600 * 1000);
     assert.doesNotMatch(await (await get("/watch")).text(), /"car"/);
+});
+
+test("tells when the car was measured", async () => {
+    mockUpstream(failure, failure);
+    const time = now.getTime() / 1000;
+    const send = async (measuredAt: string | number) => {
+        const body = JSON.stringify({ battery: 72, locked: true, measuredAt });
+        assert.equal((await postCar(body)).status, 204, body);
+        const { car }: { car?: unknown } = await (await get("/watch")).json();
+        return car;
+    };
+    const car = { battery: 72, locked: true, time };
+
+    // A sleeping car may not have been measured for days.
+    assert.deepEqual(await send(time - 3 * 86400), {
+        ...car,
+        measuredAt: time - 3 * 86400,
+    });
+    assert.deepEqual(await send(new Date(now.getTime() - 60e3).toISOString()), {
+        ...car,
+        measuredAt: time - 60,
+    });
+    // The clock of the sender is a little ahead.
+    assert.deepEqual(await send(time + 299), { ...car, measuredAt: time });
+});
+
+test("returns a car that was saved without the time of the measurement", async () => {
+    mockUpstream(failure, failure);
+    const car = { battery: 72, locked: true, time: now.getTime() / 1000 };
+    await kv.put("car", JSON.stringify(car), { expirationTtl: 7200 });
+    const { car: actual }: { car?: unknown } = await (
+        await get("/watch")
+    ).json();
+    assert.deepEqual(actual, car);
 });
 
 test("returns the other data when the car fails", async () => {
@@ -224,6 +264,7 @@ test("returns the other data when the car fails", async () => {
 });
 
 test("rejects bad updates of the car", async () => {
+    mockUpstream(failure, failure);
     const good = '{"battery": 72, "locked": true}';
     assert.equal((await postCar(good, "watch-token")).status, 401);
     assert.equal((await get("/car")).status, 405);
@@ -235,6 +276,12 @@ test("rejects bad updates of the car", async () => {
         '{"battery": "72", "locked": true}',
         '{"battery": 101, "locked": true}',
         '{"battery": 72, "locked": "off"}',
+        '{"battery": 72, "locked": true, "measuredAt": null}',
+        '{"battery": 72, "locked": true, "measuredAt": ""}',
+        '{"battery": 72, "locked": true, "measuredAt": 0}',
+        '{"battery": 72, "locked": true, "measuredAt": "unknown"}',
+        '{"battery": 72, "locked": true, "measuredAt": "2020-01-01 12:00:00"}',
+        `{"battery": 72, "locked": true, "measuredAt": ${now.getTime() / 1000 + 301}}`,
     ]) {
         assert.equal((await postCar(body)).status, 400, body);
     }

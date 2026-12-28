@@ -94,7 +94,9 @@ async function updateCar(request: Request, kv: CarStorage): Promise<Response> {
     const data: unknown = await request.json().catch(() => null);
     if (!(await saveCar(kv, data, new Date()))) {
         return Response.json(
-            { error: 'Send {"battery": 72, "locked": true}' },
+            {
+                error: 'Send {"battery": 72, "locked": true, "measuredAt": "2026-12-28T15:13:00Z"}. measuredAt is optional. It is a datetime with an offset or a Unix timestamp, and not in the future.',
+            },
             { status: 400 },
         );
     }

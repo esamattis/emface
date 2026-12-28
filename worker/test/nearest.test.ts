@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { afterEach, mock, test } from "node:test";
 import { FALLBACK_STATIONS } from "../src/fallback-stations.generated.ts";
 import {
     distanceKm,
+    getNearestTemperature,
     nearestStations,
     parseLocation,
-    pickRecent,
 } from "../src/nearest.ts";
+import type { StationInfo } from "../src/station-list.ts";
 
 const utti = { lat: 60.9, lon: 26.94 };
 
@@ -14,7 +15,7 @@ test("finds the nearest stations in order", () => {
     const stations = nearestStations(utti, FALLBACK_STATIONS);
     const distances = stations.map((station) => distanceKm(utti, station));
 
-    assert.equal(stations.length, 4);
+    assert.equal(stations.length, 8);
     assert.equal(stations[0]?.id, "101191");
     assert.deepEqual(
         distances,
@@ -35,19 +36,81 @@ test("measures distances", () => {
     assert.ok(Math.abs(distanceKm(helsinki, tampere) - 161) < 2);
 });
 
-test("skips stations without a recent observation", () => {
-    const now = new Date("2026-12-27T12:00:00Z");
-    const seconds = now.getTime() / 1000;
-    const stations = nearestStations(utti, FALLBACK_STATIONS);
-    const old = { temperature: 1, gust: null, time: seconds - 7200 };
-    const recent = { temperature: 2, gust: 5.1, time: seconds - 600 };
+const now = new Date("2026-12-27T12:00:00Z");
 
-    assert.deepEqual(pickRecent(stations, [null, old, recent], now), {
-        ...recent,
-        station: stations[2]?.name,
-        source: stations[2]?.source,
+/** Road stations 1, 2, 3... with 1 being the nearest. */
+const roadStations = (count: number): StationInfo[] =>
+    Array.from({ length: count }, (_, index) => ({
+        source: "road",
+        id: String(index + 1),
+        name: `Road ${index + 1}`,
+        lat: utti.lat + (index + 1) / 100,
+        lon: utti.lon,
+    }));
+
+/** Gets the temperature when the stations have observations of these ages. */
+async function nearestWithAges(count: number, ages: Record<string, number>) {
+    mock.method(console, "error", () => {});
+    const upstream = mock.method(globalThis, "fetch", async (url: string) => {
+        const id = /stations\/(\d+)\/data/.exec(url)?.[1] ?? "";
+        const minutes = ages[id];
+        if (minutes === undefined) {
+            return new Response("Down", { status: 503 });
+        }
+        const measuredTime = new Date(
+            now.getTime() - minutes * 60_000,
+        ).toISOString();
+        return Response.json({
+            sensorValues: [{ name: "ILMA", measuredTime, value: 1.5 }],
+        });
     });
-    assert.equal(pickRecent(stations, [null, old], now), null);
+    const temperature = await getNearestTemperature(
+        utti,
+        roadStations(count),
+        now,
+    );
+    return {
+        station: temperature?.station,
+        requests: upstream.mock.callCount(),
+    };
+}
+
+afterEach(() => {
+    mock.restoreAll();
+});
+
+test("uses the nearest station with a fresh observation", async () => {
+    assert.deepEqual(await nearestWithAges(9, { 1: 10, 2: 1 }), {
+        station: "Road 1",
+        requests: 4,
+    });
+    // The first one is broken and the second one is late.
+    assert.deepEqual(await nearestWithAges(9, { 2: 55, 3: 39, 4: 1 }), {
+        station: "Road 3",
+        requests: 4,
+    });
+});
+
+test("tries the next stations when the nearest ones are not fresh", async () => {
+    assert.deepEqual(await nearestWithAges(9, { 2: 55, 6: 5 }), {
+        station: "Road 6",
+        requests: 8,
+    });
+    assert.deepEqual(await nearestWithAges(3, {}), {
+        station: undefined,
+        requests: 3,
+    });
+});
+
+test("uses a late observation when no station has a fresh one", async () => {
+    assert.deepEqual(await nearestWithAges(9, { 1: 61, 3: 55, 6: 45, 9: 1 }), {
+        station: "Road 3",
+        requests: 8,
+    });
+    assert.deepEqual(await nearestWithAges(9, { 1: 61 }), {
+        station: undefined,
+        requests: 8,
+    });
 });
 
 test("validates locations", () => {

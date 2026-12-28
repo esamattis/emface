@@ -3,10 +3,11 @@ export async function fetchUpstream(
     url: string | URL,
     cacheSeconds: number,
     headers: Record<string, string> = {},
+    timeoutMs = 10_000,
 ): Promise<Response> {
     const response = await fetch(url, {
         headers,
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(timeoutMs),
         cf: {
             cacheEverything: true,
             cacheTtlByStatus: { "200-299": cacheSeconds, "300-599": 0 },

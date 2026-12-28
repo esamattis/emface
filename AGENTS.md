@@ -127,6 +127,10 @@ stays in use if that fails. `src/fallback-stations.generated.ts` is **only a fal
 nothing is cached, such as after the cache has been evicted. Update it now and then with
 `pnpm run update-fallback-stations`.
 
+The Worker asks the 4 nearest stations at the same time, and the next 4 if none of those has an
+observation under 40 minutes old (`src/nearest.ts`). The nearest fresh one wins, and if there is none,
+the nearest one under an hour old. 40 minutes is also when the watch shows the observation as late.
+
 The location of the user must not end up in logs, so invocation logs
 are off.
 

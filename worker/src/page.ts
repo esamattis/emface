@@ -243,7 +243,7 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <div id="location">
 <h3>Location</h3>
 <p>Watch faces cannot turn on GPS, so emface uses the last GPS fix or Garmin’s weather location. Coordinates are rounded to about 1 km before leaving the watch.</p>
-<p>This service checks the four nearest FMI and Fintraffic stations within 100 km and returns the closest reading from the past hour. Your location is not stored, and FMI and Fintraffic do not receive it.</p>
+<p>This service checks up to eight of the nearest FMI and Fintraffic stations within 100 km. It returns the closest reading from the past 40 minutes, or if there is none, the closest from the past hour. Your location is not stored, and FMI and Fintraffic do not receive it.</p>
 <p>For the forecast, Open-Meteo gets the location rounded to about 10 km.</p>
 </div>
 </div>

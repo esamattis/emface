@@ -15,9 +15,13 @@ export interface NearestTemperature extends Observation {
     source: Station["source"];
 }
 
-// The nearest station may be broken, so ask a few at the same time.
-const CANDIDATES = 4;
+// The nearest station may be broken, so ask a few at the same time, and the
+// next few if none of them has a fresh observation.
+const BATCH_SIZE = 4;
+const MAX_CANDIDATES = 2 * BATCH_SIZE;
 const MAX_DISTANCE_KM = 100;
+// The watch shows older observations as late, with a yellow dot.
+const FRESH_SECONDS = 40 * 60;
 const MAX_AGE_SECONDS = 3600;
 
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
@@ -54,17 +58,18 @@ export function nearestStations(
         }))
         .filter(({ distance }) => distance <= MAX_DISTANCE_KM)
         .sort((a, b) => a.distance - b.distance)
-        .slice(0, CANDIDATES)
+        .slice(0, MAX_CANDIDATES)
         .map(({ station }) => station);
 }
 
-/** The first of the observations, sorted by distance, that is recent. */
-export function pickRecent(
+/** The first of the observations, sorted by distance, that is new enough. */
+function pickNearest(
     stations: StationInfo[],
     observations: (Observation | null)[],
     now: Date,
+    maxAgeSeconds: number,
 ): NearestTemperature | null {
-    const oldest = now.getTime() / 1000 - MAX_AGE_SECONDS;
+    const oldest = now.getTime() / 1000 - maxAgeSeconds;
 
     for (const [index, station] of stations.entries()) {
         const observation = observations[index];
@@ -80,11 +85,27 @@ export function pickRecent(
     return null;
 }
 
+/**
+ * From the nearest station with a fresh observation, or if there is none, from
+ * the nearest one that is not too old.
+ */
 export async function getNearestTemperature(
     location: Location,
     all: StationInfo[],
     now: Date,
 ): Promise<NearestTemperature | null> {
     const stations = nearestStations(location, all);
-    return pickRecent(stations, await getTemperatures(stations, now), now);
+    const observations: (Observation | null)[] = [];
+
+    for (let start = 0; start < stations.length; start += BATCH_SIZE) {
+        const batch = stations.slice(start, start + BATCH_SIZE);
+        observations.push(...(await getTemperatures(batch, now)));
+
+        const fresh = pickNearest(stations, observations, now, FRESH_SECONDS);
+        if (fresh) {
+            return fresh;
+        }
+    }
+
+    return pickNearest(stations, observations, now, MAX_AGE_SECONDS);
 }

@@ -2,6 +2,8 @@ import { z } from "zod/mini";
 import { fetchUpstream } from "./upstream.ts";
 
 const CACHE_SECONDS = 120;
+// Short, because a station that hangs delays the whole response.
+const TIMEOUT_MS = 3000;
 
 export interface Station {
     source: "fmi" | "road";
@@ -117,7 +119,7 @@ async function fetchFmi(id: string, now: Date) {
     url.searchParams.set("parameters", "t2m,windgust");
     url.searchParams.set("starttime", new Date(start).toISOString());
 
-    const response = await fetchUpstream(url, CACHE_SECONDS);
+    const response = await fetchUpstream(url, CACHE_SECONDS, {}, TIMEOUT_MS);
     return parseFmiObservation(await response.text());
 }
 
@@ -126,6 +128,7 @@ async function fetchRoad(id: string) {
         `https://tie.digitraffic.fi/api/weather/v1/stations/${id}/data`,
         CACHE_SECONDS,
         { "Digitraffic-User": "emface" },
+        TIMEOUT_MS,
     );
     return parseRoadObservation(await response.json());
 }

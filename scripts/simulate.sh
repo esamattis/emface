@@ -3,6 +3,7 @@
 #   (none)  runs bin/emface.prg, saves bin/simulator.png
 #   --demo  runs bin/emface-demo.prg, saves bin/simulator-demo.png
 #   --test  runs the unit tests in bin/emface-test.prg, fails if any of them fails
+# SIM_HOLD=290 holds a finger at that height of the 390x390 screen before the screenshot.
 # Only one can run at a time, because the simulator uses a fixed port.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -48,6 +49,13 @@ for _ in $(seq 120); do
 done
 [ "$size" -gt 900 ] || { echo "The app did not load, see $LOG" >&2; exit 1; }
 sleep "${SIM_WAIT:-3}"
+if [ -n "${SIM_HOLD:-}" ]; then
+    # The screen starts at 98,263 in the window.
+    xdotool mousemove $((98 + 195)) $((263 + SIM_HOLD)) mousedown 1
+    sleep 1.5
+    xdotool mouseup 1
+    sleep 1
+fi
 import -window root -crop 588x944+0+0 +repage "$PNG"
 echo "Saved $PWD/$PNG"
 if grep -A2 '^Error:' "$LOG"; then

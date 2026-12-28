@@ -14,7 +14,11 @@ export async function fetchUpstream(
     });
 
     if (!response.ok) {
-        throw new Error(`${url} responded with ${response.status}`);
+        // Without the query, because it may have the location and errors are logged.
+        const { origin, pathname } = new URL(url);
+        throw new Error(
+            `${origin}${pathname} responded with ${response.status}`,
+        );
     }
 
     return response;

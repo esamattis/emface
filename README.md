@@ -1,9 +1,9 @@
 # emface
 
 Garmin vívoactive 5 watch face in Monkey C, with a ring of electricity prices for the next 12 hours
-and the temperature and gust of the nearest weather station.
+the temperature and gust of the nearest weather station, and the forecast for the day.
 [How to read it](https://emface.esamatti.fi/). The data comes from
-[porssisahko.net](https://porssisahko.net/api), FMI and [Digitraffic](https://www.digitraffic.fi/) through the Cloudflare Worker in `worker/`.
+[porssisahko.net](https://porssisahko.net/api), FMI, [Digitraffic](https://www.digitraffic.fi/) and [Open-Meteo](https://open-meteo.com/) through the Cloudflare Worker in `worker/`.
 
 ```bash
 scripts/build.sh     # build bin/emface.prg

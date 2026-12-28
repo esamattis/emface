@@ -14,7 +14,8 @@ class EmfaceApp extends Application.AppBase {
 
     (:typecheck(disableBackgroundCheck))
     function getInitialView() as [Views] or [Views, InputDelegates] {
-        return [new EmfaceView(fetcher())];
+        var view = new EmfaceView(fetcher());
+        return [view, new EmfaceDelegate(view)];
     }
 
     function getServiceDelegate() as [ServiceDelegate] {

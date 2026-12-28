@@ -71,7 +71,7 @@ class TemperatureStore {
             && isNumeric(value);
     }
 
-    private static function isNumeric(value as Object?) as Boolean {
+    static function isNumeric(value as Object?) as Boolean {
         return value instanceof Number || value instanceof Float || value instanceof Double;
     }
 

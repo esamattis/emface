@@ -1,17 +1,17 @@
-// The screenshots on the front page. public/face.png is made with
-// scripts/update-page-screenshot.sh, and its coordinates are those of the
+// The screenshots on the front page. They are made with
+// scripts/update-page-screenshot.sh, and the coordinates are those of the
 // 390x390 screen in source/EmfaceView.mc.
 const CENTER = 195;
 
 /** The arrow moves a step every 15 minutes. It is always 13 in the screenshot. */
-const SCREENSHOT_MINUTE = 32;
+const SCREENSHOT_MINUTE = 44;
 
 function currentArrow() {
     const slot = 4 + Math.floor(SCREENSHOT_MINUTE / 15);
     const angle = ((slot + 0.5) * 7.5 * Math.PI) / 180;
     return {
-        x: Math.round(CENTER + 161 * Math.sin(angle)),
-        y: Math.round(CENTER - 161 * Math.cos(angle)),
+        x: Math.round(CENTER + 169 * Math.sin(angle)),
+        y: Math.round(CENTER - 169 * Math.cos(angle)),
     };
 }
 
@@ -28,7 +28,7 @@ const arrow = currentArrow();
 
 // In the order of the explanations on the page.
 const CALLOUTS: Callout[] = [
-    { side: "right", x: 376, y: 165, labelY: 160 },
+    { side: "right", x: 378, y: 165, labelY: 160 },
     { side: "right", x: arrow.x + 8, y: arrow.y - 2, labelY: 48 },
     { side: "left", x: 125, y: 68, labelY: 48 },
     { side: "left", x: 107, y: 100, labelY: 118 },
@@ -49,16 +49,22 @@ function callouts(): string {
     }).join("\n");
 }
 
-/** The round screen in its case. Both pictures are on the same page, so the clip path needs an id. */
-function watch(clipId: string): string {
+/** The round screen in its case. All pictures are on the same page, so the clip path needs an id. */
+function watch(clipId: string, image = "/face.png"): string {
     return `<clipPath id="${clipId}"><circle cx="${CENTER}" cy="${CENTER}" r="194"/></clipPath>
 <circle cx="${CENTER}" cy="${CENTER}" r="203" fill="#000" stroke="#3f4650" stroke-width="4"/>
-<image href="/face.png" width="390" height="390" clip-path="url(#${clipId})"/>`;
+<image href="${image}" width="390" height="390" clip-path="url(#${clipId})"/>`;
 }
 
 export function faceSvg(): string {
     return `<svg viewBox="-12 -12 414 414" role="img" aria-label="The watch face: a ring of colored price segments around the time, date, electricity price and weather">
 ${watch("screen")}
+</svg>`;
+}
+
+export function forecastSvg(): string {
+    return `<svg viewBox="-12 -12 414 414" role="img" aria-label="The forecast on the watch face: weekday, weather icon, lowest and highest temperature for today and tomorrow">
+${watch("forecast-screen", "/forecast.png")}
 </svg>`;
 }
 

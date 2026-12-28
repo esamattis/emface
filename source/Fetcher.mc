@@ -9,6 +9,7 @@ import Toybox.Time;
 class Fetcher {
     var prices as PriceStore = new PriceStore();
     var temperature as TemperatureStore = new TemperatureStore();
+    var forecast as ForecastStore = new ForecastStore();
 
     private var _location as String?;
     private var _updatedMinute as Number = 0;
@@ -96,6 +97,10 @@ class Fetcher {
         var time = result["time"] as Number;
         if (result.hasKey("temperature")) {
             temperature.onFetched(result["temperature"] as Object?, time);
+        }
+        // Comes with the temperature.
+        if (result.hasKey("forecast")) {
+            forecast.onFetched(result["forecast"] as Object?);
         }
         if (result.hasKey("prices")) {
             prices.onFetched(result["prices"] as Object?, time, System.getClockTime().timeZoneOffset);

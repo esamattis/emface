@@ -24,6 +24,7 @@ scripts/build.sh && scripts/simulate.sh
 `simulate.sh` needs no display. It starts the simulator under Xvfb, loads `bin/emface.prg`, saves
 `bin/simulator.png` and shuts everything down. It takes the screenshot 3 seconds after the face
 has loaded. To wait longer, for example for a price fetch, use `SIM_WAIT=6 scripts/simulate.sh`.
+`SIM_HOLD=290` first holds a finger at that height of the screen, which opens the forecast.
 The log with the `System.println` output is in `bin/simulator.log`.
 
 Pass the same option to both scripts for the other builds:
@@ -68,6 +69,22 @@ the location of Garmin's weather data. The simulator is in Kansas, so it shows n
 test with a real one, return a fixed location from `Location.current()` in a scratch copy that has
 a different app id in its manifest.
 
+## Forecast
+
+Touch and hold on the lower half of the face (`EmfaceDelegate`) switches between the current weather
+and the forecast. The current weather comes back after a minute. A watch face gets no other touch
+events on the vívoactive 5. Holding the upper half is left for the menu of the watch.
+
+The forecast has a row for today and tomorrow: weekday, icon, and the lowest (blue) and highest
+temperature. The icons are `sun`, `cloud`, `rain`, `snow` and `sleet` (both rain and snow). Above
+them is the name of the weather station, without the source icon. The watch picks the days by the
+local date and leaves out those it does not know.
+
+The data is from Open-Meteo. The Worker picks the icon from the hours between 7:00 and 22:00 that
+are left today, and caches the response for an hour, because the free API limits requests by IP address.
+Open-Meteo gets the location rounded to 0.1 degrees. The forecast is fetched with the temperature,
+works outside Finland, and has no status dot. If a fetch fails, the old forecast stays.
+
 ## Alarms
 
 A bell after the date tells that the watch has alarms (`alarmCount`). Connect IQ does not give
@@ -80,7 +97,7 @@ watch faces the time of the alarm. The `--demo` build always shows the bell.
   that is due with one request, to save battery.
 - `FetchSchedule` decides when. Prices: daily at 14:15, with retries until tomorrow's prices are
   cached. Temperature: at most every 15 minutes. Background events must be 5 minutes apart.
-- `Fetcher` runs the schedule and passes the results to `PriceStore` and `TemperatureStore`, which
+- `Fetcher` runs the schedule and passes the results to `PriceStore`, `TemperatureStore` and `ForecastStore`, which
   keep them in `Storage`. The face may be closed when a fetch ends and get the result hours later,
   so `FetchService` includes the start time and what it asked for. Use those, not the current time.
 
@@ -90,7 +107,7 @@ https://emface.esamatti.fi:
 - `/`: a landing page that tells what the face is for and how to read it, with a numbered screenshot. See "Keep the front
   page up to date".
 - `/watch?location=60.90,26.92&prices=1`: used by the watch face. Both parameters are optional.
-  Data that was not asked for or that failed is null.
+  The location is for the temperature and the forecast. Data that was not asked for or that failed is null.
   Prices start 12 hours ago.
 
 The station list is bundled in `src/stations.generated.ts`. Refresh it with

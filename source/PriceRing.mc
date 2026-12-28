@@ -8,7 +8,7 @@ import Toybox.Time;
 // Where a future price is not known, the price 12 hours earlier has the same place and is dimmed.
 class PriceRing {
     private const SEGMENTS = 48;
-    private const WIDTH = 20;
+    private const WIDTH = 12;
     private const GAP_DEGREES = 1.2;
     static const NO_PRICE = 0x333333;
 

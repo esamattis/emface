@@ -1,4 +1,4 @@
-import { faceSvg, numberedFaceSvg } from "./face.ts";
+import { faceSvg, forecastSvg, numberedFaceSvg } from "./face.ts";
 
 // Same as in source/PriceRing.mc.
 const PRICE_BANDS = [
@@ -55,7 +55,7 @@ a { color: #7cc4ff; }
 .reading { display: grid; gap: 24px 48px; margin-top: 24px; }
 figure { margin: 0; }
 svg { display: block; width: 100%; max-width: 560px; margin: 0 auto; }
-.hero svg { max-width: 290px; }
+.hero svg, #forecast svg { max-width: 290px; }
 svg.icon { display: inline-block; width: 20px; height: 20px; margin: 0; vertical-align: -4px; fill: var(--text); }
 svg .line { stroke: #7cc4ff; stroke-width: 1.5; opacity: 0.75; }
 svg .badge { fill: #7cc4ff; }
@@ -138,7 +138,7 @@ const bands = PRICE_BANDS.map(
 
 const TITLE = "emface – Garmin watch face for Finland";
 const DESCRIPTION =
-    "Garmin vívoactive 5 watch face for Finland. Shows the next 12 hours of electricity spot prices and weather from the nearest station.";
+    "Garmin vívoactive 5 watch face for Finland. Shows the next 12 hours of electricity spot prices, weather from the nearest station and the forecast.";
 
 const PAGE = `<!doctype html>
 <html lang="en">
@@ -165,7 +165,7 @@ ${faceSvg()}
 <figcaption class="caption">Made-up data showing all price colors.</figcaption>
 </figure>
 <div class="about">
-<p class="intro">Shows the next 12 hours of electricity spot prices as a ring, and temperature and wind gusts from the nearest weather station.</p>
+<p class="intro">Shows the next 12 hours of electricity spot prices as a ring, temperature and wind gusts from the nearest weather station, and the forecast for today and tomorrow.</p>
 <p class="small">Personal project, not made by Garmin.</p>
 </div>
 </div>
@@ -187,8 +187,23 @@ ${numberedFaceSvg()}
 <li><strong>Weather station.</strong> Nearest station to <a href="#location">your location</a>. Long names are cut.</li>
 <li><strong>Temperature.</strong> Latest measurement in °C, rounded to a whole number.</li>
 <li><strong>Wind gust.</strong> Latest gust in m/s, rounded to a whole number. Left out if the station does not measure wind.</li>
-<li><strong>Reading age.</strong> Minutes since the measurement, with a <a href="#status">status dot</a>. Weather is hidden after two hours.</li>
+<li><strong>Reading age.</strong> Minutes since the measurement, with a <a href="#status">status dot</a>. The measurement is hidden after two hours.</li>
 </ol>
+</div>
+</section>
+
+<section id="forecast">
+<h2>Forecast</h2>
+<div class="details">
+<figure>
+${forecastSvg()}
+</figure>
+<div>
+<p>Touch and hold the lower half of the face to switch between the current weather and the forecast. The current weather comes back after a minute.</p>
+<p>Each row has the weekday, the weather, and the lowest (blue) and highest temperature of the day in °C. The first row is today and the second is tomorrow.</p>
+<p>The icons are sun, sun behind a cloud, rain, snow, and both rain and snow. They cover the hours between 7:00 and 22:00, for today only those that are left.</p>
+<p>The name is the nearest weather station, but the forecast is from Open-Meteo.</p>
+</div>
 </div>
 </section>
 
@@ -221,19 +236,20 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <div class="details">
 <div>
 <h3>Updates</h3>
-<p>The watch fetches data through Garmin Connect on your phone. Prices update daily at 14:15, and retry until tomorrow’s prices are ready (after 5 minutes at first, later once an hour). Weather updates at most every 15 minutes.</p>
+<p>The watch fetches data through Garmin Connect on your phone. Prices update daily at 14:15, and retry until tomorrow’s prices are ready (after 5 minutes at first, later once an hour). Weather and the forecast update together, at most every 15 minutes. If the forecast cannot be fetched, the last one stays until its day is over.</p>
 <p>In always-on mode, only the dimmed time is shown.</p>
 </div>
 <div id="location">
 <h3>Location</h3>
 <p>Watch faces cannot turn on GPS, so emface uses the last GPS fix or Garmin’s weather location. Coordinates are rounded to about 1 km before leaving the watch.</p>
-<p>This service checks the four nearest FMI and Fintraffic stations within 100 km and returns the closest reading from the past hour. Your location is not stored, and the weather providers do not receive it.</p>
+<p>This service checks the four nearest FMI and Fintraffic stations within 100 km and returns the closest reading from the past hour. Your location is not stored, and FMI and Fintraffic do not receive it.</p>
+<p>For the forecast, Open-Meteo gets the location rounded to about 10 km.</p>
 </div>
 </div>
 </section>
 
 <footer>
-<p>Prices from <a href="https://porssisahko.net/">porssisahko.net</a>. Weather from <a href="https://en.ilmatieteenlaitos.fi/open-data">Finnish Meteorological Institute</a> and <a href="https://www.digitraffic.fi/en/">Fintraffic / digitraffic.fi</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+<p>Prices from <a href="https://porssisahko.net/">porssisahko.net</a>. Weather from <a href="https://en.ilmatieteenlaitos.fi/open-data">Finnish Meteorological Institute</a> and <a href="https://www.digitraffic.fi/en/">Fintraffic / digitraffic.fi</a>. Forecast from <a href="https://open-meteo.com/">Open-Meteo</a>. All weather data is <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, and rounded or summarized for the watch.</p>
 </footer>
 </main>
 </body>

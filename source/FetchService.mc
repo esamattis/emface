@@ -10,8 +10,8 @@ import Toybox.Time;
 // The original APIs are too large for it, so worker/ relays the data. Everything that is due
 // is fetched with one request.
 //
-// Exits with {"time" => when the fetch started, "code" => response code}, and "temperature" and
-// "prices" if they were asked for. Those are null if they could not be fetched. The face may be
+// Exits with {"time" => when the fetch started, "code" => response code}, and "temperature", "forecast"
+// and "prices" if they were asked for. Those are null if they could not be fetched. The face may be
 // closed, for example during an activity, and get the result hours later.
 (:background)
 class FetchService extends System.ServiceDelegate {
@@ -29,6 +29,7 @@ class FetchService extends System.ServiceDelegate {
         if (location instanceof String && DueTimes.isDue("temperatureDue", now)) {
             params["location"] = location;
             _result["temperature"] = null;
+            _result["forecast"] = null;
         }
         if (DueTimes.isDue("pricesDue", now)) {
             params["prices"] = "1";
@@ -53,6 +54,7 @@ class FetchService extends System.ServiceDelegate {
         _result["code"] = code;
         if (code == 200 && data instanceof Dictionary) {
             copy(data, "temperature");
+            copy(data, "forecast");
             copy(data, "prices");
         }
         Background.exit(_result);

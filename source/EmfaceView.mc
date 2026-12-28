@@ -10,10 +10,15 @@ class EmfaceView extends WatchUi.WatchFace {
     // Fits between the price ring and its marker at the height of the station name, with the icon.
     private const STATION_WIDTH = 270;
     private const ICON_GAP = 8;
+    private const MIN_COLOR = 0x8EC5FF;
+    // How long the forecast is shown, in seconds.
+    static const FORECAST_TIME = 60;
 
     private var _lowPower as Boolean = false;
     private var _fetcher as Fetcher;
     private var _ring as PriceRing?;
+    // When the forecast was opened. Null shows the current weather.
+    private var _forecastOpened as Number?;
 
     function initialize(fetcher as Fetcher) {
         WatchFace.initialize();
@@ -52,7 +57,23 @@ class EmfaceView extends WatchUi.WatchFace {
         dc.drawText(x, y - 35, Graphics.FONT_NUMBER_HOT, time, center);
         drawPrice(dc, x, y);
         drawDate(dc, x, y);
-        drawTemperature(dc, x, y);
+        if (isForecastOpen(_forecastOpened, Time.now().value())) {
+            drawForecast(dc, x, y);
+        } else {
+            drawTemperature(dc, x, y);
+        }
+    }
+
+    // Switches between the current weather and the forecast.
+    function toggleForecast() as Void {
+        var now = Time.now().value();
+        _forecastOpened = isForecastOpen(_forecastOpened, now) ? null : now;
+        WatchUi.requestUpdate();
+    }
+
+    static function isForecastOpen(opened as Number?, now as Number) as Boolean {
+        // The clock may be set back.
+        return opened != null && now >= opened && now - opened < FORECAST_TIME;
     }
 
     // Current price in c/kWh, in the same color as on the ring.
@@ -118,6 +139,43 @@ class EmfaceView extends WatchUi.WatchFace {
         }
         drawStation(dc, x, y + 33, store.station(), store.source());
         drawReadings(dc, x, y + 74, whole(temperature) + "°", store.gust());
+    }
+
+    // Station name, and today and tomorrow below each other.
+    private function drawForecast(dc as Dc, x as Number, y as Number) as Void {
+        // Without the icon, because the source of the forecast is not the station.
+        if (_fetcher.temperature.get() != null) {
+            drawStation(dc, x, y + 33, _fetcher.temperature.station(), null);
+        }
+        var today = _fetcher.forecast.get(0);
+        var tomorrow = _fetcher.forecast.get(1);
+        if (today == null && tomorrow == null) {
+            dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+            dc.drawText(x, y + 74, Graphics.FONT_XTINY, "No forecast",
+                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+            return;
+        }
+        drawForecastDay(dc, x, y + 74, 0, today);
+        drawForecastDay(dc, x, y + 114, 1, tomorrow);
+    }
+
+    // Weekday, icon, and the lowest and highest temperature in columns.
+    private function drawForecastDay(dc as Dc, x as Number, y as Number, offset as Number,
+            forecast as Dictionary?) as Void {
+        if (forecast == null) {
+            return;
+        }
+        var font = Graphics.FONT_XTINY;
+        var right = Graphics.TEXT_JUSTIFY_RIGHT | Graphics.TEXT_JUSTIFY_VCENTER;
+        var weekday = Gregorian.info(ForecastStore.noon(Time.today(), offset), Time.FORMAT_MEDIUM).day_of_week as String;
+
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x - 103, y, font, weekday, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+        Icons.drawWeather(dc, x - 27, y, forecast["weather"] as String);
+        dc.setColor(MIN_COLOR, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x + 50, y, font, whole(forecast["min"] as Numeric) + "°", right);
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x + 103, y, font, whole(forecast["max"] as Numeric) + "°", right);
     }
 
     // The icon of the source and the station name, centered together.

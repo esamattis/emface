@@ -1,20 +1,42 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { afterEach, mock, test } from "node:test";
+import { afterEach, type Mock, mock, test } from "node:test";
 import worker from "../src/index.ts";
 
 const now = new Date("2026-12-27T11:25:00Z");
 const fmi = readFileSync(`${import.meta.dirname}/fixtures/fmi.xml`, "utf8");
 const prices = { prices: [{ price: 7.5, startDate: "2026-12-27T11:15:00Z" }] };
+const forecast = {
+    utc_offset_seconds: 7200,
+    hourly: { time: ["2026-12-27T14:00"], weather_code: [71] },
+    daily: {
+        time: ["2026-12-27"],
+        temperature_2m_min: [-15.2],
+        temperature_2m_max: [-8.1],
+    },
+};
 const failure = () => new Response("Down", { status: 503 });
 
+let logged: Mock<typeof console.error>;
+
 /** Replaces the upstream APIs. */
-function mockUpstream(weather: () => Response, price: () => Response) {
+function mockUpstream(
+    weather: () => Response,
+    price: () => Response,
+    openMeteo = () => Response.json(forecast),
+) {
     mock.timers.enable({ apis: ["Date"], now });
-    mock.method(console, "error", () => {});
-    return mock.method(globalThis, "fetch", async (url: string | URL) =>
-        new URL(url).hostname === "api.porssisahko.net" ? price() : weather(),
-    );
+    logged = mock.method(console, "error", () => {});
+    return mock.method(globalThis, "fetch", async (url: string | URL) => {
+        switch (new URL(url).hostname) {
+            case "api.porssisahko.net":
+                return price();
+            case "api.open-meteo.com":
+                return openMeteo();
+            default:
+                return weather();
+        }
+    });
 }
 
 const get = (path: string, init?: RequestInit<IncomingRequestCfProperties>) =>
@@ -30,7 +52,7 @@ afterEach(() => {
     mock.restoreAll();
 });
 
-test("returns the temperature and prices", async () => {
+test("returns the temperature, forecast and prices", async () => {
     mockUpstream(
         () => new Response(fmi),
         () => Response.json(prices),
@@ -40,6 +62,9 @@ test("returns the temperature and prices", async () => {
 
     assert.partialDeepStrictEqual(data, {
         temperature: { temperature: 3.6, gust: 11.1, source: "fmi" },
+        forecast: [
+            { date: "2026-12-27", weather: "snow", min: -15.2, max: -8.1 },
+        ],
         prices: { prices: [7.5] },
     });
 });
@@ -66,12 +91,37 @@ test("returns the temperature when the prices fail", async () => {
     });
 });
 
+test("rounds the location for the forecast and keeps it out of the logs", async () => {
+    const upstream = mockUpstream(
+        () => new Response(fmi),
+        () => Response.json(prices),
+        failure,
+    );
+    const response = await get("/watch?location=60.87,26.94");
+
+    assert.partialDeepStrictEqual(await response.json(), {
+        temperature: { temperature: 3.6 },
+        forecast: null,
+    });
+    const url = upstream.mock.calls
+        .map((call) => new URL(String(call.arguments[0])))
+        .find(({ hostname }) => hostname === "api.open-meteo.com");
+    assert.equal(url?.searchParams.get("latitude"), "60.9");
+    assert.equal(url?.searchParams.get("longitude"), "26.9");
+    const errors = logged.mock.calls
+        .map((call) => String(call.arguments[1]))
+        .join("\n");
+    assert.match(errors, /open-meteo\.com\/v1\/forecast responded with 503/);
+    assert.doesNotMatch(errors, /latitude|60\.9/);
+});
+
 test("fetches only what is asked for", async () => {
     const upstream = mockUpstream(failure, failure);
     const response = await get("/watch");
 
     assert.deepEqual(await response.json(), {
         temperature: null,
+        forecast: null,
         prices: null,
     });
     assert.equal(upstream.mock.callCount(), 0);

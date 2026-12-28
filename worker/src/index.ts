@@ -1,3 +1,4 @@
+import { getForecast } from "./forecast.ts";
 import { getNearestTemperature, parseLocation } from "./nearest.ts";
 import { frontPage } from "./page.ts";
 import { getPrices } from "./prices.ts";
@@ -24,11 +25,12 @@ async function watchData(params: URLSearchParams): Promise<Response> {
     }
 
     const now = new Date();
-    const [temperature, prices] = await Promise.all([
+    const [temperature, forecast, prices] = await Promise.all([
         location ? orNull(getNearestTemperature(location, now)) : null,
+        location ? orNull(getForecast(location, now)) : null,
         params.get("prices") === "1" ? orNull(getPrices(now)) : null,
     ]);
-    return Response.json({ temperature, prices });
+    return Response.json({ temperature, forecast, prices });
 }
 
 async function handle(request: Request): Promise<Response> {

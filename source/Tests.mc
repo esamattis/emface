@@ -97,6 +97,51 @@ function testTemperatureData(logger as Test.Logger) as Boolean {
 }
 
 (:test)
+function testForecastData(logger as Test.Logger) as Boolean {
+    var today = { "date" => "2026-12-27", "weather" => "snow", "min" => -15.2, "max" => -8 };
+    var tomorrow = { "date" => "2026-12-28", "weather" => "rain", "min" => 1.9, "max" => 3.7d };
+    Test.assert(ForecastStore.isValid([today, tomorrow]));
+    Test.assert(!ForecastStore.isValid([]));
+    Test.assert(!ForecastStore.isValid(null));
+    Test.assert(!ForecastStore.isValid({ "error" => "Upstream failed" }));
+    Test.assert(!ForecastStore.isValid([{ "date" => "2026-12-27", "weather" => "snow", "min" => null, "max" => 1 }]));
+    Test.assertEqual(ForecastStore.find([today, tomorrow], "2026-12-28") as Dictionary, tomorrow);
+    Test.assert(ForecastStore.find([today, tomorrow], "2026-12-29") == null);
+    return true;
+}
+
+// The current weather comes back a minute after the forecast was opened.
+(:test)
+function testForecastOpen(logger as Test.Logger) as Boolean {
+    Test.assert(!EmfaceView.isForecastOpen(null, MIDNIGHT));
+    Test.assert(EmfaceView.isForecastOpen(MIDNIGHT, MIDNIGHT));
+    Test.assert(EmfaceView.isForecastOpen(MIDNIGHT, MIDNIGHT + 59));
+    Test.assert(!EmfaceView.isForecastOpen(MIDNIGHT, MIDNIGHT + 60));
+    Test.assert(!EmfaceView.isForecastOpen(MIDNIGHT, MIDNIGHT - 1));
+    return true;
+}
+
+// A failed fetch keeps the old forecast, also after a restart.
+(:test)
+function testForecastFailure(logger as Test.Logger) as Boolean {
+    Storage.clearValues();
+    var fetcher = new Fetcher();
+    var date = ForecastStore.dateText(ForecastStore.noon(Time.today(), 1));
+    fetcher.store({
+        "time" => Time.now().value(),
+        "forecast" => [{ "date" => date, "weather" => "sun", "min" => 13.1, "max" => 24.4 }]
+    });
+    fetcher.store({ "time" => Time.now().value(), "temperature" => null, "forecast" => null });
+    fetcher = new Fetcher();
+    var forecast = fetcher.forecast.get(1) as Dictionary;
+    Test.assert(fetcher.forecast.get(0) == null);
+    Test.assertEqual(forecast["weather"] as String, "sun");
+    Test.assertEqual(EmfaceView.whole(forecast["max"] as Numeric), "24");
+    Storage.clearValues();
+    return true;
+}
+
+(:test)
 function testWhole(logger as Test.Logger) as Boolean {
     Test.assertEqual(EmfaceView.whole(3.6), "4");
     Test.assertEqual(EmfaceView.whole(-12.3), "-12");

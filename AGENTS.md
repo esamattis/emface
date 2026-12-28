@@ -155,6 +155,13 @@ https://emface.esamatti.fi:
   `noStation` is true if there is no station within 100 km of the location.
   Prices start 12 hours ago.
 
+Everything except the landing page needs a bearer token. There is one for the watch and another for `/car`,
+in `~/.config/emface/watch_token` and `car_token` (`scripts/token.sh`). `build.sh` compiles the watch token
+into the face through `bin/generated/Token.mc`, so **never commit or publish the tokens or the builds**. The
+Worker has only their SHA-256 checksums, as the secrets `WATCH_TOKEN_SHA256` and `CAR_TOKEN_SHA256`. After changing
+a token, run `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- scripts/upload-token-checksums.sh`. A changed
+watch token stops the fetches with "error 401" until a new build is on the watch.
+
 The Worker downloads the station list from FMI and Digitraffic and keeps it in Cloudflare's cache
 (`src/stations.ts`). A list over a day old is refreshed in the background after the response, and
 stays in use if that fails. `src/fallback-stations.generated.ts` is **only a fallback** for when

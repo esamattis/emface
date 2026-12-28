@@ -10,6 +10,8 @@ import Toybox.Time;
 // The original APIs are too large for it, so worker/ relays the data. Everything that is due
 // is fetched with one request.
 //
+// The Worker lets in only requests with the token that scripts/build.sh compiles into the face.
+//
 // Exits with {"time" => when the fetch started, "code" => response code}, and "temperature", "forecast"
 // and "prices" if they were asked for. "noStation" comes with the temperature and is true if there is no
 // station nearby. All of them are null if they could not be fetched. The face may be
@@ -46,6 +48,7 @@ class FetchService extends System.ServiceDelegate {
             params,
             {
                 :method => Communications.HTTP_REQUEST_METHOD_GET,
+                :headers => { "Authorization" => "Bearer " + Token.WATCH },
                 :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
             },
             method(:onResponse)

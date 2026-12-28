@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds bin/emface.prg for the watch, and bin/emface-simulator.prg, which is the same but in
-# Helsinki. Creates the signing key outside the repo on first use.
+# Helsinki. Creates the signing key and the API token outside the repo on first use. The token is compiled
+# into the builds, so do not publish them.
 #   --demo  builds bin/emface-demo.prg with made-up prices that show every color
 #   --test  builds bin/emface-test.prg with the unit tests
 set -euo pipefail
@@ -18,6 +19,18 @@ if [ ! -f "$KEY" ]; then
     (umask 077; openssl genrsa 4096 2>/dev/null | openssl pkcs8 -topk8 -nocrypt -outform DER -out "$KEY")
     echo "Created signing key $KEY"
 fi
+# Moved into place, because another build may be reading it.
+TOKEN=$(scripts/token.sh watch)
+mkdir -p bin/generated
+generated=$(mktemp bin/token.XXXXXX)
+cat >"$generated" <<MC
+// Written by scripts/build.sh. Never commit this.
+(:background)
+module Token {
+    const WATCH = "$TOKEN";
+}
+MC
+mv "$generated" bin/generated/Token.mc
 SDK_BIN="$(connect-iq-sdk-manager sdk current-path --bin)"
 build() {
     local jungle=$1 out=$2 work=$3

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, type Mock, mock, test } from "node:test";
-import worker from "../src/index.ts";
+import worker, { type Env } from "../src/index.ts";
 import { FakeCache, installCache } from "./fake-cache.ts";
 
 const now = new Date("2026-12-27T11:25:00Z");
@@ -39,19 +40,27 @@ function mockUpstream(
     });
 }
 
+const sha256 = (text: string) =>
+    createHash("sha256").update(text).digest("hex");
+let env: Env;
+
+/** Uses the token of the watch, unless told otherwise. */
 const get = (path: string, init?: RequestInit<IncomingRequestCfProperties>) =>
     worker.fetch(
         new Request<unknown, IncomingRequestCfProperties>(
             `https://emface.example${path}`,
-            init,
+            { headers: { authorization: "Bearer watch-token" }, ...init },
         ),
-        {},
+        env,
         { waitUntil: () => {} },
     );
 
 beforeEach(() => {
     mock.method(console, "warn", () => {});
     installCache(new FakeCache());
+    env = {
+        WATCH_TOKEN_SHA256: sha256("watch-token"),
+    };
 });
 
 afterEach(() => {
@@ -151,4 +160,28 @@ test("rejects bad requests", async () => {
     assert.equal((await get("/watch?location=x")).status, 400);
     assert.equal((await get("/prices")).status, 404);
     assert.equal((await get("/watch", { method: "POST" })).status, 405);
+});
+
+test("needs the token of the watch", async () => {
+    const upstream = mockUpstream(failure, failure);
+    const path = "/watch?location=60.90,26.94&prices=1";
+    const authorization = (value: string) => ({
+        headers: { authorization: value },
+    });
+
+    assert.equal((await get(path, { headers: {} })).status, 401);
+    for (const value of [
+        "Bearer wrong",
+        "Bearer car-token",
+        "Bearer ",
+        "watch-token",
+        `Bearer ${env.WATCH_TOKEN_SHA256}`,
+    ]) {
+        assert.equal((await get(path, authorization(value))).status, 401);
+    }
+    delete env.WATCH_TOKEN_SHA256;
+    assert.equal((await get(path)).status, 401);
+    assert.equal(upstream.mock.callCount(), 0);
+    // The front page is public.
+    assert.equal((await get("/", { headers: {} })).status, 200);
 });

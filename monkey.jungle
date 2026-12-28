@@ -1,2 +1,4 @@
 project.manifest = manifest.xml
+# scripts/build.sh writes the API token to bin/generated.
+base.sourcePath = source;bin/generated
 base.excludeAnnotations = demo;simulatorLocation

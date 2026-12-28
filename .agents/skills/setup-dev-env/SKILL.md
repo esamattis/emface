@@ -42,6 +42,9 @@ connect-iq-sdk-manager device download --device vivoactive5 --include-fonts
 machine, restore the user's backup first: updates must be signed with the same key. The key
 must be PKCS#8 DER. Never commit it.
 
+Restore `watch_token` and `car_token` to the same directory too. `build.sh` creates a new watch token if
+it is missing, and the Worker rejects it until `scripts/upload-token-checksums.sh` is run.
+
 ## 4. USB access
 
 On the Proxmox host (the container is 112, `devbox`):

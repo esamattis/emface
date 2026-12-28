@@ -1,3 +1,4 @@
+import { isAuthorized } from "./auth.ts";
 import { getForecast } from "./forecast.ts";
 import {
     getNearestTemperature,
@@ -8,6 +9,11 @@ import {
 import { frontPage } from "./page.ts";
 import { getPrices } from "./prices.ts";
 import { getStations } from "./stations.ts";
+
+export interface Env {
+    /** SHA-256 checksum of the token, uploaded with scripts/upload-token-checksums.sh. */
+    WATCH_TOKEN_SHA256?: string;
+}
 
 type WaitUntil = (promise: Promise<unknown>) => void;
 
@@ -65,14 +71,27 @@ async function watchData(
     });
 }
 
+const unauthorized = () =>
+    Response.json(
+        { error: "Unauthorized" },
+        { status: 401, headers: { "www-authenticate": "Bearer" } },
+    );
+
+const methodNotAllowed = (allow: string) =>
+    Response.json(
+        { error: "Method not allowed" },
+        { status: 405, headers: { allow } },
+    );
+
 async function handle(
     request: Request,
+    env: Env,
     waitUntil: WaitUntil,
 ): Promise<Response> {
     const url = new URL(request.url);
 
     if (request.method !== "GET") {
-        return Response.json({ error: "Method not allowed" }, { status: 405 });
+        return methodNotAllowed("GET");
     }
 
     if (url.pathname === "/") {
@@ -80,16 +99,18 @@ async function handle(
     }
 
     if (url.pathname === "/watch") {
-        return watchData(url.searchParams, waitUntil);
+        return (await isAuthorized(request, env.WATCH_TOKEN_SHA256))
+            ? watchData(url.searchParams, waitUntil)
+            : unauthorized();
     }
 
     return Response.json({ error: "Not found" }, { status: 404 });
 }
 
 export default {
-    async fetch(request, _env, context: Pick<ExecutionContext, "waitUntil">) {
+    async fetch(request, env, context: Pick<ExecutionContext, "waitUntil">) {
         try {
-            return await handle(request, (promise) =>
+            return await handle(request, env, (promise) =>
                 context.waitUntil(promise),
             );
         } catch (error) {
@@ -97,4 +118,4 @@ export default {
             return Response.json({ error: "Upstream failed" }, { status: 502 });
         }
     },
-} satisfies ExportedHandler;
+} satisfies ExportedHandler<Env>;

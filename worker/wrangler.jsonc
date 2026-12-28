@@ -8,6 +8,8 @@
     "workers_dev": true,
     // The latest state of the car. Created by the first deploy.
     "kv_namespaces": [{ "binding": "CAR" }],
+    // For the x-emface-version header, which tells when a deploy is live.
+    "version_metadata": { "binding": "VERSION" },
     // Invocation logs would store the location in the request URLs.
     "observability": {
         "enabled": true,

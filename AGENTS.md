@@ -33,6 +33,10 @@ scripts/build.sh && scripts/simulate.sh
 
 - Run `pnpm test` in `worker/` after changes.
 - Deploy with `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- pnpm run deploy`.
+- A deploy takes a while to go live. Before checking the live Worker, wait until the `x-emface-version` header (version ID and upload time, in every Worker response but not in static files) has the `Current Version ID` printed by the deploy:
+  ```bash
+  timeout 60 sh -c 'until curl -s -o /dev/null -D - https://emface.esamatti.fi/ | grep -i "^x-emface-version: $0"; do sleep 2; done' <version-id>
+  ```
 - Refresh `worker/src/fallback-stations.generated.ts` occasionally with `pnpm run update-fallback-stations`.
 - After changing a token (`~/.config/emface/watch_token` or `car_token`), upload checksums with `emsecrets env CLOUDFLARE_API_TOKEN=cf_api_token -- scripts/upload-token-checksums.sh`.
 

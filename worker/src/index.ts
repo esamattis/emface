@@ -13,6 +13,7 @@ import { getStations } from "./stations.ts";
 
 export interface Env {
     CAR: CarStorage;
+    VERSION: WorkerVersionMetadata;
     /** SHA-256 checksums of the tokens, uploaded with scripts/upload-token-checksums.sh. */
     WATCH_TOKEN_SHA256?: string;
     CAR_TOKEN_SHA256?: string;
@@ -136,15 +137,27 @@ async function handle(
     return Response.json({ error: "Not found" }, { status: 404 });
 }
 
+async function handleSafely(
+    request: Request,
+    env: Env,
+    waitUntil: WaitUntil,
+): Promise<Response> {
+    try {
+        return await handle(request, env, waitUntil);
+    } catch (error) {
+        console.error("Request failed", error);
+        return Response.json({ error: "Upstream failed" }, { status: 502 });
+    }
+}
+
 export default {
     async fetch(request, env, context: Pick<ExecutionContext, "waitUntil">) {
-        try {
-            return await handle(request, env, (promise) =>
-                context.waitUntil(promise),
-            );
-        } catch (error) {
-            console.error("Request failed", error);
-            return Response.json({ error: "Upstream failed" }, { status: 502 });
-        }
+        const response = await handleSafely(request, env, (promise) =>
+            context.waitUntil(promise),
+        );
+        // A header, so that the watch does not have to store it.
+        const { id, timestamp } = env.VERSION;
+        response.headers.set("x-emface-version", `${id} ${timestamp}`);
+        return response;
     },
 } satisfies ExportedHandler<Env>;

@@ -69,6 +69,7 @@ beforeEach(() => {
     installCache(new FakeCache());
     kv = new FakeKv();
     env = {
+        VERSION: { id: "abc-123", tag: "", timestamp: "2026-12-27T10:00:00Z" },
         CAR: kv,
         WATCH_TOKEN_SHA256: sha256("watch-token"),
         CAR_TOKEN_SHA256: sha256("car-token"),
@@ -286,4 +287,16 @@ test("rejects bad updates of the car", async () => {
         assert.equal((await postCar(body)).status, 400, body);
     }
     assert.equal(kv.entries.size, 0);
+});
+
+test("tells the deployed version in every response", async () => {
+    mockUpstream(failure, failure, failure);
+
+    for (const path of ["/", "/watch", "/car", "/missing"]) {
+        const response = await get(path);
+        assert.equal(
+            response.headers.get("x-emface-version"),
+            "abc-123 2026-12-27T10:00:00Z",
+        );
+    }
 });

@@ -256,8 +256,8 @@ ${faceSvg()}
 <figcaption class="caption">Made-up data showing all price colors.</figcaption>
 </figure>
 <div class="about">
-<p class="intro">Shows the next 12 hours of electricity spot prices as a ring, temperature and wind gusts from the nearest weather station, and the forecast for today and tomorrow. Covers about 180 <strong>FMI</strong> and 530 <strong>Digitraffic</strong> stations.</p>
-<p><a href="${REPOSITORY}">Open source</a>. You compile the watch face yourself and host its data service on your own Cloudflare account. <a href="#install">How to get it</a></p>
+<p class="intro">Shows the next 12 hours of electricity spot prices as a ring, temperature and wind gusts from the nearest weather station, and the forecast for today and tomorrow. Covers about 180 <strong>FMI</strong> and 530 <strong>Digitraffic</strong> stations. Can also show the battery and lock of your car.</p>
+<p><a href="${REPOSITORY}">Open source</a>. You compile the watch face yourself and host its data service on your own Cloudflare account.</p>
 <p class="small">Personal project, not made by Garmin.</p>
 </div>
 </div>

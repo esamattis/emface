@@ -200,8 +200,8 @@ function testPriceText(logger as Test.Logger) as Boolean {
 
 (:test)
 function testLocation(logger as Test.Logger) as Boolean {
-    Test.assertEqual(Location.format(degrees(60.8976, 26.9235)), "60.90,26.92");
-    Test.assertEqual(Location.format(degrees(-5.0, -120.5)), "-5.00,-120.50");
+    Test.assertEqual(Location.format(degrees(60.890625, 26.921875)), "60.890625,26.921875");
+    Test.assertEqual(Location.format(degrees(-5.0, -120.5)), "-5.000000,-120.500000");
     Test.assert(Location.format(degrees(0.0, 0.0)) == null);
     Test.assert(Location.format(degrees(180.0, 180.0)) == null);
     Test.assert(Location.format(null) == null);

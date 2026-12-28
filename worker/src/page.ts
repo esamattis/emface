@@ -344,7 +344,7 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 </div>
 <div id="location">
 <h3>Location</h3>
-<p>Watch faces cannot turn on GPS, so emface uses the last GPS fix or Garmin’s weather location, rounded to about 1 km. It is not stored, and FMI and Fintraffic do not receive it. For the forecast, Open-Meteo gets it rounded to about 10 km.</p>
+<p>Watch faces cannot turn on GPS, so emface uses the last GPS fix or Garmin’s weather location. It is sent only to your own service, which does not store it. FMI and Fintraffic do not receive it, and Open-Meteo gets it rounded to about 10 km for the forecast.</p>
 <p>If there is no weather station within 100 km, the face says “No station within 100 km” in place of the weather. The forecast still works.</p>
 </div>
 </div>

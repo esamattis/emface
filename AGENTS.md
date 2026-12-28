@@ -93,7 +93,7 @@ If there is no station within 100 km, such as outside Finland, the face says "No
 instead, without a status dot (`drawNoStation`). The Worker tells this with `noStation`, so that it is not
 mixed up with a failed fetch. The text is trusted for two hours if the fetches fail after that.
 
-`Location` picks the location that is sent to the Worker, rounded to about a kilometer. A watch
+`Location` picks the location that is sent to the Worker. It is not rounded, because the Worker is private. A watch
 face can't turn the GPS on, so it is the last GPS fix if that is under an hour old, and otherwise
 the location of Garmin's weather data. The simulator build
 is always in Helsinki.
@@ -124,7 +124,7 @@ overcast or foggy, and otherwise sunny when over half are clear. Fog has no icon
 The data is from Open-Meteo. The Worker picks the icon and the lowest and highest temperature from the
 same hours: between 7:00 and 22:00, and for today only those that are left, or all of them if none are.
 It caches the response for an hour, because the free API limits requests by IP address.
-Open-Meteo gets the location rounded to 0.1 degrees. The forecast is fetched with the temperature,
+Open-Meteo gets the location rounded to 0.1 degrees, because it is an outside service. The forecast is fetched with the temperature,
 works outside Finland, and has no status dot. If a fetch fails, the old forecast stays.
 
 ## Battery

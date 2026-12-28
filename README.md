@@ -31,7 +31,7 @@ battery.
 The Worker looks for the weather in up to eight of the nearest FMI and Digitraffic stations within 100 km. It returns the
 closest reading from the past 40 minutes, or if there is none, the closest from the past hour.
 
-The watch rounds the location to about 1 km before sending it. The Worker does not store or log it. FMI and
+The watch sends its exact location to your Worker, which does not store or log it. FMI and
 Digitraffic do not receive it, and Open-Meteo gets it rounded to about 10 km.
 
 ## Access

@@ -114,6 +114,10 @@ test("uses a late observation when no station has a fresh one", async () => {
 
 test("validates locations", () => {
     assert.deepEqual(parseLocation("60.90,26.92"), { lat: 60.9, lon: 26.92 });
+    assert.deepEqual(parseLocation("60.890625,26.921875"), {
+        lat: 60.890625,
+        lon: 26.921875,
+    });
     assert.deepEqual(parseLocation("-5,-120.5"), { lat: -5, lon: -120.5 });
 
     for (const value of ["", "60.9", "x,y", "91,20", "60,181", "60,20,1"]) {

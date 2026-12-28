@@ -7,8 +7,7 @@ import Toybox.Weather;
 module Location {
     const GPS_MAX_AGE = 3600;
 
-    // "60.90,26.92", or null if not known. Two decimals is about a kilometer: enough for finding
-    // the nearest weather station without telling the exact location.
+    // "60.890625,26.921875", or null if not known. Not rounded, because it is sent only to the user's own Worker.
     (:simulatorLocation)
     function current() as String? {
         return "60.17,24.94"; // Helsinki
@@ -39,6 +38,7 @@ module Location {
         if (lat.abs() > 90 || lon.abs() >= 180 || (lat.abs() < 0.01 && lon.abs() < 0.01)) {
             return null;
         }
-        return lat.format("%.2f") + "," + lon.format("%.2f");
+        // Six decimals is about 10 centimeters, which is more exact than the GPS.
+        return lat.format("%.6f") + "," + lon.format("%.6f");
     }
 }

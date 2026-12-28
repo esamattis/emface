@@ -36,6 +36,7 @@ The log with the `System.println` output is in `bin/simulator.log`.
 location, which is Helsinki (`Location.current()`). The simulator itself is in Kansas and can't be
 moved for a watch face. `scripts/simulate.sh --abroad` runs the watch build there, which shows the face
 without a nearby station. The builds may share their cached data, so run `--test` before switching between them.
+After that it can take 5 minutes before the next run is allowed to fetch.
 
 Pass the same option to both scripts for the other builds:
 

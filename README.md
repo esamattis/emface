@@ -15,17 +15,11 @@ scripts/deploy.sh    # copy it to the USB-connected watch, then unplug the watch
 Needs `connect-iq-sdk-manager` with SDK 9.3.1 and the `vivoactive5` device files, plus Java,
 `mtp-tools`, Xvfb, `xdotool` and ImageMagick.
 
-The Worker API is private, so you need your own Worker. Change the address in `source/FetchService.mc` and the route in
-`worker/wrangler.jsonc`, then:
+The face is meant to be compiled by yourself, with your own Worker on Cloudflare. The API of the Worker is private,
+and the address and token are compiled into the face, so do not publish the builds.
+[How to deploy the Worker](.agents/skills/deploy-worker/SKILL.md).
 
-```bash
-(cd worker && pnpm install && pnpm run deploy)
-scripts/upload-token-checksums.sh  # let in the tokens in ~/.config/emface
-```
-
-The tokens are created on first use. The one for the watch is compiled into `bin/emface.prg`, so do not
-publish the builds. `car_token` is for [sending the lock and battery of your car](https://emface.esamatti.fi/#car),
-which is optional.
+The Worker can also show [the lock and battery of your car](https://emface.esamatti.fi/#car), which is optional.
 
 The signing key is created on first build in `~/.config/emface/developer_key.der`. Back it up:
 app updates must be signed with the same key.

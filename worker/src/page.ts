@@ -220,13 +220,16 @@ const priceLabels = [1, 10, 20, 30, 40]
     )
     .join("");
 
-const CURL_EXAMPLE = `curl https://emface.example.com/car \\
+const REPOSITORY = "https://github.com/esamattis/emface";
+const DEPLOY_GUIDE = `${REPOSITORY}/blob/main/.agents/skills/deploy-worker/SKILL.md`;
+
+const CURL_EXAMPLE = `curl https://emface.your-subdomain.workers.dev/car \\
     -H "Authorization: Bearer $CAR_TOKEN" \\
     --json '{"battery": 72, "locked": true}'`;
 
 const HOME_ASSISTANT_EXAMPLE = `rest_command:
   emface_car:
-    url: https://emface.example.com/car
+    url: https://emface.your-subdomain.workers.dev/car
     method: post
     headers:
       authorization: !secret emface_car_authorization
@@ -279,6 +282,7 @@ ${faceSvg()}
 </figure>
 <div class="about">
 <p class="intro">Shows the next 12 hours of electricity spot prices as a ring, temperature and wind gusts from the nearest weather station, and the forecast for today and tomorrow. Covers about 180 <strong>FMI</strong> and 530 <strong>Digitraffic</strong> stations.</p>
+<p><a href="${REPOSITORY}">Open source</a>. You compile the watch face yourself and host its data service on your own Cloudflare account. <a href="#install">How to get it</a></p>
 <p class="small">Personal project, not made by Garmin.</p>
 </div>
 </div>
@@ -377,11 +381,26 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 </div>
 </section>
 
+<section id="install">
+<h2>Get your own</h2>
+<div class="details">
+<div>
+<h3>Watch face</h3>
+<p>emface is open source and is not in the Garmin store. You <a href="${REPOSITORY}">compile it from the source code</a> and copy it to the watch over USB. The address of your own service and its token are compiled into the face, so do not share your build.</p>
+</div>
+<div>
+<h3>Data service</h3>
+<p>The watch gets its data from a small Cloudflare Worker, which you host on your own account. The one at this address is private and only serves the author’s watch.</p>
+<p><a href="${DEPLOY_GUIDE}">How to deploy the Worker to Cloudflare</a>. The guide is also a skill for coding agents, so you can ask one to do it.</p>
+</div>
+</div>
+</section>
+
 <section id="car">
 <h2>Car API</h2>
 <div class="details">
 <div>
-<p>One request updates both the lock and the battery of the car. Send it from your own system, such as Home Assistant. It works with any car.</p>
+<p>One request updates both the lock and the battery of the car. Send it from your own system, such as Home Assistant. It works with any car. Replace the address with that of <a href="#install">your own Worker</a>.</p>
 <pre tabindex="0"><code>${CURL_EXAMPLE}</code></pre>
 <table>
 <tbody>
@@ -393,7 +412,7 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <p>Only the latest update is kept, and it is deleted after two hours. Send it when something changes, and also at least once an hour. Without updates the watch hides the lock and the battery.</p>
 <p>The watch gets updates about every 15 minutes, so the lock may have changed after that.</p>
 <h3>Access</h3>
-<p>This service is private: only this page works without a token. To use the watch face, <a href="https://github.com/esamattis/emface">run your own Worker</a>. The watch and the car have separate tokens, and the Worker stores only their checksums.</p>
+<p>Everything except the front page of the Worker needs a token. The watch and the car have separate tokens, and the Worker stores only their checksums.</p>
 </div>
 <div>
 <h3>Home Assistant</h3>

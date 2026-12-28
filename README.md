@@ -14,7 +14,7 @@ These guides are also skills for coding agents:
 2. [Deploy the Worker to Cloudflare](.agents/skills/deploy-worker/SKILL.md)
 3. [Install the face on the watch](.agents/skills/deploy/SKILL.md)
 
-[AGENTS.md](AGENTS.md) has the simulator, the tests and the design of the code.
+[AGENTS.md](AGENTS.md) has the simulator, tests, and development workflow.
 
 ## How it works
 

@@ -78,7 +78,7 @@ the lock and the battery. The watch fetches about every 15 minutes, so the lock 
 ### Home Assistant
 
 Change the address and the names of the sensor and the lock. In `secrets.yaml`, set `emface_car_authorization` to
-`Bearer`, a space and the token from `scripts/token.sh car`.
+`Bearer`, a space and the token from `scripts/token.sh car`. The `rest_command` sends the `payload` of the automation as JSON.
 
 ```yaml
 rest_command:
@@ -88,10 +88,7 @@ rest_command:
     headers:
       authorization: !secret emface_car_authorization
     content_type: application/json
-    payload: >-
-      {{ {"battery": states("sensor.car_battery") | float,
-          "locked": is_state("lock.car", "locked"),
-          "measuredAt": states.lock.car.last_reported.isoformat()} | to_json }}
+    payload: "{{ payload | to_json }}"
 
 automation:
   - alias: Send the car to emface
@@ -106,6 +103,11 @@ automation:
       - "{{ states('lock.car') not in ['unavailable', 'unknown'] }}"
     actions:
       - action: rest_command.emface_car
+        data:
+          payload:
+            battery: "{{ states('sensor.car_battery') | float }}"
+            locked: "{{ is_state('lock.car', 'locked') }}"
+            measuredAt: "{{ states.lock.car.last_reported.isoformat() }}"
 ```
 
 `last_reported` is when Home Assistant last got the state of the lock, even if it did not change. It may be later than

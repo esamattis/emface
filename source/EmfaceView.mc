@@ -191,7 +191,7 @@ class EmfaceView extends WatchUi.WatchFace {
             return;
         }
         var temperature = store.get();
-        var ageText = temperature != null ? store.age() + " min" : "";
+        var ageText = temperature != null ? store.age() + "min" : "";
         var problem = store.problem(System.getDeviceSettings().phoneConnected);
         var distance = store.distance();
         if (problem != null) {

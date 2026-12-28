@@ -137,6 +137,8 @@ watch faces the time of the alarm. The `--demo` build always shows the bell.
 - `Fetcher` runs the schedule and passes the results to `PriceStore`, `TemperatureStore` and `ForecastStore`, which
   keep them in `Storage`. The face may be closed when a fetch ends and get the result hours later,
   so `FetchService` includes the start time and what it asked for. Use those, not the current time.
+- If a registered event is 5 minutes late, `Fetcher.update` deletes it and schedules a new one. Otherwise
+  a missed event would stop the fetches for good.
 
 `worker/` is the Cloudflare Worker that shrinks the data for the watch, at
 https://emface.esamatti.fi:
@@ -175,6 +177,11 @@ The dots next to the price and the age of the observation tell the state of that
   missing after 14:15. For the station, the observation is over 40 minutes old.
 - red: fetched, but there is nothing to show
 - gray: not fetched yet, or the location is not known
+
+When the dot of the station is yellow or red, the reason is after the age (`FetchStatus.problem`): "no phone",
+"no fetch" (no attempt in 30 minutes), "no reply" (the background process did not report back), "no data" (the
+Worker had no temperature) or "error" with the response code. There is no reason if only the station is late.
+The `--demo` build never shows it.
 
 ## Always-on mode
 

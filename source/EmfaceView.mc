@@ -171,6 +171,7 @@ class EmfaceView extends WatchUi.WatchFace {
     }
 
     // Source and station name, temperature with the gust, and the age of the observation below each other.
+    // The reason is after the age if the fetches do not work.
     private function drawTemperature(dc as Dc, x as Number, y as Number) as Void {
         var store = _fetcher.temperature;
         if (store.isOutOfRange()) {
@@ -179,6 +180,10 @@ class EmfaceView extends WatchUi.WatchFace {
         }
         var temperature = store.get();
         var ageText = temperature != null ? store.age() + " min" : "";
+        var problem = store.problem(System.getDeviceSettings().phoneConnected);
+        if (problem != null) {
+            ageText = ageText.length() > 0 ? ageText + ", " + problem : problem;
+        }
         drawWithStatus(dc, x, y + 114, ageText, Graphics.COLOR_LT_GRAY, store.status());
         if (temperature == null) {
             return;

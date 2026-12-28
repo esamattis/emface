@@ -219,6 +219,51 @@ function testFetchStatus(logger as Test.Logger) as Boolean {
     return true;
 }
 
+(:test)
+function testFetchProblem(logger as Test.Logger) as Boolean {
+    // Only the station is late.
+    Test.assert(FetchStatus.problem(200, false, true, 600) == null);
+    // Fetched by an older version.
+    Test.assert(FetchStatus.problem(null, true, true, 600) == null);
+    Test.assertEqual(FetchStatus.problem(200, false, false, 600) as String, "no phone");
+    Test.assertEqual(FetchStatus.problem(-104, true, true, 600) as String, "no phone");
+    Test.assertEqual(FetchStatus.problem(200, true, true, 600) as String, "no data");
+    Test.assertEqual(FetchStatus.problem(-300, true, true, 600) as String, "error -300");
+    Test.assertEqual(FetchStatus.problem(FetchStatus.NO_REPLY, true, true, 600) as String, "no reply");
+    Test.assertEqual(FetchStatus.problem(200, false, true, 1801) as String, "no fetch");
+    return true;
+}
+
+// The reason of a failure is remembered after a restart, and goes away when a fetch works.
+(:test)
+function testStoredProblem(logger as Test.Logger) as Boolean {
+    Storage.clearValues();
+    var fetcher = new Fetcher();
+    var now = Time.now().value();
+    // Nothing has been fetched yet.
+    Test.assert(fetcher.temperature.problem(true) == null);
+    fetcher.store({ "time" => now, "code" => -300, "temperature" => null });
+    fetcher = new Fetcher();
+    Test.assertEqual(fetcher.temperature.problem(true) as String, "error -300");
+    fetcher.store({ "time" => now, "temperature" => null });
+    Test.assertEqual(fetcher.temperature.problem(true) as String, "no reply");
+    var reading = { "temperature" => 3.5, "time" => now - 300, "station" => "Utti" };
+    fetcher.store({ "time" => now, "code" => 200, "temperature" => reading });
+    Test.assert(fetcher.temperature.problem(true) == null);
+    // Not shown while the temperature is still recent.
+    Test.assert(fetcher.temperature.problem(false) == null);
+    Storage.clearValues();
+    return true;
+}
+
+(:test)
+function testOverdue(logger as Test.Logger) as Boolean {
+    Test.assert(!FetchSchedule.isOverdue(MIDNIGHT, MIDNIGHT + 900));
+    Test.assert(!FetchSchedule.isOverdue(MIDNIGHT, MIDNIGHT - 299));
+    Test.assert(FetchSchedule.isOverdue(MIDNIGHT, MIDNIGHT - 300));
+    return true;
+}
+
 // The price day ends at midnight in Central Europe, and both change to and from summer time.
 (:test)
 function testDaylightSaving(logger as Test.Logger) as Boolean {

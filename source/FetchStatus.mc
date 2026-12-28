@@ -1,3 +1,4 @@
+import Toybox.Communications;
 import Toybox.Lang;
 
 // State of one kind of fetched data, shown as a colored dot next to it.
@@ -14,6 +15,36 @@ module FetchStatus {
             return isCurrent ? CURRENT : STALE;
         }
         return isAttempted ? MISSING : WAITING;
+    }
+
+    // Stored as the response code when the background process did not report back. Not used by HTTP or Garmin.
+    const NO_REPLY = 1;
+    // Fetches are at most 20 minutes apart, and a missed one is scheduled again after 5 minutes.
+    const NOT_FETCHING_SECONDS = 30 * 60;
+
+    // Short reason for late or missing data, or null if the fetches work, such as when only the
+    // station is late. code is the response code of the latest fetch, or null if it is not known.
+    function problem(code as Number?, hasFailed as Boolean, isPhoneConnected as Boolean,
+            sinceAttempt as Number) as String? {
+        if (!isPhoneConnected) {
+            return "no phone";
+        }
+        if (sinceAttempt > NOT_FETCHING_SECONDS) {
+            return "no fetch";
+        }
+        if (!hasFailed || code == null) {
+            return null;
+        }
+        switch (code) {
+            case 200:
+                return "no data";
+            case NO_REPLY:
+                return "no reply";
+            case Communications.BLE_CONNECTION_UNAVAILABLE:
+                return "no phone";
+            default:
+                return "error " + code;
+        }
     }
 
     function color(status as Status) as Number {

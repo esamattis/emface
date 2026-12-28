@@ -249,7 +249,7 @@ ${numberedFaceSvg()}
 <li><strong>Weather station.</strong> Nearest station to <a href="#location">your location</a>. Long names are cut.</li>
 <li><strong>Temperature.</strong> Latest measurement in °C, rounded to a whole number.</li>
 <li><strong>Wind gust.</strong> Latest gust in m/s, rounded to a whole number. Left out if the station does not measure wind.</li>
-<li><strong>Reading age.</strong> Minutes since the measurement, with a <a href="#status">status dot</a>. The measurement is hidden after two hours.</li>
+<li><strong>Reading age.</strong> Minutes since the measurement, with a <a href="#status">status dot</a>, and <a href="#problems">the reason</a> if updates do not work. The measurement is hidden after two hours.</li>
 </ol>
 </div>
 </section>
@@ -290,6 +290,14 @@ ${statusRow(STATUS_COLORS.missing, "Red", "No current price", "No recent reading
 ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, or location unknown")}
 </tbody>
 </table>
+<p id="problems">When the station’s dot is yellow or red because updates do not work, the reason is next to it:</p>
+<ul>
+<li><strong>no phone</strong>: the watch is not connected to the phone</li>
+<li><strong>no fetch</strong>: the watch has not tried to update for over 30 minutes</li>
+<li><strong>no reply</strong>: the update started but never finished</li>
+<li><strong>no data</strong>: the update worked, but there was no recent reading</li>
+<li><strong>error</strong> and a number: the update failed with that Garmin or HTTP error code</li>
+</ul>
 </div>
 </div>
 </section>
@@ -299,7 +307,7 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <div class="details">
 <div>
 <h3>Updates</h3>
-<p>The watch fetches data through Garmin Connect on your phone. Prices update daily at 14:15, and retry until tomorrow’s prices are ready (after 5 minutes at first, later once an hour). Weather and the forecast update together, at most every 15 minutes. If the forecast cannot be fetched, the last one stays until its day is over.</p>
+<p>The watch fetches data through Garmin Connect on your phone. Prices update daily at 14:15, and retry until tomorrow’s prices are ready (after 5 minutes at first, later once an hour). Weather and the forecast update together, at most every 15 minutes. If the watch skips an update, the face schedules it again after 5 minutes. If the forecast cannot be fetched, the last one stays until its day is over.</p>
 <p>In always-on mode, only the dimmed time is shown.</p>
 </div>
 <div id="location">

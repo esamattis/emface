@@ -9,6 +9,14 @@ module FetchSchedule {
     // Minutes to wait after each failed attempt. The last one repeats until a fetch succeeds.
     const RETRY_MINUTES = [5, 5, 10, 15, 30, 60];
 
+    // A fetch takes less than a minute, so an event this late is not going to run.
+    const OVERDUE_SECONDS = 5 * 60;
+
+    // True if the system still has the event registered but did not run it. registered is when it should have run.
+    function isOverdue(now as Number, registered as Number) as Boolean {
+        return now - registered >= OVERDUE_SECONDS;
+    }
+
     // The latest 14:15 that is not in the future.
     function lastFetchTime(now as Number, offset as Number) as Number {
         var local = now + offset;

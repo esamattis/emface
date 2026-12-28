@@ -18,6 +18,8 @@ class TemperatureStore {
     // When the Worker last told that there is no station nearby. Zero if there is one.
     private var _noStationTime as Number = 0;
     private var _hasFailed as Boolean = false;
+    // Response code of the latest fetch. Null if it was made by an older version.
+    private var _code as Number?;
     var lastAttempt as Number = 0;
 
     function initialize() {
@@ -28,6 +30,8 @@ class TemperatureStore {
         }
         var hasFailed = Storage.getValue("temperatureFailed");
         _hasFailed = hasFailed instanceof Boolean && hasFailed;
+        var code = Storage.getValue("temperatureCode");
+        _code = code instanceof Number ? code : null;
     }
 
     (:live)
@@ -108,6 +112,21 @@ class TemperatureStore {
         return FetchStatus.resolve(get() != null, !_hasFailed && age() <= LATE_MINUTES, lastAttempt > 0);
     }
 
+    // Why the temperature is late or missing. Null if it is not, or if the fetches work.
+    (:live)
+    function problem(isPhoneConnected as Boolean) as String? {
+        var current = status();
+        if (current != FetchStatus.STALE && current != FetchStatus.MISSING) {
+            return null;
+        }
+        return FetchStatus.problem(_code, _hasFailed, isPhoneConnected, Time.now().value() - lastAttempt);
+    }
+
+    (:demo)
+    function problem(isPhoneConnected as Boolean) as String? {
+        return null;
+    }
+
     function station() as String {
         return _station;
     }
@@ -120,14 +139,17 @@ class TemperatureStore {
     }
 
     // data is null if the fetch failed. The old temperature stays in use then. noStation is null if
-    // it is not known whether there are stations nearby. time is when the fetch started.
-    function onFetched(data as Object?, noStation as Object?, time as Number) as Void {
+    // it is not known whether there are stations nearby. code is the response code,
+    // or null if the fetch did not report back. time is when the fetch started.
+    function onFetched(data as Object?, noStation as Object?, code as Object?, time as Number) as Void {
         if (noStation instanceof Boolean) {
             _noStationTime = noStation ? time : 0;
             Storage.setValue("noStationTime", _noStationTime);
         }
         lastAttempt = time;
         Storage.setValue("temperatureAttempt", time);
+        _code = code instanceof Number ? code : FetchStatus.NO_REPLY;
+        Storage.setValue("temperatureCode", _code);
         _hasFailed = !use(data);
         Storage.setValue("temperatureFailed", _hasFailed);
         if (!_hasFailed) {

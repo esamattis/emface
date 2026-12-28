@@ -29,7 +29,14 @@ class Fetcher {
 
         var hadLocation = _location != null;
         updateLocation();
-        if (Background.getTemporalEventRegisteredTime() == null) {
+        var registered = Background.getTemporalEventRegisteredTime();
+        if (registered instanceof Time.Moment && FetchSchedule.isOverdue(now, registered.value())) {
+            // Nothing would be fetched again without this.
+            System.println("fetch overdue by " + (now - registered.value()) + " s");
+            Background.deleteTemporalEvent();
+            registered = null;
+        }
+        if (registered == null) {
             onNothingScheduled(now);
         } else if (!hadLocation && _location != null) {
             schedule();
@@ -96,7 +103,8 @@ class Fetcher {
     function store(result as Dictionary) as Void {
         var time = result["time"] as Number;
         if (result.hasKey("temperature")) {
-            temperature.onFetched(result["temperature"] as Object?, result["noStation"] as Object?, time);
+            temperature.onFetched(result["temperature"] as Object?, result["noStation"] as Object?,
+                result["code"] as Object?, time);
         }
         // Comes with the temperature.
         if (result.hasKey("forecast")) {

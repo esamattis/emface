@@ -65,8 +65,7 @@ async function nearestWithAges(count: number, ages: Record<string, number>) {
         });
     });
     const temperature = await getNearestTemperature(
-        utti,
-        roadStations(count),
+        nearestStations(utti, roadStations(count)),
         now,
     );
     return {

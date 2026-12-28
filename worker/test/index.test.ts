@@ -84,7 +84,19 @@ test("returns the prices when the weather fails", async () => {
     assert.equal(response.status, 200);
     assert.partialDeepStrictEqual(await response.json(), {
         temperature: null,
+        noStation: false,
         prices: { prices: [7.5] },
+    });
+});
+
+test("tells when there is no station nearby", async () => {
+    mockUpstream(failure, failure);
+    const response = await get("/watch?location=38.90,-94.80");
+
+    assert.partialDeepStrictEqual(await response.json(), {
+        temperature: null,
+        noStation: true,
+        forecast: [{ date: "2026-12-27" }],
     });
 });
 
@@ -129,6 +141,7 @@ test("fetches only what is asked for", async () => {
 
     assert.deepEqual(await response.json(), {
         temperature: null,
+        noStation: false,
         forecast: null,
         prices: null,
     });

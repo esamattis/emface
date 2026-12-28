@@ -262,3 +262,31 @@ function testLateResult(logger as Test.Logger) as Boolean {
     Storage.clearValues();
     return true;
 }
+
+(:test)
+function testNoStation(logger as Test.Logger) as Boolean {
+    Storage.clearValues();
+    var fetcher = new Fetcher();
+    var now = Time.now().value();
+    var reading = { "temperature" => 3.5, "time" => now - 1200, "station" => "Utti", "source" => "fmi" };
+    Test.assert(!fetcher.temperature.isOutOfRange());
+
+    // Hides the temperature of the old location. Remembered after a restart and a failed fetch.
+    fetcher.store({ "time" => now - 900, "temperature" => reading, "noStation" => false });
+    fetcher.store({ "time" => now - 600, "temperature" => null, "noStation" => true });
+    fetcher.store({ "time" => now - 300, "temperature" => null, "noStation" => null });
+    fetcher = new Fetcher();
+    Test.assert(fetcher.temperature.isOutOfRange());
+    Test.assert(fetcher.temperature.get() == null);
+
+    // Back in range.
+    fetcher.store({ "time" => now, "temperature" => reading, "noStation" => false });
+    Test.assert(!fetcher.temperature.isOutOfRange());
+    Test.assertEqual(fetcher.temperature.get() as Float, 3.5);
+
+    // Not trusted for long.
+    fetcher.store({ "time" => now - 3 * 3600, "temperature" => null, "noStation" => true });
+    Test.assert(!fetcher.temperature.isOutOfRange());
+    Storage.clearValues();
+    return true;
+}

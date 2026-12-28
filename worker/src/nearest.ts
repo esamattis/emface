@@ -19,6 +19,7 @@ export interface NearestTemperature extends Observation {
 // next few if none of them has a fresh observation.
 const BATCH_SIZE = 4;
 const MAX_CANDIDATES = 2 * BATCH_SIZE;
+// The watch face also says this distance, see drawNoStation in EmfaceView.mc.
 const MAX_DISTANCE_KM = 100;
 // The watch shows older observations as late, with a yellow dot.
 const FRESH_SECONDS = 40 * 60;
@@ -86,15 +87,13 @@ function pickNearest(
 }
 
 /**
- * From the nearest station with a fresh observation, or if there is none, from
+ * Takes the result of nearestStations. From the nearest station with a fresh observation, or if there is none, from
  * the nearest one that is not too old.
  */
 export async function getNearestTemperature(
-    location: Location,
-    all: StationInfo[],
+    stations: StationInfo[],
     now: Date,
 ): Promise<NearestTemperature | null> {
-    const stations = nearestStations(location, all);
     const observations: (Observation | null)[] = [];
 
     for (let start = 0; start < stations.length; start += BATCH_SIZE) {

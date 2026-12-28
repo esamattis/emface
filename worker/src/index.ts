@@ -2,6 +2,7 @@ import { getForecast } from "./forecast.ts";
 import {
     getNearestTemperature,
     type Location,
+    nearestStations,
     parseLocation,
 } from "./nearest.ts";
 import { frontPage } from "./page.ts";
@@ -25,8 +26,15 @@ async function getTemperature(
     now: Date,
     waitUntil: WaitUntil,
 ) {
-    const stations = await getStations(now, waitUntil);
-    return getNearestTemperature(location, stations, now);
+    const stations = nearestStations(
+        location,
+        await getStations(now, waitUntil),
+    );
+    return {
+        temperature: await getNearestTemperature(stations, now),
+        // Tells the watch that this is not a failure.
+        noStation: stations.length === 0,
+    };
 }
 
 /** Everything the watch needs in one request, because each one uses battery. */
@@ -44,12 +52,17 @@ async function watchData(
     }
 
     const now = new Date();
-    const [temperature, forecast, prices] = await Promise.all([
+    const [nearest, forecast, prices] = await Promise.all([
         location ? orNull(getTemperature(location, now, waitUntil)) : null,
         location ? orNull(getForecast(location, now)) : null,
         params.get("prices") === "1" ? orNull(getPrices(now)) : null,
     ]);
-    return Response.json({ temperature, forecast, prices });
+    return Response.json({
+        temperature: nearest?.temperature ?? null,
+        noStation: nearest?.noStation ?? false,
+        forecast,
+        prices,
+    });
 }
 
 async function handle(

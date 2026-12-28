@@ -15,6 +15,8 @@ class TemperatureStore {
     private var _station as String = "";
     private var _gust as Numeric?;
     private var _source as String?;
+    // When the Worker last told that there is no station nearby. Zero if there is one.
+    private var _noStationTime as Number = 0;
     private var _hasFailed as Boolean = false;
     var lastAttempt as Number = 0;
 
@@ -31,6 +33,10 @@ class TemperatureStore {
     (:live)
     private function load() as Void {
         use(Storage.getValue("temperature"));
+        var noStationTime = Storage.getValue("noStationTime");
+        if (noStationTime instanceof Number) {
+            _noStationTime = noStationTime;
+        }
     }
 
     (:demo)
@@ -85,8 +91,16 @@ class TemperatureStore {
         return _source;
     }
 
-    // Null if not known or too old.
+    // There is no station near the watch. Not trusted for long if the fetches fail after that.
+    function isOutOfRange() as Boolean {
+        return Time.now().value() - _noStationTime <= MAX_AGE;
+    }
+
+    // Null if not known or too old, or if the watch has moved away from the stations.
     function get() as Numeric? {
+        if (isOutOfRange()) {
+            return null;
+        }
         return Time.now().value() - _time <= MAX_AGE ? _value : null;
     }
 
@@ -105,9 +119,13 @@ class TemperatureStore {
         return age > 0 ? age : 0;
     }
 
-    // data is null if the fetch failed. The old temperature stays in use then. time is when it
-    // started.
-    function onFetched(data as Object?, time as Number) as Void {
+    // data is null if the fetch failed. The old temperature stays in use then. noStation is null if
+    // it is not known whether there are stations nearby. time is when the fetch started.
+    function onFetched(data as Object?, noStation as Object?, time as Number) as Void {
+        if (noStation instanceof Boolean) {
+            _noStationTime = noStation ? time : 0;
+            Storage.setValue("noStationTime", _noStationTime);
+        }
         lastAttempt = time;
         Storage.setValue("temperatureAttempt", time);
         _hasFailed = !use(data);

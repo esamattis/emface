@@ -66,11 +66,15 @@ the color of its segment, rounded to a whole number. Negative prices keep a deci
 
 Below the time are the source (a cloud for FMI, a road for Digitraffic) and name of the nearest FMI or Digitraffic station, its latest temperature
 and gust, and the age of that observation. The gust is left out if the station does not measure it. Temperature and gust are
-rounded to whole numbers on the watch. Long names are cut. They are hidden when the observation is over two hours old, and outside Finland.
+rounded to whole numbers on the watch. Long names are cut. They are hidden when the observation is over two hours old.
+
+If there is no station within 100 km, such as outside Finland, the face says "No station within 100 km"
+instead, without a status dot (`drawNoStation`). The Worker tells this with `noStation`, so that it is not
+mixed up with a failed fetch. The text is trusted for two hours if the fetches fail after that.
 
 `Location` picks the location that is sent to the Worker, rounded to about a kilometer. A watch
 face can't turn the GPS on, so it is the last GPS fix if that is under an hour old, and otherwise
-the location of Garmin's weather data. The simulator is in Kansas, so it shows no temperature. To
+the location of Garmin's weather data. The simulator is in Kansas, so it shows that there is no station. To
 test with a real one, return a fixed location from `Location.current()` in a scratch copy that has
 a different app id in its manifest.
 
@@ -119,6 +123,7 @@ https://emface.esamatti.fi:
   page up to date".
 - `/watch?location=60.90,26.92&prices=1`: used by the watch face. Both parameters are optional.
   The location is for the temperature and the forecast. Data that was not asked for or that failed is null.
+  `noStation` is true if there is no station within 100 km of the location.
   Prices start 12 hours ago.
 
 The Worker downloads the station list from FMI and Digitraffic and keeps it in Cloudflare's cache

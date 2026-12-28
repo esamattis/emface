@@ -224,7 +224,7 @@ ${forecastSvg()}
 <tbody>
 ${statusRow(STATUS_COLORS.current, "Green", "Up to date", "Up to date")}
 ${statusRow(STATUS_COLORS.stale, "Yellow", "Tomorrow’s prices missing after 14:15", "Last update failed, or reading over 40 min old")}
-${statusRow(STATUS_COLORS.missing, "Red", "No current price", "No recent reading, or no station within 100 km")}
+${statusRow(STATUS_COLORS.missing, "Red", "No current price", "No recent reading")}
 ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, or location unknown")}
 </tbody>
 </table>
@@ -243,7 +243,7 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <div id="location">
 <h3>Location</h3>
 <p>Watch faces cannot turn on GPS, so emface uses the last GPS fix or Garmin’s weather location. Coordinates are rounded to about 1 km before leaving the watch.</p>
-<p>This service checks up to eight of the nearest FMI and Fintraffic stations within 100 km. It returns the closest reading from the past 40 minutes, or if there is none, the closest from the past hour. Your location is not stored, and FMI and Fintraffic do not receive it.</p>
+<p>This service checks up to eight of the nearest FMI and Fintraffic stations within 100 km. It returns the closest reading from the past 40 minutes, or if there is none, the closest from the past hour. If there is no station in that range, the face says “No station within 100 km” in place of the weather, and the forecast still works. Your location is not stored, and FMI and Fintraffic do not receive it.</p>
 <p>For the forecast, Open-Meteo gets the location rounded to about 10 km.</p>
 </div>
 </div>

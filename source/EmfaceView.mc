@@ -173,6 +173,10 @@ class EmfaceView extends WatchUi.WatchFace {
     // Source and station name, temperature with the gust, and the age of the observation below each other.
     private function drawTemperature(dc as Dc, x as Number, y as Number) as Void {
         var store = _fetcher.temperature;
+        if (store.isOutOfRange()) {
+            drawNoStation(dc, x, y);
+            return;
+        }
         var temperature = store.get();
         var ageText = temperature != null ? store.age() + " min" : "";
         drawWithStatus(dc, x, y + 114, ageText, Graphics.COLOR_LT_GRAY, store.status());
@@ -181,6 +185,14 @@ class EmfaceView extends WatchUi.WatchFace {
         }
         drawStation(dc, x, y + 33, store.station(), store.source());
         drawReadings(dc, x, y + 74, whole(temperature) + "°", store.gust());
+    }
+
+    // Without a status dot, because nothing is wrong. The distance is MAX_DISTANCE_KM of the Worker.
+    private function drawNoStation(dc as Dc, x as Number, y as Number) as Void {
+        var center = Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER;
+        dc.setColor(Graphics.COLOR_LT_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y + 58, Graphics.FONT_XTINY, "No station", center);
+        dc.drawText(x, y + 90, Graphics.FONT_XTINY, "within 100 km", center);
     }
 
     // Station name, and today and tomorrow below each other.

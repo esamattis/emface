@@ -96,7 +96,7 @@ class Fetcher {
     function store(result as Dictionary) as Void {
         var time = result["time"] as Number;
         if (result.hasKey("temperature")) {
-            temperature.onFetched(result["temperature"] as Object?, time);
+            temperature.onFetched(result["temperature"] as Object?, result["noStation"] as Object?, time);
         }
         // Comes with the temperature.
         if (result.hasKey("forecast")) {

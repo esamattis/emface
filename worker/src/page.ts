@@ -278,6 +278,7 @@ ${numberedFaceSvg()}
 <li><strong>Temperature.</strong> Latest measurement in °C, rounded to a whole number.</li>
 <li><strong>Wind gust.</strong> Latest gust in m/s, rounded to a whole number. Left out if the station does not measure wind.</li>
 <li><strong>Reading age.</strong> Minutes since the measurement, with a <a href="#status">status dot</a>, and <a href="#problems">the reason</a> if updates do not work. The measurement is hidden after two hours.</li>
+<li><strong>Distance to the station.</strong> In whole kilometers, from where the watch was at the latest update. The reason is shown instead if updates do not work.</li>
 </ol>
 </div>
 </section>

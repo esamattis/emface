@@ -86,8 +86,10 @@ bands of emdash, which has fixed colors, so the two do not match exactly.
 ## Temperature
 
 Below the time are the source (a cloud for FMI, a road for Digitraffic) and name of the nearest FMI or Digitraffic station, its latest temperature
-and gust, and the age of that observation. The gust is left out if the station does not measure it. Temperature and gust are
-rounded to whole numbers on the watch. Long names are cut. They are hidden when the observation is over two hours old.
+and gust, the age of that observation and the distance to the station. The gust is left out if the station does not measure it. Temperature and gust are
+rounded to whole numbers on the watch. Long names are cut. The distance is in whole
+kilometers, or "<1km". The Worker calculates it, so it is from the time of the fetch. When the fetches do not work, the reason
+is shown in its place, because both do not fit. All of this is hidden when the observation is over two hours old.
 
 If there is no station within 100 km, such as outside Finland, the face says "No station within 100 km"
 instead, without a status dot (`drawNoStation`). The Worker tells this with `noStation`, so that it is not
@@ -213,7 +215,7 @@ The dots next to the price and the age of the observation tell the state of that
 - red: fetched, but there is nothing to show
 - gray: not fetched yet, or the location is not known
 
-When the dot of the station is yellow or red, the reason is after the age (`FetchStatus.problem`): "no phone",
+When the dot of the station is yellow or red, the reason is after the age instead of the distance (`FetchStatus.problem`): "no phone",
 "no fetch" (no attempt in 30 minutes), "no reply" (the background process did not report back), "no data" (the
 Worker had no temperature) or "error" with the response code. There is no reason if only the station is late.
 The `--demo` build never shows it.

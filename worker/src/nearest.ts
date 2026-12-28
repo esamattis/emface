@@ -13,6 +13,13 @@ export interface Location {
 export interface NearestTemperature extends Observation {
     station: string;
     source: Station["source"];
+    /** Kilometers from the location, to the nearest meter. */
+    distance: number;
+}
+
+export interface NearbyStation extends StationInfo {
+    /** Kilometers */
+    distance: number;
 }
 
 // The nearest station may be broken, so ask a few at the same time, and the
@@ -51,21 +58,20 @@ export function parseLocation(value: string): Location | undefined {
 export function nearestStations(
     location: Location,
     all: StationInfo[],
-): StationInfo[] {
+): NearbyStation[] {
     return all
         .map((station) => ({
-            station,
+            ...station,
             distance: distanceKm(location, station),
         }))
         .filter(({ distance }) => distance <= MAX_DISTANCE_KM)
         .sort((a, b) => a.distance - b.distance)
-        .slice(0, MAX_CANDIDATES)
-        .map(({ station }) => station);
+        .slice(0, MAX_CANDIDATES);
 }
 
 /** The first of the observations, sorted by distance, that is new enough. */
 function pickNearest(
-    stations: StationInfo[],
+    stations: NearbyStation[],
     observations: (Observation | null)[],
     now: Date,
     maxAgeSeconds: number,
@@ -79,6 +85,7 @@ function pickNearest(
                 ...observation,
                 station: station.name,
                 source: station.source,
+                distance: Number(station.distance.toFixed(3)),
             };
         }
     }
@@ -91,7 +98,7 @@ function pickNearest(
  * the nearest one that is not too old.
  */
 export async function getNearestTemperature(
-    stations: StationInfo[],
+    stations: NearbyStation[],
     now: Date,
 ): Promise<NearestTemperature | null> {
     const observations: (Observation | null)[] = [];

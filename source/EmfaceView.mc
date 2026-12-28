@@ -183,7 +183,7 @@ class EmfaceView extends WatchUi.WatchFace {
     }
 
     // Source and station name, temperature with the gust, and the age of the observation below each other.
-    // The reason is after the age if the fetches do not work.
+    // The distance to the station is after the age, or the reason if the fetches do not work. Both do not fit.
     private function drawTemperature(dc as Dc, x as Number, y as Number) as Void {
         var store = _fetcher.temperature;
         if (store.isOutOfRange()) {
@@ -193,8 +193,11 @@ class EmfaceView extends WatchUi.WatchFace {
         var temperature = store.get();
         var ageText = temperature != null ? store.age() + " min" : "";
         var problem = store.problem(System.getDeviceSettings().phoneConnected);
+        var distance = store.distance();
         if (problem != null) {
             ageText = ageText.length() > 0 ? ageText + ", " + problem : problem;
+        } else if (temperature != null && distance != null) {
+            ageText += ", " + distanceText(distance);
         }
         drawWithStatus(dc, x, y + 120, ageText, Graphics.COLOR_LT_GRAY, store.status());
         if (temperature == null) {
@@ -202,6 +205,11 @@ class EmfaceView extends WatchUi.WatchFace {
         }
         drawStation(dc, x, y + 45, store.station(), store.source());
         drawReadings(dc, x, y + 82, whole(temperature) + "°", store.gust());
+    }
+
+    // Whole kilometers.
+    static function distanceText(distance as Numeric) as String {
+        return distance < 1 ? "<1km" : whole(distance) + "km";
     }
 
     // Without a status dot, because nothing is wrong. The distance is MAX_DISTANCE_KM of the Worker.

@@ -70,6 +70,7 @@ async function nearestWithAges(count: number, ages: Record<string, number>) {
     );
     return {
         station: temperature?.station,
+        distance: temperature?.distance,
         requests: upstream.mock.callCount(),
     };
 }
@@ -81,11 +82,13 @@ afterEach(() => {
 test("uses the nearest station with a fresh observation", async () => {
     assert.deepEqual(await nearestWithAges(9, { 1: 10, 2: 1 }), {
         station: "Road 1",
+        distance: 1.112,
         requests: 4,
     });
     // The first one is broken and the second one is late.
     assert.deepEqual(await nearestWithAges(9, { 2: 55, 3: 39, 4: 1 }), {
         station: "Road 3",
+        distance: 3.336,
         requests: 4,
     });
 });
@@ -93,10 +96,12 @@ test("uses the nearest station with a fresh observation", async () => {
 test("tries the next stations when the nearest ones are not fresh", async () => {
     assert.deepEqual(await nearestWithAges(9, { 2: 55, 6: 5 }), {
         station: "Road 6",
+        distance: 6.672,
         requests: 8,
     });
     assert.deepEqual(await nearestWithAges(3, {}), {
         station: undefined,
+        distance: undefined,
         requests: 3,
     });
 });
@@ -104,10 +109,12 @@ test("tries the next stations when the nearest ones are not fresh", async () => 
 test("uses a late observation when no station has a fresh one", async () => {
     assert.deepEqual(await nearestWithAges(9, { 1: 61, 3: 55, 6: 45, 9: 1 }), {
         station: "Road 3",
+        distance: 3.336,
         requests: 8,
     });
     assert.deepEqual(await nearestWithAges(9, { 1: 61 }), {
         station: undefined,
+        distance: undefined,
         requests: 8,
     });
 });

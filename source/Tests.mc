@@ -152,6 +152,19 @@ function testWhole(logger as Test.Logger) as Boolean {
 }
 
 (:test)
+function testBattery(logger as Test.Logger) as Boolean {
+    Test.assertEqual(EmfaceView.batteryWidth(100.0, 200), 200);
+    Test.assertEqual(EmfaceView.batteryWidth(49.9, 200), 100);
+    Test.assertEqual(EmfaceView.batteryWidth(0.0, 200), 4);
+    Test.assertEqual(EmfaceView.batteryColor(50.0), 0x00C950);
+    Test.assertEqual(EmfaceView.batteryColor(49.9), 0xFDC700);
+    Test.assertEqual(EmfaceView.batteryColor(20.0), 0xFDC700);
+    Test.assertEqual(EmfaceView.batteryColor(19.9), 0xFF6900);
+    Test.assertEqual(EmfaceView.batteryColor(9.9), 0xFB2C36);
+    return true;
+}
+
+(:test)
 function testPriceText(logger as Test.Logger) as Boolean {
     Test.assertEqual(EmfaceView.priceText(12.4), "12");
     Test.assertEqual(EmfaceView.priceText(4.6), "5");

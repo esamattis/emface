@@ -90,6 +90,12 @@ are left today, and caches the response for an hour, because the free API limits
 Open-Meteo gets the location rounded to 0.1 degrees. The forecast is fetched with the temperature,
 works outside Finland, and has no status dot. If a fetch fails, the old forecast stays.
 
+## Battery
+
+The line under the time is the battery of the watch (`drawBattery`). It shrinks towards the left over a gray
+track. Green from 50%, yellow from 20%, orange from 10%, red below that. The `--demo` build always
+shows 70%. It is not shown in always-on mode.
+
 ## Alarms
 
 A bell after the date tells that the watch has alarms (`alarmCount`). Connect IQ does not give

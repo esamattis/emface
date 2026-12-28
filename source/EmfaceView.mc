@@ -11,6 +11,9 @@ class EmfaceView extends WatchUi.WatchFace {
     private const STATION_WIDTH = 270;
     private const ICON_GAP = 8;
     private const MIN_COLOR = 0x8EC5FF;
+    private const BATTERY_WIDTH = 200;
+    private const BATTERY_HEIGHT = 4;
+    static const BATTERY_MIN_WIDTH = 4;
     // How long the forecast is shown, in seconds.
     static const FORECAST_TIME = 60;
 
@@ -55,6 +58,7 @@ class EmfaceView extends WatchUi.WatchFace {
         }
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(x, y - 35, Graphics.FONT_NUMBER_HOT, time, center);
+        drawBattery(dc, x, y + 10);
         drawPrice(dc, x, y);
         drawDate(dc, x, y);
         if (isForecastOpen(_forecastOpened, Time.now().value())) {
@@ -74,6 +78,44 @@ class EmfaceView extends WatchUi.WatchFace {
     static function isForecastOpen(opened as Number?, now as Number) as Boolean {
         // The clock may be set back.
         return opened != null && now >= opened && now - opened < FORECAST_TIME;
+    }
+
+    // A line under the time that shrinks towards the left as the battery drains.
+    private function drawBattery(dc as Dc, x as Number, y as Number) as Void {
+        var level = batteryLevel();
+        var left = x - BATTERY_WIDTH / 2;
+        var radius = BATTERY_HEIGHT / 2;
+        dc.setColor(0x333333, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(left, y, BATTERY_WIDTH, BATTERY_HEIGHT, radius);
+        dc.setColor(batteryColor(level), Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(left, y, batteryWidth(level, BATTERY_WIDTH), BATTERY_HEIGHT, radius);
+    }
+
+    // At least a dot, so that the color is seen when the battery is almost empty.
+    static function batteryWidth(level as Float, full as Number) as Number {
+        var width = Math.round(full * level / 100).toNumber();
+        return width < BATTERY_MIN_WIDTH ? BATTERY_MIN_WIDTH : width;
+    }
+
+    static function batteryColor(level as Float) as Number {
+        if (level >= 50) {
+            return 0x00C950;
+        }
+        if (level >= 20) {
+            return 0xFDC700;
+        }
+        return level >= 10 ? 0xFF6900 : 0xFB2C36;
+    }
+
+    // Percent of the battery that is left.
+    (:live)
+    private function batteryLevel() as Float {
+        return System.getSystemStats().battery;
+    }
+
+    (:demo)
+    private function batteryLevel() as Float {
+        return 70.0;
     }
 
     // Current price in c/kWh, in the same color as on the ring.

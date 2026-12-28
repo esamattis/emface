@@ -183,6 +183,7 @@ ${numberedFaceSvg()}
 <li><strong>Current price.</strong> Rounded to a whole number in c/kWh (one decimal if negative), with a <a href="#status">status dot</a>.</li>
 <li><strong>Date.</strong></li>
 <li><strong>Bell.</strong> Shown when an alarm is set. Garmin does not tell watch faces the alarm time.</li>
+<li><strong>Watch battery.</strong> The line gets shorter as the battery drains. Green is 50% or more, yellow 20–50%, orange 10–20% and red under 10%.</li>
 <li><strong>Weather source.</strong> ${CLOUD} Finnish Meteorological Institute (FMI), ${ROAD} Fintraffic / Digitraffic road weather.</li>
 <li><strong>Weather station.</strong> Nearest station to <a href="#location">your location</a>. Long names are cut.</li>
 <li><strong>Temperature.</strong> Latest measurement in °C, rounded to a whole number.</li>

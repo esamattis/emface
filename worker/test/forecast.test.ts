@@ -220,6 +220,16 @@ test("follows summer time", () => {
     ]);
 });
 
+test("tells the place", () => {
+    const place = (name: string) =>
+        compactForecast(
+            `<gml:name codeSpace="http://xml.fmi.fi/namespace/locationcode/name">${name}</gml:name>${response()}`,
+            new Date("2026-12-27T11:25:00Z"),
+        ).map((day) => day.place);
+    assert.deepEqual(place("Föglö Udd"), ["Föglö Udd", "Föglö Udd"]);
+    assert.deepEqual(place("A &amp; B&apos;s"), ["A & B's", "A & B's"]);
+});
+
 test("rejects an unexpected response", () => {
     assert.throws(() => compactForecast("<error/>", new Date()));
 });

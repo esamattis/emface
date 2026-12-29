@@ -1,4 +1,4 @@
-import { parseFmiSeries } from "./fmi.ts";
+import { parseFmiPlace, parseFmiSeries } from "./fmi.ts";
 import type { Location } from "./nearest.ts";
 import { fetchUpstream } from "./upstream.ts";
 
@@ -26,6 +26,8 @@ export interface ForecastDay {
     symbol?: Symbol;
     min: number;
     max: number;
+    /** Place near the rounded location. The same for every day. */
+    place?: string;
 }
 
 // SmartSymbol codes of FMI. At night they are 100 larger, which is removed before using these.
@@ -106,6 +108,7 @@ function forecastDates(now: Date): [string, string] {
  * LAST_HOUR if none are.
  */
 export function compactForecast(xml: string, now: Date): ForecastDay[] {
+    const place = parseFmiPlace(xml);
     const symbols = new Map(
         parseFmiSeries(xml, "SmartSymbol").map(({ time, value }) => [
             time,
@@ -137,6 +140,7 @@ export function compactForecast(xml: string, now: Date): ForecastDay[] {
                 ...summarize(used.map(({ code }) => code)),
                 min: Math.min(...temperatures),
                 max: Math.max(...temperatures),
+                ...(place && { place }),
             },
         ];
     });

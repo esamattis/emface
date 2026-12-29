@@ -4,6 +4,22 @@ export interface Reading {
     time: number;
 }
 
+const XML_ENTITIES: Record<string, string> = {
+    "&amp;": "&",
+    "&apos;": "'",
+    "&quot;": '"',
+    "&lt;": "<",
+    "&gt;": ">",
+};
+
+/** Name of the place that a forecast is for, such as a district or a village. */
+export function parseFmiPlace(xml: string): string | undefined {
+    return /locationcode\/name">([^<]+)</
+        .exec(xml)?.[1]
+        ?.replace(/&\w+;/g, (entity) => XML_ENTITIES[entity] ?? entity)
+        .trim();
+}
+
 /** Valid values of a parameter in a "timevaluepair" response of FMI. */
 export function parseFmiSeries(xml: string, parameter: string): Reading[] {
     // The id is like "obs-obs-1-1-t2m" in observations and "mts-1-1-Temperature" in forecasts.

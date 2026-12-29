@@ -281,12 +281,8 @@ class EmfaceView extends WatchUi.WatchFace {
         dc.drawText(x, y + 98, Graphics.FONT_XTINY, "within 100 km", center);
     }
 
-    // Station name, and today and tomorrow below each other.
+    // Name of the place, and today and tomorrow below each other.
     private function drawForecast(dc as Dc, x as Number, y as Number) as Void {
-        // Without the icon, because the source of the forecast is not the station.
-        if (_fetcher.temperature.get() != null) {
-            drawStation(dc, x, y + 45, _fetcher.temperature.station(), null);
-        }
         var today = _fetcher.forecast.get(0);
         var tomorrow = _fetcher.forecast.get(1);
         if (today == null && tomorrow == null) {
@@ -294,6 +290,12 @@ class EmfaceView extends WatchUi.WatchFace {
             dc.drawText(x, y + 81, Graphics.FONT_XTINY, "No forecast",
                 Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
             return;
+        }
+        // The same for both days.
+        var place = ForecastStore.place((today != null ? today : tomorrow) as Dictionary);
+        if (place != null) {
+            // Without the icon, because this is not a station.
+            drawStation(dc, x, y + 45, place, null);
         }
         drawForecastDay(dc, x, y + 81, 0, today);
         drawForecastDay(dc, x, y + 118, 1, tomorrow);
@@ -318,7 +320,7 @@ class EmfaceView extends WatchUi.WatchFace {
         dc.drawText(x + 103, y, font, whole(forecast["max"] as Numeric) + "°", right);
     }
 
-    // The icon of the source and the station name, centered together.
+    // The icon of the source and the name of the station or place, centered together.
     private function drawStation(dc as Dc, x as Number, y as Number, name as String, source as String?) as Void {
         var iconWidth = source != null ? Icons.SIZE + ICON_GAP : 0;
         var station = cut(dc, name, Graphics.FONT_XTINY, STATION_WIDTH - iconWidth);

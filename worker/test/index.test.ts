@@ -89,8 +89,20 @@ test("returns the temperature, forecast and prices", async () => {
     assert.partialDeepStrictEqual(data, {
         temperature: { temperature: 3.6, gust: 11.1, source: "fmi" },
         forecast: [
-            { date: "2026-12-27", weather: "rain", min: 2.1, max: 4.03 },
-            { date: "2026-12-28", weather: "cloud", min: 1.62, max: 3.14 },
+            {
+                date: "2026-12-27",
+                weather: "rain",
+                min: 2.1,
+                max: 4.03,
+                place: "Tilkka",
+            },
+            {
+                date: "2026-12-28",
+                weather: "cloud",
+                min: 1.62,
+                max: 3.14,
+                place: "Tilkka",
+            },
         ],
         prices: { prices: [7.5] },
     });

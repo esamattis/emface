@@ -141,6 +141,17 @@ function testForecastIcon(logger as Test.Logger) as Boolean {
     return true;
 }
 
+// Missing from a forecast that was cached by an older version.
+(:test)
+function testForecastPlace(logger as Test.Logger) as Boolean {
+    var day = { "date" => "2026-12-27", "weather" => "rain", "min" => 1, "max" => 2 };
+    Test.assert(ForecastStore.place(day) == null);
+    day["place"] = "Tilkka";
+    Test.assert(ForecastStore.isValid([day]));
+    Test.assertEqual(ForecastStore.place(day) as String, "Tilkka");
+    return true;
+}
+
 // The current weather comes back a minute after the forecast was opened.
 (:test)
 function testForecastOpen(logger as Test.Logger) as Boolean {

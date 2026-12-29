@@ -5,8 +5,9 @@ Garmin watch face in Monkey C for watches with a round 390x390 AMOLED touch scre
 ## Supported watches
 
 - **The vívoactive 5 is the main target.** Design for it, and never change how it looks to make another watch look better.
-- **The others in `manifest.xml` are supported only on a best effort basis**: they are tested only in the simulator. If one causes trouble, drop it instead of adding complexity.
-- Fonts differ between the watches, so after a layout change check at least these too: `fr165` (widest time), `venu3s`, `fr170` and `epix2pro42mm` (condensed fonts).
+- **Test only the vívoactive 5 in the simulator.** Do not build or run the other watches after a change, unless the user asks for it.
+- **The others in `manifest.xml` are supported only on a best effort basis.** If one causes trouble, drop it instead of adding complexity.
+- Fonts differ between the watches. If asked to check the others, the most different ones are `fr165` (widest time), `venu3s`, `fr170` and `epix2pro42mm` (condensed fonts).
 - To add a watch, it must have the same screen, a touch screen for the forecast, and Connect IQ 5.0.0 or newer. Add it to `manifest.xml`, `README.md` and `worker/src/page.ts`. The Instinct 3 AMOLED 45mm and Instinct Crossover AMOLED are left out because they have no touch screen, and the hands of the Crossover cover the time.
 
 ## Git workflow

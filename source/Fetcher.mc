@@ -103,9 +103,15 @@ class Fetcher {
     }
 
     // For the refresh symbol. Null if there is nothing to show.
+    (:live)
     function requestStatus(now as Number) as FetchStatus.Status? {
         var due = _requestDue;
         return due != null ? FetchSchedule.requestStatus(now, due, _requestEnded, _hasRequestFailed) : null;
+    }
+
+    (:demo)
+    function requestStatus(now as Number) as FetchStatus.Status? {
+        return FetchStatus.CURRENT;
     }
 
     private function onRequestEnded(isOk as Boolean) as Void {

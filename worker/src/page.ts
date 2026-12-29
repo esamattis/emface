@@ -303,6 +303,7 @@ ${numberedFaceSvg()}
 <li><strong>White arrow.</strong> Current 15 minutes. Future prices go clockwise from here.</li>
 <li><strong>Car battery.</strong> The thin ring at the edge. A full battery goes all the way around, and it drains back towards 12 o’clock. Same colors as the watch battery. Only shown if you <a href="${CAR_API}">send it</a>.</li>
 <li><strong>Car lock.</strong> ${locked(LOCKED_COLOR)} Green when locked, ${unlocked(UNLOCKED_COLOR)} bright red and open when not. ${locked(STALE_LOCK_COLOR)} ${unlocked(STALE_LOCK_COLOR)} Dark gray when the state is over 35 minutes old, so it may have changed. Only shown if you <a href="${CAR_API}">send the state of your car</a>.</li>
+<li><strong>Refresh.</strong> Touch and hold the lower half of the face to update the weather, forecast and car right away. ${refresh("#FFF")} White while it waits, because Garmin allows an update only every 5 minutes. <strong>Fetch in 3 min</strong> in place of the date tells how long. ${refresh(STATUS_COLORS.stale)} Yellow while it is running, and ${refresh(STATUS_COLORS.current)} green for 15 seconds when it has worked. ${refresh(STATUS_COLORS.missing)} Red if it failed, until a later update works.</li>
 <li><strong>Current price.</strong> Rounded to a whole number in c/kWh (one decimal if negative), with a <a href="#status">status dot</a>.</li>
 <li><strong>Date.</strong></li>
 <li><strong>Bell.</strong> Shown when an alarm is set. Garmin does not tell watch faces the alarm time.</li>
@@ -376,8 +377,6 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <div>
 <h3>Updates</h3>
 <p>The watch fetches data through Garmin Connect on your phone. Prices update daily at 14:15, or within about an hour of tomorrow’s prices being ready if they are late. Weather, the forecast and the car update about every 15 minutes. If the forecast cannot be fetched, the last one stays until its day is over.</p>
-<p>To update sooner, touch and hold the lower half of the face. Garmin allows an update every 5 minutes, so you may see how long it takes until the next one, such as <strong>Fetch in 3 min</strong>, in place of the date.</p>
-<p>A symbol next to the car lock shows the update you asked for: ${refresh("#FFF")} white while it waits for its turn, ${refresh(STATUS_COLORS.stale)} yellow while it is running, and ${refresh(STATUS_COLORS.current)} green for 15 seconds when it has worked. If it failed, it is ${refresh(STATUS_COLORS.missing)} red until a later update works.</p>
 <p>In always-on mode, only the dimmed time is shown.</p>
 </div>
 <div id="location">

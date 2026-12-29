@@ -340,16 +340,18 @@ function testRequest(logger as Test.Logger) as Boolean {
 (:test)
 function testRequestStatus(logger as Test.Logger) as Boolean {
     var now = MIDNIGHT;
-    // Yellow while it waits, and red until it succeeds, however long it takes.
-    Test.assert(FetchSchedule.requestStatus(now, now + 60, null) == FetchStatus.STALE);
-    Test.assert(FetchSchedule.requestStatus(now, now, null) == FetchStatus.MISSING);
-    Test.assert(FetchSchedule.requestStatus(now + 900, now, null) == FetchStatus.MISSING);
-    // Then green for 15 seconds.
-    Test.assert(FetchSchedule.requestStatus(now + 2, now, now + 2) == FetchStatus.CURRENT);
-    Test.assert(FetchSchedule.requestStatus(now + 16, now, now + 2) == FetchStatus.CURRENT);
-    Test.assert(FetchSchedule.requestStatus(now + 17, now, now + 2) == null);
+    // Waits, and then runs until it ends, however long it takes.
+    Test.assert(FetchSchedule.requestStatus(now, now + 60, null, false) == FetchStatus.WAITING);
+    Test.assert(FetchSchedule.requestStatus(now, now, null, false) == FetchStatus.STALE);
+    Test.assert(FetchSchedule.requestStatus(now + 100, now, null, false) == FetchStatus.STALE);
+    // A failure stays until a later fetch succeeds.
+    Test.assert(FetchSchedule.requestStatus(now + 900, now, null, true) == FetchStatus.MISSING);
+    // A success stays for 15 seconds.
+    Test.assert(FetchSchedule.requestStatus(now + 2, now, now + 2, false) == FetchStatus.CURRENT);
+    Test.assert(FetchSchedule.requestStatus(now + 16, now, now + 2, false) == FetchStatus.CURRENT);
+    Test.assert(FetchSchedule.requestStatus(now + 17, now, now + 2, false) == null);
     // The clock was set back.
-    Test.assert(FetchSchedule.requestStatus(now - 3600, now, now + 2) == null);
+    Test.assert(FetchSchedule.requestStatus(now - 3600, now, now + 2, false) == null);
     return true;
 }
 

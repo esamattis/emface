@@ -108,12 +108,13 @@ class EmfaceView extends WatchUi.WatchFace {
         }
     }
 
-    // Next to the lock, or in its place if the car is not known: yellow while a fetch that was requested by
-    // hand waits for its turn, red until it succeeds, and then green for a moment.
+    // Next to the lock, or in its place if the car is not known: white while a fetch that was requested by
+    // hand waits for its turn, yellow while it runs, and then green for a moment, or red if it failed.
     private function drawRequest(dc as Dc, x as Number, y as Number) as Void {
         var status = _fetcher.requestStatus(Time.now().value());
         if (status != null) {
-            dc.setColor(FetchStatus.color(status), Graphics.COLOR_TRANSPARENT);
+            dc.setColor(status == FetchStatus.WAITING ? Graphics.COLOR_WHITE : FetchStatus.color(status),
+                Graphics.COLOR_TRANSPARENT);
             Icons.drawRefresh(dc, _fetcher.car.isLocked() != null ? x + 32 : x, y - 146);
         }
     }

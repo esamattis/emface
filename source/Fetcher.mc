@@ -21,6 +21,7 @@ class Fetcher {
     private var _requestDue as Number?;
     // When the requested fetch, or a later one if it failed, succeeded. Null if none has.
     private var _requestEnded as Number?;
+    private var _hasRequestFailed as Boolean = false;
     // Why the requested fetch was not made.
     private var _refusal as String?;
 
@@ -71,6 +72,7 @@ class Fetcher {
         _requested = now;
         _requestDue = null;
         _requestEnded = null;
+        _hasRequestFailed = false;
         _refusal = null;
         if (!System.getDeviceSettings().phoneConnected) {
             // It would only fail and delay the next one.
@@ -103,7 +105,7 @@ class Fetcher {
     // For the refresh symbol. Null if there is nothing to show.
     function requestStatus(now as Number) as FetchStatus.Status? {
         var due = _requestDue;
-        return due != null ? FetchSchedule.requestStatus(now, due, _requestEnded) : null;
+        return due != null ? FetchSchedule.requestStatus(now, due, _requestEnded, _hasRequestFailed) : null;
     }
 
     private function onRequestEnded(isOk as Boolean) as Void {
@@ -114,6 +116,7 @@ class Fetcher {
             return;
         }
         _isForced = false;
+        _hasRequestFailed = !isOk;
         if (isOk) {
             _requestEnded = now;
         }

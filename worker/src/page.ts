@@ -377,7 +377,7 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <h3>Updates</h3>
 <p>The watch fetches data through Garmin Connect on your phone. Prices update daily at 14:15, or within about an hour of tomorrow’s prices being ready if they are late. Weather, the forecast and the car update about every 15 minutes. If the forecast cannot be fetched, the last one stays until its day is over.</p>
 <p>To update sooner, touch and hold the lower half of the face. Garmin allows an update every 5 minutes, so you may see how long it takes until the next one, such as <strong>Fetch in 3 min</strong>, in place of the date.</p>
-<p>A symbol next to the car lock shows the update you asked for: ${refresh(STATUS_COLORS.stale)} yellow while it waits for its turn, ${refresh(STATUS_COLORS.missing)} red until it has worked, and ${refresh(STATUS_COLORS.current)} green for 15 seconds after that.</p>
+<p>A symbol next to the car lock shows the update you asked for: ${refresh("#FFF")} white while it waits for its turn, ${refresh(STATUS_COLORS.stale)} yellow while it is running, and ${refresh(STATUS_COLORS.current)} green for 15 seconds when it has worked. If it failed, it is ${refresh(STATUS_COLORS.missing)} red until a later update works.</p>
 <p>In always-on mode, only the dimmed time is shown.</p>
 </div>
 <div id="location">

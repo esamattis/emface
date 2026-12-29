@@ -11,12 +11,13 @@ class EmfaceDelegate extends WatchUi.WatchFaceDelegate {
         _view = view;
     }
 
-    // Only the lower half, where the weather is. The upper half is left for the menu of the watch.
+    // The lower half, where the weather is, switches to the forecast. The upper half fetches.
     function onPress(event as ClickEvent) as Boolean {
         if (event.getCoordinates()[1] < System.getDeviceSettings().screenHeight / 2) {
-            return false;
+            _view.requestFetch();
+        } else {
+            _view.toggleForecast();
         }
-        _view.toggleForecast();
         return true;
     }
 }

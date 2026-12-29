@@ -37,6 +37,8 @@ battery.
   most every 5 minutes.
 - **A missed fetch** is scheduled again after 5 minutes. So is one that failed because the phone was away, once the
   phone is connected again.
+- **Touch and hold the upper half** of the face to fetch the weather, forecast and car as soon as Garmin allows, and the
+  prices if they are late or missing.
 
 The Worker looks for the weather in up to eight of the nearest FMI and Digitraffic stations within 100 km. It returns the
 closest reading from the past 40 minutes, or if there is none, the closest from the past hour.

@@ -14,6 +14,13 @@ class Fetcher {
 
     private var _location as String?;
     private var _updatedMinute as Number = 0;
+    // The user asked for a fetch that has not ended yet.
+    private var _isForced as Boolean = false;
+    // When the user last asked for a fetch, and when it starts. Null if it does not, or if it has ended.
+    private var _requested as Number = 0;
+    private var _requestDue as Number?;
+    // Why the requested fetch was not made.
+    private var _refusal as String?;
 
     function initialize() {
         _location = Storage.getValue("location") as String?;
@@ -53,6 +60,48 @@ class Fetcher {
     function update() as Void {
     }
 
+    // Fetches the weather and the car as soon as the system allows, and the prices if they are late.
+    (:live)
+    function request() as Void {
+        var now = Time.now().value();
+        var event = Background.getLastTemporalEventTime();
+        var last = event != null ? event.value() : null;
+        _requested = now;
+        _requestDue = null;
+        _refusal = null;
+        if (!System.getDeviceSettings().phoneConnected) {
+            // It would only fail and delay the next one.
+            _refusal = "No phone";
+        } else if (last != null && now - last < FetchSchedule.RUNNING_SECONDS
+                && FetchSchedule.isUnreported(now, last, latestAttempt(now))) {
+            _requestDue = now;
+        } else if (_location == null
+                && FetchSchedule.isFresh(now, System.getClockTime().timeZoneOffset, prices.end())) {
+            _refusal = "No location";
+        } else {
+            _isForced = true;
+            _requestDue = FetchSchedule.earliest(now, last);
+            schedule();
+        }
+    }
+
+    (:demo)
+    function request() as Void {
+    }
+
+    // What to tell about the requested fetch, or null if nothing.
+    function notice(now as Number) as String? {
+        var due = _requestDue;
+        if (due != null) {
+            return FetchSchedule.requestNotice(now, _requested, due);
+        }
+        return now >= _requested && now - _requested < FetchSchedule.NOTICE_SECONDS ? _refusal : null;
+    }
+
+    private function latestAttempt(now as Number) as Number {
+        return FetchSchedule.latestAttempt(now, prices.lastAttempt, temperature.lastAttempt);
+    }
+
     // The latest fetch failed because the phone was away, but now it is connected.
     private function hasReconnected() as Boolean {
         return temperature.wasPhoneAway() && System.getDeviceSettings().phoneConnected;
@@ -68,13 +117,10 @@ class Fetcher {
 
     private function onNothingScheduled(now as Number) as Void {
         var event = Background.getLastTemporalEventTime();
-        var reported = FetchSchedule.latestAttempt(now, prices.lastAttempt, temperature.lastAttempt);
-        // Events are at least five minutes apart, so a smaller difference is the same event.
-        // One in the future is from before the clock was set back.
-        if (event != null && event.value() <= now && event.value() > reported + 60) {
+        if (event != null && FetchSchedule.isUnreported(now, event.value(), latestAttempt(now))) {
             // The latest fetch has not reported back. Give it time to finish, then count it as
             // failed, as the background process may have been killed.
-            if (now - event.value() < 120) {
+            if (now - event.value() < FetchSchedule.RUNNING_SECONDS) {
                 return;
             }
             store(unreported(event.value()));
@@ -114,6 +160,8 @@ class Fetcher {
     // Uses the start time of the fetch, because the result may arrive much later.
     function store(result as Dictionary) as Void {
         var time = result["time"] as Number;
+        _isForced = false;
+        _requestDue = null;
         if (result.hasKey("temperature")) {
             temperature.onFetched(result["temperature"] as Object?, result["noStation"] as Object?,
                 result["code"] as Object?, time);
@@ -138,11 +186,19 @@ class Fetcher {
 
         var pricesDue = FetchSchedule.nextPrices(now, System.getClockTime().timeZoneOffset, prices.end(),
             prices.failures, prices.lastAttempt);
+        if (_isForced
+                && !FetchSchedule.isFresh(now, System.getClockTime().timeZoneOffset, prices.end())) {
+            // Do not wait for the next retry.
+            pricesDue = now;
+        }
         var next = pricesDue;
         Storage.setValue("pricesDue", pricesDue);
         if (_location != null) {
             var temperatureDue = FetchSchedule.nextTemperature(earliest, temperature.lastAttempt, pricesDue,
                 hasReconnected() ? FetchSchedule.RECONNECTED_INTERVAL : FetchSchedule.TEMPERATURE_INTERVAL);
+            if (_isForced) {
+                temperatureDue = earliest;
+            }
             Storage.setValue("temperatureDue", temperatureDue);
             if (temperatureDue < next) {
                 next = temperatureDue;

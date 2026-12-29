@@ -320,6 +320,28 @@ function testOverdue(logger as Test.Logger) as Boolean {
 
 // Times in the future are left when a wrong clock is set back. They must not stop the fetches.
 (:test)
+function testRequest(logger as Test.Logger) as Boolean {
+    var now = MIDNIGHT;
+    // At once, until it has taken too long.
+    Test.assertEqual(FetchSchedule.requestNotice(now, now, now) as String, "Fetching");
+    Test.assertEqual(FetchSchedule.requestNotice(now + 59, now, now) as String, "Fetching");
+    Test.assert(FetchSchedule.requestNotice(now + 60, now, now) == null);
+    // The wait is told for a moment, and the fetch again when it starts.
+    Test.assertEqual(FetchSchedule.requestNotice(now, now, now + 121) as String, "Fetch in 3 min");
+    Test.assertEqual(FetchSchedule.requestNotice(now, now, now + 120) as String, "Fetch in 2 min");
+    Test.assertEqual(FetchSchedule.requestNotice(now, now, now + 1) as String, "Fetch in 1 min");
+    Test.assert(FetchSchedule.requestNotice(now + 5, now, now + 120) == null);
+    Test.assertEqual(FetchSchedule.requestNotice(now + 120, now, now + 120) as String, "Fetching");
+    // The clock was set back.
+    Test.assert(FetchSchedule.requestNotice(now - 3600, now, now + 120) == null);
+
+    Test.assert(FetchSchedule.isUnreported(now, now - 10, now - 900));
+    Test.assert(!FetchSchedule.isUnreported(now, now - 10, now - 10));
+    Test.assert(!FetchSchedule.isUnreported(now, now + 3600, now - 900));
+    return true;
+}
+
+(:test)
 function testClockSetBack(logger as Test.Logger) as Boolean {
     var now = MIDNIGHT;
     var future = now + 86400;

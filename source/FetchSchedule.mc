@@ -36,6 +36,16 @@ module FetchSchedule {
         return b <= now && b > latest ? b : latest;
     }
 
+    // True if the latest event has not reported back. reported is the time of the latest attempt that has.
+    function isUnreported(now as Number, event as Number, reported as Number) as Boolean {
+        // Events are at least five minutes apart, so a smaller difference is the same event.
+        // One in the future is from before the clock was set back.
+        return event <= now && event > reported + 60;
+    }
+
+    // An unreported fetch may still be running for this long. After that it has failed.
+    const RUNNING_SECONDS = 120;
+
     // When the system allows the next event: at least five minutes after the last one.
     function earliest(now as Number, lastEvent as Number?) as Number {
         // An event in the future is from before the clock was set back.
@@ -91,5 +101,21 @@ module FetchSchedule {
             next = earliest;
         }
         return next < pricesDue && pricesDue - next < 300 ? pricesDue : next;
+    }
+
+    // How long to tell when a requested fetch starts, and at most that it is running.
+    const NOTICE_SECONDS = 5;
+    const FETCHING_SECONDS = 60;
+
+    // What to tell about a fetch that was requested by hand, or null if nothing. due is when it starts.
+    function requestNotice(now as Number, requested as Number, due as Number) as String? {
+        if (now >= due) {
+            return now - due < FETCHING_SECONDS ? "Fetching" : null;
+        }
+        // The clock may be set back.
+        if (now < requested || now - requested >= NOTICE_SECONDS) {
+            return null;
+        }
+        return "Fetch in " + (due - now + 59) / 60 + " min";
     }
 }

@@ -64,12 +64,23 @@ class EmfaceView extends WatchUi.WatchFace {
         drawBattery(dc, x, y + 24, batteryLevel());
         drawCar(dc, x, y);
         drawPrice(dc, x, y);
-        drawDate(dc, x, y);
+        var notice = _fetcher.notice(Time.now().value());
+        if (notice != null) {
+            drawNotice(dc, x, y, notice);
+        } else {
+            drawDate(dc, x, y);
+        }
         if (isForecastOpen(_forecastOpened, Time.now().value())) {
             drawForecast(dc, x, y);
         } else {
             drawTemperature(dc, x, y);
         }
+    }
+
+    // Fetches as soon as the system allows.
+    function requestFetch() as Void {
+        _fetcher.request();
+        WatchUi.requestUpdate();
     }
 
     // Switches between the current weather and the forecast.
@@ -186,6 +197,13 @@ class EmfaceView extends WatchUi.WatchFace {
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.drawText(start + 2 * radius + gap, y, font, text,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
+    }
+
+    // Tells about a requested fetch in place of the date.
+    private function drawNotice(dc as Dc, x as Number, y as Number, text as String) as Void {
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y - 89, Graphics.FONT_XTINY, text,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     // "Sun 27 Dec", in the language of the watch, and a bell if there are alarms. Watch faces can't

@@ -149,6 +149,10 @@ const unlocked = (color: string) =>
     icon(
         `<g fill="${color}"><rect x="-10" y="0" width="13" height="10" rx="2"/><path d="M0 1V-4a4.3 4.3 0 0 1 8.6 0V1" fill="none" stroke="${color}" stroke-width="2.4"/></g>`,
     );
+const refresh = (color: string) =>
+    icon(
+        `<path d="M6.1 3.5A7 7 0 1 1 4.5-5.4" fill="none" stroke="${color}" stroke-width="3"/><path d="M8-9L1-2L10-1z" fill="${color}"/>`,
+    );
 const LOCKED_COLOR = "#00C950";
 const UNLOCKED_COLOR = "#F00";
 const STALE_LOCK_COLOR = "#555";
@@ -373,6 +377,7 @@ ${statusRow(STATUS_COLORS.waiting, "Gray", "Not fetched yet", "Not fetched yet, 
 <h3>Updates</h3>
 <p>The watch fetches data through Garmin Connect on your phone. Prices update daily at 14:15, or within about an hour of tomorrow’s prices being ready if they are late. Weather, the forecast and the car update about every 15 minutes. If the forecast cannot be fetched, the last one stays until its day is over.</p>
 <p>To update sooner, touch and hold the upper half of the face. Garmin allows an update every 5 minutes, so you may see how long it takes until the next one, such as <strong>Fetch in 3 min</strong>, in place of the date.</p>
+<p>A symbol next to the car lock shows the update you asked for: ${refresh(STATUS_COLORS.stale)} yellow while it is running, ${refresh(STATUS_COLORS.current)} green when it worked, and ${refresh(STATUS_COLORS.missing)} red if it failed. It goes away after about 30 seconds.</p>
 <p>In always-on mode, only the dimmed time is shown.</p>
 </div>
 <div id="location">

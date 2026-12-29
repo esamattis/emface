@@ -28,6 +28,14 @@ module Icons {
         dc.setPenWidth(1);
     }
 
+    // An arrow that goes around clockwise. Fits between the open lock and the arrow of the price ring.
+    function drawRefresh(dc as Dc, x as Number, y as Number) as Void {
+        dc.setPenWidth(3);
+        dc.drawArc(x, y, 7, Graphics.ARC_CLOCKWISE, 330, 50);
+        dc.setPenWidth(1);
+        dc.fillPolygon([[x + 8, y - 9], [x + 1, y - 2], [x + 10, y - 1]]);
+    }
+
     // The source of the weather: a cloud for FMI and a road for the road stations of Digitraffic.
     function drawSource(dc as Dc, x as Number, y as Number, source as String) as Void {
         if (source.equals("fmi")) {

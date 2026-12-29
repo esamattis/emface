@@ -16,9 +16,12 @@ class Fetcher {
     private var _updatedMinute as Number = 0;
     // The user asked for a fetch that has not ended yet.
     private var _isForced as Boolean = false;
-    // When the user last asked for a fetch, and when it starts. Null if it does not, or if it has ended.
+    // When the user last asked for a fetch, and when it starts. Null if it does not.
     private var _requested as Number = 0;
     private var _requestDue as Number?;
+    // When the requested fetch ended, and if it worked. Null if it has not ended.
+    private var _requestEnded as Number?;
+    private var _isRequestOk as Boolean = false;
     // Why the requested fetch was not made.
     private var _refusal as String?;
 
@@ -68,6 +71,7 @@ class Fetcher {
         var last = event != null ? event.value() : null;
         _requested = now;
         _requestDue = null;
+        _requestEnded = null;
         _refusal = null;
         if (!System.getDeviceSettings().phoneConnected) {
             // It would only fail and delay the next one.
@@ -96,6 +100,27 @@ class Fetcher {
             return FetchSchedule.requestNotice(now, _requested, due);
         }
         return now >= _requested && now - _requested < FetchSchedule.NOTICE_SECONDS ? _refusal : null;
+    }
+
+    // For the refresh symbol. Null if there is nothing to show.
+    function requestStatus(now as Number) as FetchStatus.Status? {
+        var due = _requestDue;
+        return due != null ? FetchSchedule.requestStatus(now, due, _requestEnded, _isRequestOk) : null;
+    }
+
+    private function onRequestEnded(isOk as Boolean) as Void {
+        var now = Time.now().value();
+        var due = _requestDue;
+        // The system may start the event slightly early. A result before that is from an earlier fetch.
+        if (due == null || _requestEnded != null || now < due - 30) {
+            return;
+        }
+        if (now < due) {
+            _requestDue = now;
+        }
+        _requestEnded = now;
+        _isRequestOk = isOk;
+        _isForced = false;
     }
 
     private function latestAttempt(now as Number) as Number {
@@ -160,8 +185,8 @@ class Fetcher {
     // Uses the start time of the fetch, because the result may arrive much later.
     function store(result as Dictionary) as Void {
         var time = result["time"] as Number;
-        _isForced = false;
-        _requestDue = null;
+        var code = result["code"] as Object?;
+        onRequestEnded(code instanceof Number && code == 200);
         if (result.hasKey("temperature")) {
             temperature.onFetched(result["temperature"] as Object?, result["noStation"] as Object?,
                 result["code"] as Object?, time);

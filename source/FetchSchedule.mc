@@ -103,17 +103,31 @@ module FetchSchedule {
         return next < pricesDue && pricesDue - next < 300 ? pricesDue : next;
     }
 
-    // How long to tell when a requested fetch starts, and at most that it is running.
+    // How long to tell when a requested fetch starts.
     const NOTICE_SECONDS = 5;
-    const FETCHING_SECONDS = 60;
+    // The refresh symbol is shown at least this long after the fetch starts, and after it ends.
+    const SYMBOL_SECONDS = 30;
+    const RESULT_SECONDS = 5;
 
-    // What to tell about a fetch that was requested by hand, or null if nothing. due is when it starts.
-    function requestNotice(now as Number, requested as Number, due as Number) as String? {
-        if (now >= due) {
-            return now - due < FETCHING_SECONDS ? "Fetching" : null;
+    // The state of a fetch that was requested by hand, or null if there is nothing to show. due is when it
+    // starts, and ended is null until it ends.
+    function requestStatus(now as Number, due as Number, ended as Number?, isOk as Boolean) as FetchStatus.Status? {
+        if (now < due) {
+            return null;
         }
+        if (ended == null) {
+            return FetchStatus.STALE;
+        }
+        if (now - due >= SYMBOL_SECONDS && now - ended >= RESULT_SECONDS) {
+            return null;
+        }
+        return isOk ? FetchStatus.CURRENT : FetchStatus.MISSING;
+    }
+
+    // Tells the wait for a fetch that was requested by hand, or null if nothing. due is when it starts.
+    function requestNotice(now as Number, requested as Number, due as Number) as String? {
         // The clock may be set back.
-        if (now < requested || now - requested >= NOTICE_SECONDS) {
+        if (now >= due || now < requested || now - requested >= NOTICE_SECONDS) {
             return null;
         }
         return "Fetch in " + (due - now + 59) / 60 + " min";

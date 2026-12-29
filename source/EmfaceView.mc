@@ -63,6 +63,7 @@ class EmfaceView extends WatchUi.WatchFace {
         dc.drawText(x, y - 21, Graphics.FONT_NUMBER_HOT, time, center);
         drawBattery(dc, x, y + 24, batteryLevel());
         drawCar(dc, x, y);
+        drawRequest(dc, x, y);
         drawPrice(dc, x, y);
         var notice = _fetcher.notice(Time.now().value());
         if (notice != null) {
@@ -104,6 +105,16 @@ class EmfaceView extends WatchUi.WatchFace {
         var battery = _fetcher.car.battery();
         if (battery != null) {
             drawBatteryRing(dc, x, y, battery);
+        }
+    }
+
+    // Next to the lock, or in its place if the car is not known: yellow while a fetch that was requested by
+    // hand is running, then green, or red if it failed.
+    private function drawRequest(dc as Dc, x as Number, y as Number) as Void {
+        var status = _fetcher.requestStatus(Time.now().value());
+        if (status != null) {
+            dc.setColor(FetchStatus.color(status), Graphics.COLOR_TRANSPARENT);
+            Icons.drawRefresh(dc, _fetcher.car.isLocked() != null ? x + 32 : x, y - 146);
         }
     }
 

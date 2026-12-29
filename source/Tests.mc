@@ -322,22 +322,37 @@ function testOverdue(logger as Test.Logger) as Boolean {
 (:test)
 function testRequest(logger as Test.Logger) as Boolean {
     var now = MIDNIGHT;
-    // At once, until it has taken too long.
-    Test.assertEqual(FetchSchedule.requestNotice(now, now, now) as String, "Fetching");
-    Test.assertEqual(FetchSchedule.requestNotice(now + 59, now, now) as String, "Fetching");
-    Test.assert(FetchSchedule.requestNotice(now + 60, now, now) == null);
-    // The wait is told for a moment, and the fetch again when it starts.
+    // The wait is told for a moment. The symbol tells the rest.
     Test.assertEqual(FetchSchedule.requestNotice(now, now, now + 121) as String, "Fetch in 3 min");
     Test.assertEqual(FetchSchedule.requestNotice(now, now, now + 120) as String, "Fetch in 2 min");
     Test.assertEqual(FetchSchedule.requestNotice(now, now, now + 1) as String, "Fetch in 1 min");
     Test.assert(FetchSchedule.requestNotice(now + 5, now, now + 120) == null);
-    Test.assertEqual(FetchSchedule.requestNotice(now + 120, now, now + 120) as String, "Fetching");
+    Test.assert(FetchSchedule.requestNotice(now, now, now) == null);
     // The clock was set back.
     Test.assert(FetchSchedule.requestNotice(now - 3600, now, now + 120) == null);
 
     Test.assert(FetchSchedule.isUnreported(now, now - 10, now - 900));
     Test.assert(!FetchSchedule.isUnreported(now, now - 10, now - 10));
     Test.assert(!FetchSchedule.isUnreported(now, now + 3600, now - 900));
+    return true;
+}
+
+(:test)
+function testRequestStatus(logger as Test.Logger) as Boolean {
+    var now = MIDNIGHT;
+    // Not started.
+    Test.assert(FetchSchedule.requestStatus(now, now + 60, null, false) == null);
+    // Yellow until it ends, however long it takes.
+    Test.assert(FetchSchedule.requestStatus(now, now, null, false) == FetchStatus.STALE);
+    Test.assert(FetchSchedule.requestStatus(now + 100, now, null, false) == FetchStatus.STALE);
+    // The result stays until 30 seconds from the start.
+    Test.assert(FetchSchedule.requestStatus(now + 2, now, now + 2, true) == FetchStatus.CURRENT);
+    Test.assert(FetchSchedule.requestStatus(now + 29, now, now + 2, true) == FetchStatus.CURRENT);
+    Test.assert(FetchSchedule.requestStatus(now + 29, now, now + 2, false) == FetchStatus.MISSING);
+    Test.assert(FetchSchedule.requestStatus(now + 30, now, now + 2, true) == null);
+    // The result of a slow fetch is seen too.
+    Test.assert(FetchSchedule.requestStatus(now + 64, now, now + 60, true) == FetchStatus.CURRENT);
+    Test.assert(FetchSchedule.requestStatus(now + 65, now, now + 60, true) == null);
     return true;
 }
 

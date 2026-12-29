@@ -1,22 +1,13 @@
-import { z } from "zod/mini";
+import { parseFmiSeries } from "./fmi.ts";
 import type { Location } from "./nearest.ts";
 import { fetchUpstream } from "./upstream.ts";
 
-const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+const TIME_ZONE = "Europe/Helsinki";
 
 // The icon and the temperatures are for the hours when people are awake. Rain or frost at 3 in the
 // morning does not matter.
 const FIRST_HOUR = 7;
 const LAST_HOUR = 21;
-
-const forecastSchema = z.object({
-    utc_offset_seconds: z.number(),
-    hourly: z.object({
-        time: z.array(z.string()),
-        weather_code: z.array(z.nullable(z.number())),
-        temperature_2m: z.array(z.nullable(z.number())),
-    }),
-});
 
 /**
  * Names of the icons on the watch. Sleet means both rain and snow. Old versions of the face draw
@@ -37,23 +28,34 @@ export interface ForecastDay {
     max: number;
 }
 
-const FREEZING_RAIN = [56, 57, 66, 67];
-// Overcast, and the two kinds of fog, which hides the sun as well.
-const GRAY = [3, 45, 48];
+// SmartSymbol codes of FMI. At night they are 100 larger, which is removed before using these.
+// https://github.com/fmidev/opendata-resources/tree/master/symbols/SmartSymbol
+const MOSTLY_CLEAR = 2;
+// Overcast, and fog, which hides the sun as well.
+const GRAY = [7, 9];
+// Drizzle and rain.
+const FREEZING_RAIN = [14, 17];
+
+const isSleet = (code: number) => code >= 41 && code <= 49;
+const isSnow = (code: number) => code >= 51 && code <= 59;
+const isThunder = (code: number) => code >= 71 && code <= 77;
+/** Everything else that falls: drizzle, showers, rain, hail and thunder. */
+const isRain = (code: number) => code >= 11 && !isSleet(code) && !isSnow(code);
 
 /**
- * Picks the icon for WMO weather codes, one for every hour. An hour of freezing rain or thunder is
+ * Picks the icon for SmartSymbol codes, one for every hour. An hour of freezing rain or thunder is
  * enough, because they are warnings. Freezing rain comes first: the ice stays after the rain.
  */
-export function summarize(codes: number[]): {
+export function summarize(smartSymbols: number[]): {
     weather: Weather;
     symbol?: Symbol;
 } {
+    const codes = smartSymbols.map((code) => code % 100);
     const weather = summarizeWeather(codes);
     if (codes.some((code) => FREEZING_RAIN.includes(code))) {
         return { weather, symbol: "freezing-rain" };
     }
-    if (codes.some((code) => code >= 95)) {
+    if (codes.some(isThunder)) {
         return { weather, symbol: "thunder" };
     }
     // A dry day is overcast when over half of it is gray. Otherwise the sun is seen at times.
@@ -65,17 +67,10 @@ export function summarize(codes: number[]): {
 }
 
 function summarizeWeather(codes: number[]): Weather {
-    const hasSnow = codes.some(
-        (code) => (code >= 71 && code <= 77) || code === 85 || code === 86,
-    );
-    const hasRain = codes.some(
-        (code) =>
-            (code >= 51 && code <= 67) ||
-            (code >= 80 && code <= 82) ||
-            code >= 95,
-    );
+    const hasSnow = codes.some(isSnow);
+    const hasRain = codes.some(isRain);
 
-    if (hasSnow && hasRain) {
+    if (codes.some(isSleet) || (hasSnow && hasRain)) {
         return "sleet";
     }
     if (hasSnow) {
@@ -84,72 +79,93 @@ function summarizeWeather(codes: number[]): Weather {
     if (hasRain) {
         return "rain";
     }
-    // 0 is a clear sky and 1 is mainly clear.
-    const clear = codes.filter((code) => code <= 1).length;
+    const clear = codes.filter((code) => code <= MOSTLY_CLEAR).length;
     return clear > codes.length / 2 ? "sun" : "cloud";
+}
+
+// This locale has the format 2026-12-27 13:00.
+const localFormat = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: TIME_ZONE,
+    dateStyle: "short",
+    timeStyle: "short",
+});
+
+/** Date and hour in Finland, such as "2026-12-27 13". */
+const localHour = (time: Date) => localFormat.format(time).slice(0, 13);
+
+/** Today and tomorrow in Finland. */
+function forecastDates(now: Date): [string, string] {
+    const today = localHour(now).slice(0, 10);
+    const tomorrow = new Date(`${today}T00:00:00Z`);
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
+    return [today, tomorrow.toISOString().slice(0, 10)];
 }
 
 /**
  * Today and tomorrow. Today is for the hours that are left, or for the whole day from FIRST_HOUR to
  * LAST_HOUR if none are.
  */
-export function compactForecast(data: unknown, now: Date): ForecastDay[] {
-    const { utc_offset_seconds, hourly } = forecastSchema.parse(data);
-    // The times in the response are local, without an offset: 2026-12-27T13:00.
-    const localHour = new Date(now.getTime() + utc_offset_seconds * 1000)
-        .toISOString()
-        .slice(0, 13);
-    const today = localHour.slice(0, 10);
-
-    const hours = hourly.time.flatMap((time, index) => {
-        const code = hourly.weather_code[index];
-        const temperature = hourly.temperature_2m[index];
-        const hour = Number(time.slice(11, 13));
-        return typeof code === "number" &&
-            typeof temperature === "number" &&
-            hour >= FIRST_HOUR &&
-            hour <= LAST_HOUR
-            ? [{ time, code, temperature }]
-            : [];
-    });
-    const dates = [...new Set(hours.map(({ time }) => time.slice(0, 10)))];
-
-    return (
-        dates
-            // The cached response may be from yesterday.
-            .filter((date) => date >= today)
-            .map((date) => {
-                const day = hours.filter(({ time }) => time.startsWith(date));
-                const left = day.filter(
-                    ({ time }) => time.slice(0, 13) >= localHour,
-                );
-                const used = left.length > 0 ? left : day;
-                const temperatures = used.map(({ temperature }) => temperature);
-                return {
-                    date,
-                    ...summarize(used.map(({ code }) => code)),
-                    min: Math.min(...temperatures),
-                    max: Math.max(...temperatures),
-                };
-            })
+export function compactForecast(xml: string, now: Date): ForecastDay[] {
+    const symbols = new Map(
+        parseFmiSeries(xml, "SmartSymbol").map(({ time, value }) => [
+            time,
+            value,
+        ]),
     );
+    const hours = parseFmiSeries(xml, "Temperature").flatMap(
+        ({ time, value: temperature }) => {
+            const code = symbols.get(time);
+            const local = localHour(new Date(time * 1000));
+            const hour = Number(local.slice(11));
+            return code !== undefined && hour >= FIRST_HOUR && hour <= LAST_HOUR
+                ? [{ local, code, temperature }]
+                : [];
+        },
+    );
+
+    const days = forecastDates(now).flatMap((date) => {
+        const day = hours.filter(({ local }) => local.startsWith(date));
+        const left = day.filter(({ local }) => local >= localHour(now));
+        const used = left.length > 0 ? left : day;
+        if (used.length === 0) {
+            return [];
+        }
+        const temperatures = used.map(({ temperature }) => temperature);
+        return [
+            {
+                date,
+                ...summarize(used.map(({ code }) => code)),
+                min: Math.min(...temperatures),
+                max: Math.max(...temperatures),
+            },
+        ];
+    });
+    if (days.length === 0) {
+        throw new Error("No forecast in the response of FMI");
+    }
+    return days;
 }
 
 export async function getForecast(
-    location: Location,
+    { lat, lon }: Location,
     now: Date,
 ): Promise<ForecastDay[]> {
-    const url = new URL(FORECAST_URL);
-    url.search = new URLSearchParams({
-        // About 10 km: enough for a forecast, without telling Open-Meteo more than it needs. It
-        // also makes the cache more useful.
-        latitude: location.lat.toFixed(1),
-        longitude: location.lon.toFixed(1),
-        hourly: "weather_code,temperature_2m",
-        timezone: "auto",
-        forecast_days: "2",
-    }).toString();
-    // The free API limits requests by IP address, and Workers share theirs.
+    const [today, tomorrow] = forecastDates(now);
+    const url = new URL("https://opendata.fmi.fi/wfs?request=getFeature");
+    url.searchParams.set(
+        "storedquery_id",
+        "fmi::forecast::edited::weather::scandinavia::point::timevaluepair",
+    );
+    // About 10 km: enough for a forecast, without telling FMI more than it needs. It also makes the
+    // cache more useful.
+    url.searchParams.set("latlon", `${lat.toFixed(1)},${lon.toFixed(1)}`);
+    url.searchParams.set("parameters", "Temperature,SmartSymbol");
+    url.searchParams.set("timestep", "60");
+    // FIRST_HOUR in summer and LAST_HOUR in winter. Without these, the hours that have passed are
+    // left out.
+    url.searchParams.set("starttime", `${today}T04:00:00Z`);
+    url.searchParams.set("endtime", `${tomorrow}T19:00:00Z`);
+
     const response = await fetchUpstream(url, 3600);
-    return compactForecast(await response.json(), now);
+    return compactForecast(await response.text(), now);
 }

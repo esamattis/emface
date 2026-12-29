@@ -9,14 +9,14 @@ import { FakeKv } from "./fake-kv.ts";
 const now = new Date("2026-12-27T11:25:00Z");
 const fmi = readFileSync(`${import.meta.dirname}/fixtures/fmi.xml`, "utf8");
 const prices = { prices: [{ price: 7.5, startDate: "2026-12-27T11:15:00Z" }] };
-const forecast = {
-    utc_offset_seconds: 7200,
-    hourly: {
-        time: ["2026-12-27T14:00"],
-        weather_code: [71],
-        temperature_2m: [-8.1],
-    },
-};
+const forecast = readFileSync(
+    `${import.meta.dirname}/fixtures/fmi-forecast.xml`,
+    "utf8",
+)
+    .replaceAll("2026-12-30T", "2026-12-28T")
+    .replaceAll("2026-12-29T", "2026-12-27T");
+const isForecast = (url: URL) =>
+    url.searchParams.get("storedquery_id")?.startsWith("fmi::forecast::");
 const failure = () => new Response("Down", { status: 503 });
 
 let logged: Mock<typeof console.error>;
@@ -25,19 +25,16 @@ let logged: Mock<typeof console.error>;
 function mockUpstream(
     weather: () => Response,
     price: () => Response,
-    openMeteo = () => Response.json(forecast),
+    fmiForecast = () => new Response(forecast),
 ) {
     mock.timers.enable({ apis: ["Date"], now });
     logged = mock.method(console, "error", () => {});
     return mock.method(globalThis, "fetch", async (url: string | URL) => {
-        switch (new URL(url).hostname) {
-            case "api.porssisahko.net":
-                return price();
-            case "api.open-meteo.com":
-                return openMeteo();
-            default:
-                return weather();
+        const upstream = new URL(url);
+        if (upstream.hostname === "api.porssisahko.net") {
+            return price();
         }
+        return isForecast(upstream) ? fmiForecast() : weather();
     });
 }
 
@@ -92,7 +89,8 @@ test("returns the temperature, forecast and prices", async () => {
     assert.partialDeepStrictEqual(data, {
         temperature: { temperature: 3.6, gust: 11.1, source: "fmi" },
         forecast: [
-            { date: "2026-12-27", weather: "snow", min: -8.1, max: -8.1 },
+            { date: "2026-12-27", weather: "rain", min: 2.1, max: 4.03 },
+            { date: "2026-12-28", weather: "cloud", min: 1.62, max: 3.14 },
         ],
         prices: { prices: [7.5] },
     });
@@ -146,14 +144,15 @@ test("rounds the location for the forecast and keeps it out of the logs", async 
     });
     const url = upstream.mock.calls
         .map((call) => new URL(String(call.arguments[0])))
-        .find(({ hostname }) => hostname === "api.open-meteo.com");
-    assert.equal(url?.searchParams.get("latitude"), "60.9");
-    assert.equal(url?.searchParams.get("longitude"), "26.9");
+        .find(isForecast);
+    assert.equal(url?.searchParams.get("latlon"), "60.9,26.9");
+    assert.equal(url?.searchParams.get("starttime"), "2026-12-27T04:00:00Z");
+    assert.equal(url?.searchParams.get("endtime"), "2026-12-28T19:00:00Z");
     const errors = logged.mock.calls
         .map((call) => String(call.arguments[1]))
         .join("\n");
-    assert.match(errors, /open-meteo\.com\/v1\/forecast responded with 503/);
-    assert.doesNotMatch(errors, /latitude|60\.9/);
+    assert.match(errors, /opendata\.fmi\.fi\/wfs responded with 503/);
+    assert.doesNotMatch(errors, /latlon|60\.9/);
 });
 
 test("fetches only what is asked for", async () => {

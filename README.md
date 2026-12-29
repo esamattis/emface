@@ -43,8 +43,9 @@ battery.
 The Worker looks for the weather in up to eight of the nearest FMI and Digitraffic stations within 100 km. It returns the
 closest reading from the past 40 minutes, or if there is none, the closest from the past hour.
 
-The watch sends its exact location to your Worker, which does not store or log it. FMI and
-Digitraffic do not receive it, and Open-Meteo gets it rounded to about 10 km.
+The watch sends its exact location to your Worker, which does not store or log it.
+Digitraffic does not receive it, and FMI gets it only rounded to about 10 km for the forecast, which covers the Nordic
+countries.
 
 ## Access
 
@@ -131,6 +132,6 @@ time. If yours does, use a sensor that has the time of the last contact with the
 - Prices: [porssisahko.net](https://porssisahko.net/api)
 - Weather: [Finnish Meteorological Institute](https://en.ilmatieteenlaitos.fi/open-data) and
   [Fintraffic / digitraffic.fi](https://www.digitraffic.fi/en/)
-- Forecast: [Open-Meteo](https://open-meteo.com/)
+- Forecast: the edited weather forecast of the [Finnish Meteorological Institute](https://en.ilmatieteenlaitos.fi/open-data)
 
 All weather data is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and rounded or summarized for the watch.

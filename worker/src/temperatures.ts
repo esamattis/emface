@@ -1,4 +1,5 @@
 import { z } from "zod/mini";
+import { parseFmiSeries, type Reading } from "./fmi.ts";
 import { fetchUpstream } from "./upstream.ts";
 
 const CACHE_SECONDS = 120;
@@ -15,12 +16,6 @@ export interface Observation {
     temperature: number;
     /** m/s, null if the station does not measure wind */
     gust: number | null;
-    /** Unix seconds */
-    time: number;
-}
-
-interface Reading {
-    value: number;
     /** Unix seconds */
     time: number;
 }
@@ -45,32 +40,12 @@ function toObservation(
     };
 }
 
-/** Latest value of a parameter in a "timevaluepair" response of FMI. */
 function latestFmiReading(xml: string, parameter: string): Reading | undefined {
-    const [, series = ""] = xml.split(
-        `MeasurementTimeseries gml:id="obs-obs-1-1-${parameter}"`,
+    return parseFmiSeries(xml, parameter).reduce<Reading | undefined>(
+        (latest, reading) =>
+            reading.time > (latest?.time ?? 0) ? reading : latest,
+        undefined,
     );
-    const [points = ""] = series.split("</wml2:MeasurementTimeseries>");
-    const matches = points.matchAll(
-        /<wml2:time>([^<]+)<\/wml2:time>\s*<wml2:value>([^<]+)<\/wml2:value>/g,
-    );
-    let latest: Reading | undefined;
-
-    for (const [, time = "", value = ""] of matches) {
-        const reading = {
-            value: Number(value),
-            time: Date.parse(time) / 1000,
-        };
-        // Missing measurements are "NaN".
-        const valid =
-            Number.isFinite(reading.value) && Number.isFinite(reading.time);
-
-        if (valid && reading.time > (latest?.time ?? 0)) {
-            latest = reading;
-        }
-    }
-
-    return latest;
 }
 
 export function parseFmiObservation(xml: string): Observation | undefined {

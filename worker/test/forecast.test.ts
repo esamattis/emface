@@ -4,28 +4,30 @@ import { compactForecast, summarize } from "../src/forecast.ts";
 
 const dates = ["2026-12-27", "2026-12-28"];
 
-/** Overcast and 0 degrees, except for the given weather codes and temperatures by local hour. */
+/** Overcast and 0 degrees, except for the given SmartSymbols and temperatures by hour in winter time. */
 function response(
     codes: Record<string, number> = {},
     temperatures: Record<string, number | null> = {},
 ) {
-    const time = dates.flatMap((date) =>
+    const hours = dates.flatMap((date) =>
         Array.from(
             { length: 24 },
-            (_, hour) => `${date}T${String(hour).padStart(2, "0")}:00`,
+            (_, hour) => `${date}T${String(hour).padStart(2, "0")}`,
         ),
     );
-    return {
-        utc_offset_seconds: 7200,
-        hourly: {
-            time,
-            weather_code: time.map((hour) => codes[hour.slice(0, 13)] ?? 3),
-            temperature_2m: time.map((hour) => {
-                const temperature = temperatures[hour.slice(0, 13)];
-                return temperature === undefined ? 0 : temperature;
-            }),
-        },
+    const series = (parameter: string, value: (hour: string) => number) => {
+        const points = hours.map((hour) => {
+            const time = new Date(`${hour}:00:00+02:00`).toISOString();
+            return `<wml2:time>${time}</wml2:time> <wml2:value>${value(hour)}</wml2:value>`;
+        });
+        return `<wml2:MeasurementTimeseries gml:id="mts-1-1-${parameter}">${points.join("")}</wml2:MeasurementTimeseries>`;
     };
+    return (
+        series("Temperature", (hour) => {
+            const temperature = temperatures[hour];
+            return temperature === null ? NaN : (temperature ?? 0);
+        }) + series("SmartSymbol", (hour) => codes[hour] ?? 7)
+    );
 }
 
 const weather = (codes: Record<string, number>, now: string) =>
@@ -35,44 +37,56 @@ const symbol = (codes: number[]) => summarize(codes).symbol;
 
 test("summarizes the weather codes", () => {
     const summary = (codes: number[]) => summarize(codes).weather;
-    assert.equal(summary([0, 1, 1, 3]), "sun");
-    assert.equal(summary([0, 2, 3, 45]), "cloud");
-    assert.equal(summary([0, 0, 0, 51]), "rain");
-    assert.equal(summary([3, 82]), "rain");
-    assert.equal(summary([3, 95]), "rain");
-    assert.equal(summary([0, 0, 73]), "snow");
-    assert.equal(summary([3, 86]), "snow");
-    assert.equal(summary([61, 71]), "sleet");
+    assert.equal(summary([1, 2, 2, 7]), "sun");
+    assert.equal(summary([1, 4, 7, 9]), "cloud");
+    // Drizzle, showers, rain and hail.
+    for (const code of [11, 21, 27, 31, 39, 61, 67]) {
+        assert.equal(summary([1, 1, 1, code]), "rain");
+    }
+    for (const code of [51, 56, 59]) {
+        assert.equal(summary([1, 1, code]), "snow");
+    }
+    for (const code of [41, 46, 49]) {
+        assert.equal(summary([1, 1, code]), "sleet");
+    }
+    assert.equal(summary([37, 57]), "sleet");
+});
+
+test("understands the codes of the night", () => {
+    assert.deepEqual(summarize([101, 102]), { weather: "sun" });
+    assert.deepEqual(summarize([107, 109]), summarize([7, 9]));
+    assert.deepEqual(summarize([104, 151]), { weather: "snow" });
+    assert.deepEqual(summarize([117]), summarize([17]));
 });
 
 test("has a symbol for days that are mostly overcast or foggy", () => {
-    assert.deepEqual(summarize([3, 3, 3]), {
+    assert.deepEqual(summarize([7, 7, 7]), {
         weather: "cloud",
         symbol: "overcast",
     });
-    assert.equal(symbol([0, 3, 3]), "overcast");
-    assert.equal(symbol([2, 3, 45, 48]), "overcast");
+    assert.equal(symbol([1, 7, 7]), "overcast");
+    assert.equal(symbol([4, 7, 9, 9]), "overcast");
     // Half is not enough.
-    assert.deepEqual(summarize([0, 2, 3, 45]), { weather: "cloud" });
-    assert.deepEqual(summarize([2, 2, 2]), { weather: "cloud" });
-    assert.deepEqual(summarize([0, 0, 3]), { weather: "sun" });
+    assert.deepEqual(summarize([1, 4, 7, 9]), { weather: "cloud" });
+    assert.deepEqual(summarize([6, 6, 6]), { weather: "cloud" });
+    assert.deepEqual(summarize([1, 1, 7]), { weather: "sun" });
 });
 
 test("has no overcast symbol when it rains or snows", () => {
-    assert.deepEqual(summarize([3, 3, 51]), { weather: "rain" });
-    assert.deepEqual(summarize([3, 3, 71]), { weather: "snow" });
-    assert.deepEqual(summarize([3, 65, 71]), { weather: "sleet" });
+    assert.deepEqual(summarize([7, 7, 11]), { weather: "rain" });
+    assert.deepEqual(summarize([7, 7, 57]), { weather: "snow" });
+    assert.deepEqual(summarize([7, 7, 47]), { weather: "sleet" });
 });
 
 test("has a symbol for thunder and freezing rain", () => {
-    for (const code of [95, 96, 99]) {
-        assert.deepEqual(summarize([0, 0, code]), {
+    for (const code of [71, 74, 77]) {
+        assert.deepEqual(summarize([1, 1, code]), {
             weather: "rain",
             symbol: "thunder",
         });
     }
-    for (const code of [56, 57, 66, 67]) {
-        assert.deepEqual(summarize([0, 0, code]), {
+    for (const code of [14, 17]) {
+        assert.deepEqual(summarize([1, 1, code]), {
             weather: "rain",
             symbol: "freezing-rain",
         });
@@ -80,18 +94,18 @@ test("has a symbol for thunder and freezing rain", () => {
 });
 
 test("prefers freezing rain, then thunder, over the other weather", () => {
-    assert.equal(symbol([3, 61, 71, 95]), "thunder");
-    assert.equal(symbol([3, 61, 71, 66]), "freezing-rain");
-    assert.equal(symbol([95, 56]), "freezing-rain");
+    assert.equal(symbol([7, 37, 57, 77]), "thunder");
+    assert.equal(symbol([7, 37, 57, 17]), "freezing-rain");
+    assert.equal(symbol([77, 14]), "freezing-rain");
     // Faces that do not know the symbol still show rain and snow.
-    assert.equal(summarize([71, 66]).weather, "sleet");
+    assert.equal(summarize([57, 17]).weather, "sleet");
 });
 
 test("returns today and tomorrow", () => {
     assert.deepEqual(
         compactForecast(
             response(
-                { "2026-12-28T12": 61 },
+                { "2026-12-28T12": 37 },
                 {
                     "2026-12-27T14": -15.2,
                     "2026-12-28T07": -1.9,
@@ -115,9 +129,9 @@ test("returns today and tomorrow", () => {
 
 test("ignores the night and the hours that have passed", () => {
     const codes = {
-        "2026-12-27T03": 61,
-        "2026-12-27T13": 71,
-        "2026-12-28T23": 61,
+        "2026-12-27T03": 37,
+        "2026-12-27T13": 57,
+        "2026-12-28T23": 37,
     };
     // 13:25 and 14:00 in local time.
     assert.deepEqual(weather(codes, "2026-12-27T11:25:00Z"), ["snow", "cloud"]);
@@ -177,16 +191,35 @@ test("skips hours without a temperature, and days without any", () => {
     );
 });
 
-test("drops yesterday from a cached response", () => {
-    // 00:10 on the 28th in local time.
-    assert.deepEqual(
-        compactForecast(response(), new Date("2026-12-27T22:10:00Z")).map(
-            ({ date }) => date,
-        ),
-        ["2026-12-28"],
-    );
+test("changes the day at midnight in Finland", () => {
+    const days = (now: string) =>
+        compactForecast(response(), new Date(now)).map(({ date }) => date);
+    // 23:50 on the 27th and 00:10 on the 28th.
+    assert.deepEqual(days("2026-12-27T21:50:00Z"), dates);
+    assert.deepEqual(days("2026-12-27T22:10:00Z"), ["2026-12-28"]);
+});
+
+test("follows summer time", () => {
+    const point = (time: string, value: number) =>
+        `<wml2:time>${time}</wml2:time><wml2:value>${value}</wml2:value>`;
+    const series = (parameter: string, values: number[]) =>
+        `<wml2:MeasurementTimeseries gml:id="mts-1-1-${parameter}">${[
+            // 06:00, 07:00, 21:00 and 22:00 in local time.
+            "2026-07-01T03:00:00Z",
+            "2026-07-01T04:00:00Z",
+            "2026-07-01T18:00:00Z",
+            "2026-07-01T19:00:00Z",
+        ]
+            .map((time, index) => point(time, values[index] ?? NaN))
+            .join("")}</wml2:MeasurementTimeseries>`;
+    const xml =
+        series("Temperature", [1, 10, 20, 30]) +
+        series("SmartSymbol", [37, 1, 1, 37]);
+    assert.deepEqual(compactForecast(xml, new Date("2026-07-01T00:00:00Z")), [
+        { date: "2026-07-01", weather: "sun", min: 10, max: 20 },
+    ]);
 });
 
 test("rejects an unexpected response", () => {
-    assert.throws(() => compactForecast({ error: true }, new Date()));
+    assert.throws(() => compactForecast("<error/>", new Date()));
 });

@@ -12,23 +12,12 @@ const XML_ENTITIES: Record<string, string> = {
     "&gt;": ">",
 };
 
-/** Text of the first element with the code space, such as "location/region". */
-function parseFmiName(xml: string, codeSpace: string): string | undefined {
-    return new RegExp(`/${codeSpace}">([^<]+)<`)
+/** Name of the place that a forecast is for, such as a district or a village. */
+export function parseFmiPlace(xml: string): string | undefined {
+    return /locationcode\/name">([^<]+)</
         .exec(xml)?.[1]
         ?.replace(/&\w+;/g, (entity) => XML_ENTITIES[entity] ?? entity)
         .trim();
-}
-
-/**
- * Name of the area that a forecast is for: the region, which is the municipality in Finland. For some
- * places, such as Enontekiö, the region is only the country, and the name of the place is better.
- */
-export function parseFmiPlace(xml: string): string | undefined {
-    const region = parseFmiName(xml, "location/region");
-    return region && region !== parseFmiName(xml, "location/country")
-        ? region
-        : parseFmiName(xml, "locationcode/name");
 }
 
 /** Valid values of a parameter in a "timevaluepair" response of FMI. */

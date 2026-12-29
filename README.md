@@ -44,7 +44,7 @@ The Worker looks for the weather in up to eight of the nearest FMI and Digitraff
 closest reading from the past 40 minutes, or if there is none, the closest from the past hour.
 
 The watch sends its exact location to your Worker, which does not store or log it.
-Digitraffic does not receive it, and FMI gets it only rounded to about 10 km for the forecast, which covers the Nordic
+Digitraffic does not receive it, and FMI gets it only rounded to about 1 km for the forecast, which covers the Nordic
 countries.
 
 ## Access

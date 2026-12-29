@@ -26,7 +26,7 @@ export interface ForecastDay {
     symbol?: Symbol;
     min: number;
     max: number;
-    /** Municipality of the rounded location. The same for every day. */
+    /** Place near the rounded location. The same for every day. */
     place?: string;
 }
 
@@ -160,9 +160,9 @@ export async function getForecast(
         "storedquery_id",
         "fmi::forecast::edited::weather::scandinavia::point::timevaluepair",
     );
-    // About 10 km: enough for a forecast, without telling FMI more than it needs. It also makes the
-    // cache more useful.
-    url.searchParams.set("latlon", `${lat.toFixed(1)},${lon.toFixed(1)}`);
+    // Within about 600 m, without telling FMI more than it needs. It also makes the cache more useful.
+    // One decimal is too few: it can move a place on the coast to an island, which has other weather.
+    url.searchParams.set("latlon", `${lat.toFixed(2)},${lon.toFixed(2)}`);
     url.searchParams.set("parameters", "Temperature,SmartSymbol");
     url.searchParams.set("timestep", "60");
     // FIRST_HOUR in summer and LAST_HOUR in winter. Without these, the hours that have passed are

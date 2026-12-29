@@ -94,14 +94,14 @@ test("returns the temperature, forecast and prices", async () => {
                 weather: "rain",
                 min: 2.1,
                 max: 4.03,
-                place: "Helsinki",
+                place: "Tilkka",
             },
             {
                 date: "2026-12-28",
                 weather: "cloud",
                 min: 1.62,
                 max: 3.14,
-                place: "Helsinki",
+                place: "Tilkka",
             },
         ],
         prices: { prices: [7.5] },
@@ -148,7 +148,7 @@ test("rounds the location for the forecast and keeps it out of the logs", async 
         () => Response.json(prices),
         failure,
     );
-    const response = await get("/watch?location=60.87,26.94");
+    const response = await get("/watch?location=60.8749,26.9351");
 
     assert.partialDeepStrictEqual(await response.json(), {
         temperature: { temperature: 3.6 },
@@ -157,14 +157,14 @@ test("rounds the location for the forecast and keeps it out of the logs", async 
     const url = upstream.mock.calls
         .map((call) => new URL(String(call.arguments[0])))
         .find(isForecast);
-    assert.equal(url?.searchParams.get("latlon"), "60.9,26.9");
+    assert.equal(url?.searchParams.get("latlon"), "60.87,26.94");
     assert.equal(url?.searchParams.get("starttime"), "2026-12-27T04:00:00Z");
     assert.equal(url?.searchParams.get("endtime"), "2026-12-28T19:00:00Z");
     const errors = logged.mock.calls
         .map((call) => String(call.arguments[1]))
         .join("\n");
     assert.match(errors, /opendata\.fmi\.fi\/wfs responded with 503/);
-    assert.doesNotMatch(errors, /latlon|60\.9/);
+    assert.doesNotMatch(errors, /latlon|60\.8/);
 });
 
 test("fetches only what is asked for", async () => {

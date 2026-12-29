@@ -281,7 +281,7 @@ class EmfaceView extends WatchUi.WatchFace {
         dc.drawText(x, y + 98, Graphics.FONT_XTINY, "within 100 km", center);
     }
 
-    // Name of the municipality, and today and tomorrow below each other.
+    // Name of the place, and today and tomorrow below each other.
     private function drawForecast(dc as Dc, x as Number, y as Number) as Void {
         var today = _fetcher.forecast.get(0);
         var tomorrow = _fetcher.forecast.get(1);
@@ -320,7 +320,7 @@ class EmfaceView extends WatchUi.WatchFace {
         dc.drawText(x + 103, y, font, whole(forecast["max"] as Numeric) + "°", right);
     }
 
-    // The icon of the source and the name of the station or municipality, centered together.
+    // The icon of the source and the name of the station or place, centered together.
     private function drawStation(dc as Dc, x as Number, y as Number, name as String, source as String?) as Void {
         var iconWidth = source != null ? Icons.SIZE + ICON_GAP : 0;
         var station = cut(dc, name, Graphics.FONT_XTINY, STATION_WIDTH - iconWidth);

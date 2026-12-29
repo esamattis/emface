@@ -220,14 +220,19 @@ test("follows summer time", () => {
     ]);
 });
 
-test("tells the place", () => {
-    const place = (name: string) =>
+test("tells the municipality, or the place if it is not known", () => {
+    const place = (name: string, region?: string) =>
         compactForecast(
-            `<gml:name codeSpace="http://xml.fmi.fi/namespace/locationcode/name">${name}</gml:name>${response()}`,
+            `<gml:name codeSpace="http://xml.fmi.fi/namespace/locationcode/name">${name}</gml:name>
+            <target:country codeSpace="http://xml.fmi.fi/namespace/location/country">Finland</target:country>
+            ${region ? `<target:region codeSpace="http://xml.fmi.fi/namespace/location/region">${region}</target:region>` : ""}
+            ${response()}`,
             new Date("2026-12-27T11:25:00Z"),
         ).map((day) => day.place);
+    assert.deepEqual(place("Tilkka", "Helsinki"), ["Helsinki", "Helsinki"]);
+    assert.deepEqual(place("Enontekiö", "Finland"), ["Enontekiö", "Enontekiö"]);
     assert.deepEqual(place("Föglö Udd"), ["Föglö Udd", "Föglö Udd"]);
-    assert.deepEqual(place("A &amp; B&apos;s"), ["A & B's", "A & B's"]);
+    assert.deepEqual(place("X", "A &amp; B&apos;s"), ["A & B's", "A & B's"]);
 });
 
 test("rejects an unexpected response", () => {

@@ -146,9 +146,9 @@ function testForecastIcon(logger as Test.Logger) as Boolean {
 function testForecastPlace(logger as Test.Logger) as Boolean {
     var day = { "date" => "2026-12-27", "weather" => "rain", "min" => 1, "max" => 2 };
     Test.assert(ForecastStore.place(day) == null);
-    day["place"] = "Tilkka";
+    day["place"] = "Helsinki";
     Test.assert(ForecastStore.isValid([day]));
-    Test.assertEqual(ForecastStore.place(day) as String, "Tilkka");
+    Test.assertEqual(ForecastStore.place(day) as String, "Helsinki");
     return true;
 }
 

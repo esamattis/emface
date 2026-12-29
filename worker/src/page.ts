@@ -329,7 +329,7 @@ ${forecastSvg()}
 <p>Each row has the weekday, the weather, and the lowest (blue) and highest temperature in °C. The first row is today and the second is tomorrow.</p>
 <p>The weather and the temperatures cover the hours between 7:00 and 22:00, for today only those that are left. After 22:00, today’s row covers all of them again.</p>
 <ul class="symbols">${symbols}</ul>
-<p>The forecast is from the Finnish Meteorological Institute. The name is a place near you, often a district or a village. It can be a few kilometers off, because your location is rounded.</p>
+<p>The forecast is from the Finnish Meteorological Institute. The name is your municipality. Near a border it can be the neighboring one, because your location is rounded.</p>
 </div>
 </div>
 </section>

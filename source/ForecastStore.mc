@@ -5,7 +5,7 @@ import Toybox.Time.Gregorian;
 
 // The forecast for today and tomorrow. Used only by the foreground process. Each day has "date",
 // "weather" (the name of the icon), "min" and "max". Some also have "symbol", a more exact icon, and
-// "place", the name of the place that the forecast is for.
+// "place", the name of the municipality that the forecast is for.
 class ForecastStore {
     private var _days as Array = [];
 
@@ -22,7 +22,7 @@ class ForecastStore {
     private function load() as Void {
         use([
             { "date" => dateText(noon(Time.today(), 0)), "weather" => "snow", "min" => -15.2, "max" => -8.4,
-                "place" => "Kaisaniemi" },
+                "place" => "Helsinki" },
             { "date" => dateText(noon(Time.today(), 1)), "weather" => "cloud", "symbol" => "overcast",
                 "min" => -11.3, "max" => -3.8 }
         ]);

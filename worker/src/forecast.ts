@@ -26,7 +26,7 @@ export interface ForecastDay {
     symbol?: Symbol;
     min: number;
     max: number;
-    /** Place near the rounded location. The same for every day. */
+    /** Municipality of the rounded location. The same for every day. */
     place?: string;
 }
 

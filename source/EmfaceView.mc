@@ -109,7 +109,7 @@ class EmfaceView extends WatchUi.WatchFace {
     }
 
     // Next to the lock, or in its place if the car is not known: yellow while a fetch that was requested by
-    // hand is running, then green, or red if it failed.
+    // hand waits for its turn, red until it succeeds, and then green for a moment.
     private function drawRequest(dc as Dc, x as Number, y as Number) as Void {
         var status = _fetcher.requestStatus(Time.now().value());
         if (status != null) {

@@ -23,7 +23,7 @@ async function save(name: string, options: Record<string, string>) {
     const crop = `390x390+${screenX}+${screenY}`;
     await $`convert bin/simulator-demo.png -crop ${crop} +repage -strip worker/public/${name}.png`;
 }
-await save("forecast", { SIM_HOLD: "290" });
+await save("forecast", { SIM_HOLD: "100" });
 await save("face", {});
 
 const face = await fs.readFile("worker/src/face.ts", "utf8");

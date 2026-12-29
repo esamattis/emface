@@ -19,9 +19,8 @@ class Fetcher {
     // When the user last asked for a fetch, and when it starts. Null if it does not.
     private var _requested as Number = 0;
     private var _requestDue as Number?;
-    // When the requested fetch ended, and if it worked. Null if it has not ended.
+    // When the requested fetch, or a later one if it failed, succeeded. Null if none has.
     private var _requestEnded as Number?;
-    private var _isRequestOk as Boolean = false;
     // Why the requested fetch was not made.
     private var _refusal as String?;
 
@@ -84,7 +83,6 @@ class Fetcher {
             _refusal = "No location";
         } else {
             _isForced = true;
-            _requestDue = FetchSchedule.earliest(now, last);
             schedule();
         }
     }
@@ -105,7 +103,7 @@ class Fetcher {
     // For the refresh symbol. Null if there is nothing to show.
     function requestStatus(now as Number) as FetchStatus.Status? {
         var due = _requestDue;
-        return due != null ? FetchSchedule.requestStatus(now, due, _requestEnded, _isRequestOk) : null;
+        return due != null ? FetchSchedule.requestStatus(now, due, _requestEnded) : null;
     }
 
     private function onRequestEnded(isOk as Boolean) as Void {
@@ -115,12 +113,10 @@ class Fetcher {
         if (due == null || _requestEnded != null || now < due - 30) {
             return;
         }
-        if (now < due) {
-            _requestDue = now;
-        }
-        _requestEnded = now;
-        _isRequestOk = isOk;
         _isForced = false;
+        if (isOk) {
+            _requestEnded = now;
+        }
     }
 
     private function latestAttempt(now as Number) as Number {
@@ -233,6 +229,9 @@ class Fetcher {
         }
         if (next < earliest) {
             next = earliest;
+        }
+        if (_isForced) {
+            _requestDue = next;
         }
 
         try {

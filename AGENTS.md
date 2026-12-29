@@ -24,7 +24,7 @@ scripts/build.mts && scripts/simulate.mts
 ```
 
 - Runs headless under Xvfb and saves `bin/simulator.png` (3 s after load) and `bin/simulator.log`.
-- `SIM_WAIT=<seconds>` waits longer (e.g. for a fetch). `SIM_HOLD=290` holds the lower half to open the forecast, and `SIM_HOLD=100` the upper half to fetch.
+- `SIM_WAIT=<seconds>` waits longer (e.g. for a fetch). `SIM_HOLD=100` holds the upper half to open the forecast, and `SIM_HOLD=290` the lower half to fetch.
 - Pass the same flag to both scripts for other modes:
   - `--demo`: shows the full price gradient (`bin/simulator-demo.png`). Run and show this too when the price ring changes.
   - `--test`: runs unit tests (`source/Tests.mc`) and clears the simulator cache. Run after any logic change.

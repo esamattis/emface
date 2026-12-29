@@ -11,12 +11,12 @@ class EmfaceDelegate extends WatchUi.WatchFaceDelegate {
         _view = view;
     }
 
-    // The lower half, where the weather is, switches to the forecast. The upper half fetches.
+    // The upper half switches to the forecast and the lower half fetches.
     function onPress(event as ClickEvent) as Boolean {
         if (event.getCoordinates()[1] < System.getDeviceSettings().screenHeight / 2) {
-            _view.requestFetch();
-        } else {
             _view.toggleForecast();
+        } else {
+            _view.requestFetch();
         }
         return true;
     }

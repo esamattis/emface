@@ -105,23 +105,18 @@ module FetchSchedule {
 
     // How long to tell when a requested fetch starts.
     const NOTICE_SECONDS = 5;
-    // The refresh symbol is shown at least this long after the fetch starts, and after it ends.
-    const SYMBOL_SECONDS = 30;
-    const RESULT_SECONDS = 5;
+    // How long the refresh symbol stays after a successful fetch.
+    const SYMBOL_SECONDS = 15;
 
-    // The state of a fetch that was requested by hand, or null if there is nothing to show. due is when it
-    // starts, and ended is null until it ends.
-    function requestStatus(now as Number, due as Number, ended as Number?, isOk as Boolean) as FetchStatus.Status? {
-        if (now < due) {
-            return null;
+    // The state of a fetch that was requested by hand, or null if there is nothing to show: STALE while it
+    // waits for its turn, MISSING until it succeeds, and then CURRENT for a moment. due is when it starts,
+    // and ended is null until it succeeds.
+    function requestStatus(now as Number, due as Number, ended as Number?) as FetchStatus.Status? {
+        if (ended != null) {
+            // The clock may be set back.
+            return now >= ended && now - ended < SYMBOL_SECONDS ? FetchStatus.CURRENT : null;
         }
-        if (ended == null) {
-            return FetchStatus.STALE;
-        }
-        if (now - due >= SYMBOL_SECONDS && now - ended >= RESULT_SECONDS) {
-            return null;
-        }
-        return isOk ? FetchStatus.CURRENT : FetchStatus.MISSING;
+        return now < due ? FetchStatus.STALE : FetchStatus.MISSING;
     }
 
     // Tells the wait for a fetch that was requested by hand, or null if nothing. due is when it starts.
